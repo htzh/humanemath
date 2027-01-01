@@ -2,7 +2,7 @@
 Tate shared prelude — the row-3.3 declarations that set 3.3b (`Tate/ChainRule.lean`)
 and set 3.3d (`Tate/TraceCompat.lean`) had each re-proved.  They are byte-identical
 in statement in the two modules (the refactor round's detector found all 25 shared
-`ModularCurve.Tate.*` declarations statement-identical), so this file is the
+`AlgebraicCurve.Tate.*` declarations statement-identical), so this file is the
 single home; both consumers import it and the duplicate copies are deleted.
 
 It imports `Defs/TateResidueCurrency.lean` (the shared row-3.3 API) and
@@ -26,18 +26,14 @@ public import FLTForHuman.AlgebraicCurve.Tate.CommFinite
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 open LinearMap Submodule
 open AlgebraicCurve AlgebraicCurve.Place
-open ModularCurve.Tate
+open AlgebraicCurve.Tate
 
 noncomputable section
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section TateProj
 
@@ -93,14 +89,14 @@ theorem finrankTrace_eq_trace_on_superspace
     haveI : FiniteDimensional K (LinearMap.range φ) :=
       Submodule.finiteDimensional_of_le hrange
     finrankTrace φ = LinearMap.trace K W (φ.restrict hW) := by
-  haveI : FiniteDimensional K (LinearMap.range φ) := Submodule.finiteDimensional_of_le hrange
+  have : FiniteDimensional K (LinearMap.range φ) := Submodule.finiteDimensional_of_le hrange
 
   let i : LinearMap.range φ →ₗ[K] W := Submodule.inclusion hrange
 
   let π : W →ₗ[K] LinearMap.range φ :=
     { toFun := fun w => ⟨φ (w : V), LinearMap.mem_range_self φ (w : V)⟩
-      map_add' := fun w₁ w₂ => by simp [Subtype.ext_iff]
-      map_smul' := fun c w => by simp [Subtype.ext_iff] }
+      map_add' := fun w₁ w₂ => by simp []
+      map_smul' := fun c w => by simp [] }
 
   have hip : i ∘ₗ π = φ.restrict hW := by
     apply LinearMap.ext; intro w; apply Subtype.ext; rfl
@@ -133,7 +129,7 @@ theorem finrankTrace_sub_eq
               (Submodule.mem_sup_left (LinearMap.mem_range_self φ x))
               (Submodule.mem_sup_right (LinearMap.mem_range_self ψ x)))) := by
   set W' : Submodule K V := LinearMap.range φ ⊔ LinearMap.range ψ with hW'
-  haveI : FiniteDimensional K W' := Submodule.finiteDimensional_sup _ _
+  have : FiniteDimensional K W' := Submodule.finiteDimensional_sup _ _
   have hφW : ∀ x ∈ W', φ x ∈ W' := fun x _ =>
     Submodule.mem_sup_left (LinearMap.mem_range_self φ x)
   have hψW : ∀ x ∈ W', ψ x ∈ W' := fun x _ =>
@@ -217,7 +213,7 @@ theorem poleWindowImageFinite :
   suffices hPim : FiniteDimensional K (Submodule.map A.mkQ P : Submodule K _) by
     exact Submodule.finiteDimensional_of_le hsub
 
-  haveI : FiniteDimensional K (P ⧸ (A.comap P.subtype)) :=
+  have : FiniteDimensional K (P ⧸ (A.comap P.subtype)) :=
     poleWindowFinite (K := K) (L := L) u πh hπh M
   let r : P →ₗ[K] (u.adicCompletion ⧸ A) := A.mkQ ∘ₗ P.subtype
   have hrange : LinearMap.range r = Submodule.map A.mkQ P := by
@@ -263,7 +259,7 @@ theorem finrankTrace_sub (φ ψ : V →ₗ[K] V)
     [FiniteDimensional K (LinearMap.range ψ)] :
     finrankTrace φ - finrankTrace ψ = finrankTrace (φ - ψ) := by
   set W' : Submodule K V := LinearMap.range φ ⊔ LinearMap.range ψ
-  haveI : FiniteDimensional K W' := Submodule.finiteDimensional_sup _ _
+  have : FiniteDimensional K W' := Submodule.finiteDimensional_sup _ _
   have hφψW : ∀ x ∈ W', (φ - ψ) x ∈ W' := fun x _ =>
     sub_mem (Submodule.mem_sup_left (mem_range_self φ x))
       (Submodule.mem_sup_right (mem_range_self ψ x))
@@ -288,7 +284,7 @@ variable [u.FiniteResidue]
 theorem finiteDimensional_range_alphaMap (c : u.adicCompletion) :
     FiniteDimensional K (LinearMap.range (alphaMap u c)) := by
 
-  haveI hF21 := poleWindowImageFinite u c
+  have hF21 := poleWindowImageFinite u c
   set Q1 := u.adicCompletion ⧸ LinearMap.range (tateProj u)
   set Q2 := u.adicCompletion ⧸ adicIntegersKSubmod u
   let eQ : Q1 ≃ₗ[K] Q2 := Submodule.quotEquivOfEq _ _ (range_tateProj u)
@@ -389,7 +385,7 @@ theorem tateCommTrace_add_fst (pA φ₁ φ₂ ψ : V →ₗ[K] V)
     haveI : FiniteDimensional K (LinearMap.range (tateCommRestrict pA (φ₁ + φ₂) ψ)) := by
       rw [tateCommRestrict_add_fst]; exact instFinDimRangeAdd _ _
     tateCommTrace pA (φ₁ + φ₂) ψ = tateCommTrace pA φ₁ ψ + tateCommTrace pA φ₂ ψ := by
-  haveI : FiniteDimensional K (LinearMap.range (tateCommRestrict pA (φ₁ + φ₂) ψ)) := by
+  have : FiniteDimensional K (LinearMap.range (tateCommRestrict pA (φ₁ + φ₂) ψ)) := by
     rw [tateCommRestrict_add_fst]; exact instFinDimRangeAdd _ _
   unfold tateCommTrace
   rw [← finrankTrace_add]
@@ -412,10 +408,10 @@ theorem tateRes_add_fst (fh₁ fh₂ gh : u.adicCompletion)
       rw [heq, tateCommRestrict_add_fst]; exact instFinDimRangeAdd _ _
     tateRes u (fh₁ + fh₂) gh = tateRes u fh₁ gh + tateRes u fh₂ gh := by
   have heq : lmulK u (fh₁ + fh₂) = lmulK u fh₁ + lmulK u fh₂ := map_add _ _ _
-  haveI : FiniteDimensional K (LinearMap.range
+  have : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u (fh₁ + fh₂)) (lmulK u gh))) := by
     rw [heq, tateCommRestrict_add_fst]; exact instFinDimRangeAdd _ _
-  haveI : FiniteDimensional K (LinearMap.range
+  have : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u fh₁ + lmulK u fh₂) (lmulK u gh))) := by
     rw [tateCommRestrict_add_fst]; exact instFinDimRangeAdd _ _
   unfold tateRes

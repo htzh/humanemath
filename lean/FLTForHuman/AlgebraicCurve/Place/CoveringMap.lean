@@ -40,8 +40,8 @@ is the pin's `Theorems/` wrapper restating it.
 
 Adapted to mathlib `v4.34.0` (the pin's names, gone or renamed):
 `IsClosedMap.isCoveringMapOn_of_openPartialHomeomorph` is the deprecated alias of
-`IsClosedMap.isCoveringMapOn_of_isLocalHomeomorphOn`, which is used here; `if_pos`/`if_neg`
-are `ite_eq_left`/`ite_eq_right` and `Set.mem_setOf_eq` is `Set.mem_ofPred_eq`.
+`IsClosedMap.isCoveringMapOn_of_isLocalHomeomorphOn`, which is used here; `ite_eq_left`/`ite_eq_right`
+are `ite_eq_left`/`ite_eq_right` and `Set.mem_ofPred_eq` is `Set.mem_ofPred_eq`.
 
 spec-pin: Theorems/Thm_AlgebraicCurve_isCoveringMapOn_evalAt.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_isCoveringMapOn_evalAt.lean
@@ -286,7 +286,7 @@ private theorem isClosedMap_evalAt_subtype [CompactSpace (Place ℂ F)]
       Place.evalAt P.1 f) := by
     rw [continuous_iff_continuousAt]
     intro P
-    exact (continuousAt_evalAt hF P.1 P.2).comp continuous_subtype_val.continuousAt
+    exact (continuousAt_evalAt hF P.1 P.2).comp continuous_subtypeVal.continuousAt
   refine (isProperMap_iff_isCompact_preimage.mpr ⟨hcont, fun K hK => ?_⟩).isClosedMap
   have hA : IsClosed {P : Place ℂ F | f ∈ P.toValuationSubring ∧ Place.evalAt P f ∈ K} := by
     rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]

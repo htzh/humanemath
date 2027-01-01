@@ -353,12 +353,11 @@ private theorem constantsAreBase_of_isAlgClosed [IsAlgClosed K] [IsCurveOver K F
   · rintro _ ⟨c, rfl⟩
     exact algebraMap_mem_lSpace_zero c
 
-set_option linter.style.haveILetI false in
 private theorem exists_riemann_inequality [IsAlgClosed K] [IsCurveOver K F]
     (j : F) (hj : Transcendental K j)
     [hfd : FiniteDimensional (IntermediateField.adjoin K ({j} : Set F)) F] :
     ∃ γ : ℤ, ∀ D : Divisor K F, Divisor.degree D + 1 - γ ≤ (ell D : ℤ) := by
-  haveI : Algebra.EssFiniteType K F :=
+  have : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hj hfd
   obtain ⟨γ, hγ⟩ :=
     exists_genus_riemannIndex_of_isCurveOver (K := K) (F := F) (constantsAreBase_of_isAlgClosed j hj)
@@ -367,7 +366,6 @@ private theorem exists_riemann_inequality [IsAlgClosed K] [IsCurveOver K F]
   have h0 : (0 : ℤ) ≤ (indexOfSpecialty D : ℤ) := Int.natCast_nonneg _
   linarith
 
-set_option linter.style.haveILetI false in
 private theorem exists_reduced [IsAlgClosed K] [IsCurveOver K F]
     (j : F) (hj : Transcendental K j)
     [FiniteDimensional (IntermediateField.adjoin K ({j} : Set F)) F]
@@ -377,7 +375,7 @@ private theorem exists_reduced [IsAlgClosed K] [IsCurveOver K F]
   classical
   obtain ⟨γ, hγ⟩ := exists_riemann_inequality (K := K) (F := F) j hj
   have hC := constantsAreBase_of_isAlgClosed (K := K) (F := F) j hj
-  haveI := RationalFunctionField.finiteDimensional_lSpace_zero_of_constantsAreBase K F hC
+  have := RationalFunctionField.finiteDimensional_lSpace_zero_of_constantsAreBase K F hC
   let Dk : ℕ → Divisor K F := fun k => c + (k : ℤ) • Finsupp.single P 1
   have hdeg1 : P.deg = 1 := IsCurveOver.deg_eq_one_of_isAlgClosed P
   have hdegk : ∀ k : ℕ, Divisor.degree (Dk k) = k := by
@@ -415,7 +413,7 @@ private theorem exists_reduced [IsAlgClosed K] [IsCurveOver K F]
       rw [ell, hprev, finrank_bot]
     rw [h0, hdeg1, zero_add] at this
     exact this
-  haveI : FiniteDimensional K (LSpace (Dk r)) := finiteDimensional_lSpace (Dk r)
+  have : FiniteDimensional K (LSpace (Dk r)) := finiteDimensional_lSpace (Dk r)
   have hfne : (⟨f, hfmem⟩ : LSpace (Dk r)) ≠ 0 := by
     intro h
     apply hf0
@@ -535,7 +533,6 @@ section DerivationExistence
 open scoped IntermediateField
 open KaehlerDifferential MvPolynomial
 
-set_option linter.style.haveILetI false in
 private theorem exists_derivation_apply_eq_one (K K' : Type*) [Field K] [Field K'] [Algebra K K']
     [CharZero K] (t : K') (ht : Transcendental K t) :
     ∃ δ : Derivation K K' K', δ t = 1 := by
@@ -546,25 +543,25 @@ private theorem exists_derivation_apply_eq_one (K K' : Type*) [Field K] [Field K
       ⟨t, Set.mem_singleton t⟩).mpr ht
   obtain ⟨B, htB, hB⟩ := exists_isTranscendenceBasis_superset hind
   set L : IntermediateField K K' := IntermediateField.adjoin K (Set.range ((↑) : B → K')) with hL
-  haveI : Algebra.IsAlgebraic L K' := hB.isAlgebraic_field
-  haveI : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
-  haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
-  haveI : Algebra.IsSeparable L K' := inferInstance
+  have : Algebra.IsAlgebraic L K' := hB.isAlgebraic_field
+  have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
+  have : Algebra.IsSeparable L K' := inferInstance
 
   let R := MvPolynomial B K
   let e : FractionRing R ≃ₐ[K] L := hB.1.aevalEquivField
-  letI iRL : Algebra R L := (e.toAlgHom.toRingHom.comp (algebraMap R (FractionRing R))).toAlgebra
-  letI iRK' : Algebra R K' := ((algebraMap L K').comp (algebraMap R L)).toAlgebra
-  haveI : IsScalarTower R L K' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let iRL : Algebra R L := (e.toAlgHom.toRingHom.comp (algebraMap R (FractionRing R))).toAlgebra
+  let iRK' : Algebra R K' := ((algebraMap L K').comp (algebraMap R L)).toAlgebra
+  have : IsScalarTower R L K' := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have halgL : ∀ p : R, algebraMap R L p = e (algebraMap R (FractionRing R) p) := fun _ => rfl
   have halgK' : ∀ p : R, algebraMap R K' p = ((e (algebraMap R (FractionRing R) p) : L) : K') :=
     fun _ => rfl
   have halgK'' : ∀ p : R, algebraMap R K' p = MvPolynomial.aeval ((↑) : B → K') p := by
     intro p
     rw [halgK', AlgebraicIndependent.aevalEquivField_algebraMap_apply_coe]
-  haveI : IsScalarTower K R K' := IsScalarTower.of_algebraMap_eq fun k => by
+  have : IsScalarTower K R K' := IsScalarTower.of_algebraMap_eq fun k => by
     rw [halgK'', MvPolynomial.algebraMap_eq, MvPolynomial.aeval_C]
-  haveI : IsScalarTower K R L := IsScalarTower.of_algebraMap_eq fun k => by
+  have : IsScalarTower K R L := IsScalarTower.of_algebraMap_eq fun k => by
     apply Subtype.ext
     rw [show ((algebraMap K L k : L) : K') = algebraMap K K' k from rfl,
       show ((algebraMap R L (algebraMap K R k) : L) : K')
@@ -573,12 +570,12 @@ private theorem exists_derivation_apply_eq_one (K K' : Type*) [Field K] [Field K
 
   let e' : FractionRing R ≃ₐ[R] L :=
     AlgEquiv.ofCommutes (R := R) (e := e.toRingEquiv) (fun p => rfl)
-  haveI : IsFractionRing R L :=
+  have : IsFractionRing R L :=
     IsLocalization.isLocalization_of_algEquiv (nonZeroDivisors R) e'
-  haveI : Algebra.FormallyEtale R L :=
+  have : Algebra.FormallyEtale R L :=
     Algebra.FormallyEtale.of_isLocalization (Rₘ := L) (nonZeroDivisors R)
-  haveI : Algebra.FormallyEtale L K' := Algebra.FormallyEtale.of_isSeparable _ _
-  haveI : Algebra.FormallyEtale R K' := Algebra.FormallyEtale.comp R L K'
+  have : Algebra.FormallyEtale L K' := Algebra.FormallyEtale.of_isSeparable _ _
+  have : Algebra.FormallyEtale R K' := Algebra.FormallyEtale.comp R L K'
 
   let t₀ : B := ⟨t, htB (Set.mem_singleton t)⟩
   let D₁ : Derivation K R K' := (Algebra.linearMap R K').compDer (MvPolynomial.pderiv t₀)
@@ -784,7 +781,6 @@ section Main
 variable {K F K' F' : Type*} [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
   [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
 
-set_option linter.style.haveILetI false in
 private theorem main [IsAlgClosed K] [CharZero K] [IsAlgClosed K']
     (hfg : ∃ x : F, Transcendental K x ∧ FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     (hfg' : ∃ x : F', Transcendental K' x ∧
@@ -804,10 +800,10 @@ private theorem main [IsAlgClosed K] [CharZero K] [IsAlgClosed K']
   classical
   obtain ⟨x, hx, hxfd⟩ := id hfg
   obtain ⟨x', hx', hxfd'⟩ := id hfg'
-  haveI := hxfd
-  haveI := hxfd'
-  haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
-  haveI : CharZero F' := charZero_of_injective_algebraMap (algebraMap K' F').injective
+  have := hxfd
+  have := hxfd'
+  have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
+  have : CharZero F' := charZero_of_injective_algebraMap (algebraMap K' F').injective
   obtain ⟨g', hg'0, hg'⟩ := hD'
   have hnD' : (n : ℤ) • D' = divOf g' := by
     ext w
@@ -1056,20 +1052,17 @@ node below re-derives the pin's `hfg`-shaped binder from that same-file helper. 
 
 namespace W7XChildE
 
-set_option linter.style.haveILetI false in
 private theorem constantsAreBase {K F : Type*} [Field K] [Field F] [Algebra K F]
     [IsAlgClosed K] [IsCurveOver K F]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     ConstantsAreBase K F := by
   obtain ⟨x, hx, hxfin⟩ := hfg
-  haveI := hxfin
+  have := hxfin
   exact TorsionDescentDeriv.constantsAreBase_of_isAlgClosed (K := K) (F := F) x hx
 
 end W7XChildE
 
-set_option linter.unusedVariables false in
-set_option linter.style.haveILetI false in
 /-- **The index of specialty of a lifted divisor vanishes.**  Verbatim from
 `Theorems/Thm_AlgebraicCurve_exists_indexOfSpecialty_mapDomain_eq_zero_of_constantFieldExtension_of_isAlgClosed.lean`:
 over algebraically closed `K, K'`, some divisor of `F`, pushed to `F'` along an
@@ -1083,18 +1076,18 @@ theorem exists_indexOfSpecialty_mapDomain_eq_zero_of_constantFieldExtension_of_i
     (hfg' : ∃ x : F', Transcendental K' x ∧
       FiniteDimensional (IntermediateField.adjoin K' ({x} : Set F')) F')
     [IsCurveOver K F] [IsCurveOver K' F']
-    (hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤)
+    (_hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤)
     (lift : Place K F → Place K' F')
-    (hlift_ord : ∀ (P : Place K F) (f : F), (lift P).ord (algebraMap F F' f) = P.ord f)
-    (hlift_inj : Function.Injective lift) :
+    (_hlift_ord : ∀ (P : Place K F) (f : F), (lift P).ord (algebraMap F F' f) = P.ord f)
+    (_hlift_inj : Function.Injective lift) :
     ∃ D : Divisor K F, indexOfSpecialty (K := K') (Finsupp.mapDomain lift D) = 0 := by
   classical
 
   obtain ⟨x, hxt, hxfd⟩ := id hfg
   obtain ⟨x', hxt', hxfd'⟩ := id hfg'
-  haveI : Algebra.EssFiniteType K F :=
+  have : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt hxfd
-  haveI : Algebra.EssFiniteType K' F' :=
+  have : Algebra.EssFiniteType K' F' :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt' hxfd'
   have hCAB : ConstantsAreBase K F := W7XChildE.constantsAreBase hfg
   have hCAB' : ConstantsAreBase K' F' := W7XChildE.constantsAreBase hfg'
@@ -1102,7 +1095,7 @@ theorem exists_indexOfSpecialty_mapDomain_eq_zero_of_constantFieldExtension_of_i
   obtain ⟨hne, hfd0, γ, D₀, hD₀⟩ := stichtenothGenusExists_of_isCurveOver (K := K) (F := F) hCAB
   obtain ⟨hne', hfd0', γ', D₀', hD₀'⟩ :=
     stichtenothGenusExists_of_isCurveOver (K := K') (F := F') hCAB'
-  haveI := hne; haveI := hfd0; haveI := hne'; haveI := hfd0'
+  have := hne; have := hfd0; have := hne'; have := hfd0'
 
   obtain ⟨P₀⟩ := hne
 
@@ -1130,8 +1123,6 @@ The pin's engine `W7XL2` is private here; the port takes its `ord` prelude
 `IsCurveOver/ConstantFieldExtensionSpan.lean` instead of repeating them, as the pin's
 `S_` files do. -/
 
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 open Polynomial
 
@@ -1216,9 +1207,9 @@ private theorem finiteDimensional_adjoin_simple_algebraMap {K A B : Type*} [Fiel
   have hmap : ∀ e : E, algebraMap A B (e : A) ∈ E' := fun e =>
     algebraMap_mem_adjoin_simple (K' := K) x e.2
   let φ : E →+* E' := ((algebraMap A B).comp (algebraMap E A)).codRestrict E' hmap
-  letI : Algebra E E' := φ.toAlgebra
-  haveI : IsScalarTower E E' B := IsScalarTower.of_algebraMap_eq (fun e => rfl)
-  haveI : Module.Finite E B := Module.Finite.trans A B
+  let : Algebra E E' := φ.toAlgebra
+  have : IsScalarTower E E' B := IsScalarTower.of_algebraMap_eq (fun e => rfl)
+  have : Module.Finite E B := Module.Finite.trans A B
   exact Module.Finite.of_restrictScalars_finite E E' B
 
 section KL
@@ -1237,12 +1228,12 @@ private theorem mem_range_of_pow_eq_algebraMap [IsAlgClosed K] [CharZero K]
     y ∈ (algebraMap F F').range := by
   classical
   obtain ⟨x, hx, hfin⟩ := hfg
-  haveI := hfin
+  have := hfin
   set E : IntermediateField K F := IntermediateField.adjoin K ({x} : Set F) with hE
   have hyint : IsIntegral F y :=
     IsIntegral.of_pow (Nat.pos_of_ne_zero hn) (by rw [hy]; exact isIntegral_algebraMap)
   set S : IntermediateField F F' := IntermediateField.adjoin F ({y} : Set F') with hS
-  haveI : FiniteDimensional F S := IntermediateField.adjoin.finiteDimensional hyint
+  have : FiniteDimensional F S := IntermediateField.adjoin.finiteDimensional hyint
   set x' : F' := algebraMap F F' x with hx'
   set E' : IntermediateField K' F' := IntermediateField.adjoin K' ({x'} : Set F') with hE'
   set m := Module.finrank E F with hm_def
@@ -1250,7 +1241,7 @@ private theorem mem_range_of_pow_eq_algebraMap [IsAlgClosed K] [CharZero K]
   let bF := Module.finBasis E F
   let bS := Module.finBasis F S
   have hm : 0 < m := Module.finrank_pos
-  haveI i2 : IsScalarTower K S F' := IsScalarTower.of_algebraMap_eq (fun k => rfl)
+  have i2 : IsScalarTower K S F' := IsScalarTower.of_algebraMap_eq (fun k => rfl)
 
   let xE : E := ⟨x, IntermediateField.mem_adjoin_simple_self K x⟩
   have hxEt : Transcendental K xE := by
@@ -1339,7 +1330,7 @@ private theorem mem_range_of_pow_eq_algebraMap [IsAlgClosed K] [CharZero K]
     intro z _
     have hz : z ∈ IF := hIF ▸ IntermediateField.mem_top
     exact hz
-  haveI : Module.Finite E' F' := ⟨hVtop ▸ Submodule.fg_span (Set.finite_range b')⟩
+  have : Module.Finite E' F' := ⟨hVtop ▸ Submodule.fg_span (Set.finite_range b')⟩
   have hle : Module.finrank E' F' ≤ m := by
     have := finrank_range_le_card (R := E') b'
     unfold Set.finrank at this
@@ -1452,7 +1443,7 @@ private theorem ord_algebraMap_eq_zero_of_forall_ne (w : Place K' F')
     w.ord (algebraMap F F' f) = 0 := by
   by_contra hne
   obtain ⟨x, hx, hfin⟩ := id hfg
-  haveI := hfin
+  have := hfin
   have hwK : ∀ a : K, algebraMap F F' (algebraMap K F a) ∈ w.toValuationSubring := fun a => by
     rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_apply K K' F']
     exact w.algebraMap_mem' _
@@ -1543,7 +1534,7 @@ private theorem Con_eq_zero_imp {n : ℕ} (hn : n ≠ 0) {c : Pic0 K F}
         ord_algebraMap_eq_zero_of_forall_ne hfg hfg' hgen w hw]
       ring
   obtain ⟨x', hx', hfin'⟩ := id hfg'
-  haveI := hfin'
+  have := hfin'
   obtain ⟨c, hc⟩ :=
     AlgebraicCurve.Place.mem_range_algebraMap_of_forall_ord_eq_zero_of_isAlgClosed
       (K := K') x' hx' hzord
@@ -1626,7 +1617,6 @@ end Transfer
 
 end W7XL2
 
-set_option linter.style.haveILetI false in
 /-- **The order of the `n`-torsion of `Pic⁰` is a constant-field-extension invariant.**
 Verbatim from
 `Theorems/Thm_AlgebraicCurve_Pic0_natCard_torsion_eq_of_constantFieldExtension.lean`; the
@@ -1810,7 +1800,6 @@ end W7XGenusExt
 
 /-! ### The headline -/
 
-set_option linter.style.haveILetI false in
 theorem genus_eq_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
     [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
     [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
@@ -1824,15 +1813,15 @@ theorem genus_eq_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
     genus K' F' = genus K F := by
   classical
   obtain ⟨x, hxK, hxfin⟩ := id hfg
-  haveI := hxfin
-  haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
-  haveI : Algebra.EssFiniteType K F :=
+  have := hxfin
+  have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
+  have : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hxK hxfin
-  haveI : Algebra.EssFiniteType K' F' := by
+  have : Algebra.EssFiniteType K' F' := by
     obtain ⟨y, hy, hyfin⟩ := hfg'
     exact essFiniteType_of_transcendental_of_finiteDimensional hy hyfin
-  haveI hDC : ∀ v : Place K F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
-  haveI hDC' : ∀ w : Place K' F', w.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have hDC : ∀ v : Place K F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have hDC' : ∀ w : Place K' F', w.DCoordGenerates := dCoordGenerates_of_isCurveOver
 
   have hx' : Transcendental K' (algebraMap F F' x) :=
     ConstantFieldExtension.transcendental_algebraMap (K := K) hfg' hgen
@@ -1889,12 +1878,11 @@ over the module's own `TorsionDescentDeriv.constantsAreBase_of_isAlgClosed` engi
 carries `[IsCurveOver K F]`; the pin's statement derives it from `[IsAlgClosed K]` and the
 transcendental, which is what the row's proof does. -/
 
-set_option linter.style.haveILetI false in
 theorem constantsAreBase_of_isAlgClosed_of_transcendental {K F : Type*} [Field K] [IsAlgClosed K]
     [Field F] [Algebra K F] (x : F) (hx : Transcendental K x)
     [FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F] :
     ConstantsAreBase K F := by
-  haveI : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
+  have : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
   exact TorsionDescentDeriv.constantsAreBase_of_isAlgClosed x hx
 
 end AlgebraicCurve

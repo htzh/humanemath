@@ -25,7 +25,6 @@ public import Mathlib.Algebra.CharP.Frobenius
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -43,7 +42,7 @@ theorem of_finrank_fieldRange_frobenius_eq {E F : Type*} [Field E] [Field F] [Al
     (y : E) (hy : algebraMap E F y ∉ (frobenius F p).fieldRange) :
     Algebra.IsSeparable E F := by
   set S : Subfield F := (frobenius F p).fieldRange with hS
-  haveI : IsSimpleOrder (IntermediateField S F) :=
+  have : IsSimpleOrder (IntermediateField S F) :=
     IntermediateField.isSimpleOrder_of_finrank_prime S F (by rw [hdeg]; exact Fact.out)
 
   set D := KaehlerDifferential.D E F with hD
@@ -88,7 +87,7 @@ theorem of_finrank_fieldRange_frobenius_eq {E F : Type*} [Field E] [Field F] [Al
     have hz : z ∈ Z := hZ ▸ IntermediateField.mem_top
     exact hz
 
-  haveI : Subsingleton (KaehlerDifferential E F) := by
+  have : Subsingleton (KaehlerDifferential E F) := by
     refine subsingleton_of_forall_eq 0 fun ω => ?_
     have hω : ω ∈ Submodule.span F (Set.range D) := by
       rw [hD, KaehlerDifferential.span_range_derivation]
@@ -98,7 +97,7 @@ theorem of_finrank_fieldRange_frobenius_eq {E F : Type*} [Field E] [Field F] [Al
       rintro _ ⟨z, rfl⟩
       exact (Submodule.mem_bot F).mpr (hD0 z)
     exact (Submodule.mem_bot F).mp (hle hω)
-  haveI : Algebra.FormallyUnramified E F := ⟨inferInstance⟩
+  have : Algebra.FormallyUnramified E F := ⟨inferInstance⟩
   exact Algebra.FormallyUnramified.isSeparable E F
 
 end Algebra.IsSeparable

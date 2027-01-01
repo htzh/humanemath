@@ -21,7 +21,6 @@ open Module
 -- transcription carries section variables some one statement does not mention. The binder is
 -- part of the pin-verbatim signature and `spec/check_port.py` diffs it, so the linter is off
 -- for the module rather than the statement narrowed (as in `ModularCurve/X1/FunctionFieldDegree.lean`).
-set_option linter.unusedSectionVars false
 
 namespace AlgebraicCurve
 
@@ -39,6 +38,7 @@ def P1DifferentialCoeffUnitFinite {ω₀ : Ω[(RatFunc K)⁄K]} (_hω₀ : ω₀
 
 variable {K}
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] [HasCanonicalDivisor (K := K) (F := RatFunc K)] [Nontrivial Ω[RatFunc K⁄K]] [HasPrincipalDivisors K (RatFunc K)] in
 theorem p1DifferentialCoeffRegularFinite_of_unitFinite
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0)
     (hunit : P1DifferentialCoeffUnitFinite K hω₀) :
@@ -80,7 +80,6 @@ variable {K F F' : Type*} [Field K] [Field F] [Field F']
   [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
   [FiniteDimensional F F'] [Algebra.IsSeparable F F']
 
-set_option linter.deprecated false in
 /-- (pin 1178) The fiber sum of ramification index times inertia degree, over `v`'s
 primes.  The `rw` chain keeps mathlib's `Ideal.inertiaDeg'_eq_inertiaDeg` (deprecated
 since 2026-08-14 for `inertiaDeg_eq_of_isMaximal`, which states the identity against
@@ -147,10 +146,7 @@ theorem sum_ramificationIndex_mul_inertiaDeg_of_forall_mem_iff
     have : (fiberCenter F' v hwr).asIdeal.LiesOver
         (IsLocalRing.maximalIdeal v.toValuationSubring) := fiberCenter_liesOver hwr
     rw [ramificationIndex_eq_ramificationIdx_fiberCenter hwr,
-      inertiaDeg_eq_inertiaDeg_fiberCenter hwr,
-      Ideal.ramificationIdx'_eq_ramificationIdx (IsLocalRing.maximalIdeal v.toValuationSubring)
-        (fiberCenter F' v hwr).asIdeal (maximalIdeal_ne_bot v),
-      Ideal.inertiaDeg'_eq_inertiaDeg _ _]
+      inertiaDeg_eq_inertiaDeg_fiberCenter hwr]
 
 theorem sum_ramificationIndex_mul_deg_of_forall_mem_iff
     (v : Place K F) (s : Finset (Place K F'))
@@ -188,15 +184,18 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem derivative_monic_natDegree_one_eq_one {p : K[X]} (hpmon : p.Monic)
     (hdeg : p.natDegree = 1) : derivative p = 1 := by
   rw [hpmon.eq_X_add_C hdeg, derivative_add, derivative_X, derivative_C, add_zero]
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem D_algebraMap_polynomial_degOne {p : K[X]} (hpmon : p.Monic) (hdeg : p.natDegree = 1) :
     KaehlerDifferential.D K (RatFunc K) (algebraMap K[X] (RatFunc K) p) = dX K := by
   rw [D_algebraMap_polynomial K p, derivative_monic_natDegree_one_eq_one K hpmon hdeg, map_one,
     one_smul]
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem eq_C_coeff_zero_of_degree_lt_degOne {p c : K[X]} (hpirr : Irreducible p)
     (hdeg : p.natDegree = 1) (hcdeg : c.degree < p.degree) : c = C (c.coeff 0) := by
   have hpdeg : p.degree = (1 : ℕ) := by
@@ -204,6 +203,7 @@ theorem eq_C_coeff_zero_of_degree_lt_degOne {p c : K[X]} (hpirr : Irreducible p)
   rw [hpdeg, Nat.cast_one] at hcdeg
   exact eq_C_of_degree_le_zero (Nat.WithBot.lt_one_iff_le_zero.mp hcdeg)
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1PrincipalPartAtom_mul_differentialCoeff_dX_degOne
     {p c : K[X]} (hpmon : p.Monic) (hpirr : Irreducible p) (hdeg : p.natDegree = 1)
     (hcdeg : c.degree < p.degree) (m : ℕ) :
@@ -245,6 +245,7 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtom_of_coordIndep_degOne
     (hcoord : CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K))
     {p c : K[X]} {m : ℕ} (hpmon : p.Monic) (hpirr : Irreducible p)
@@ -268,6 +269,7 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtomMGeTwoHigherDeg_of_algClosed :
     P1FinitePlaceCanonicalResidueAtomMGeTwoHigherDeg K := by
   intro p c m _ hpirr _ _ hdeg

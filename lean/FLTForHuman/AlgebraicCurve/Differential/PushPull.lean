@@ -36,7 +36,6 @@ set_option autoImplicit false
 -- local `Algebra F F'`/`IsScalarTower K F F'` instances in scope, and `traceAlong`'s
 -- `dite` defeq needs the local `IsSeparable`/`FormallyEtale` binders (SET-1 §3). Keep them
 -- literal rather than weaken the proofs.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -55,14 +54,14 @@ def pullbackAlong (φ : F →ₐ[K] F') : Ω[F⁄K] →ₗ[K] Ω[F'⁄K] :=
 
 theorem pullbackAlong_D (φ : F →ₐ[K] F') (f : F) :
     pullbackAlong φ (D K F f) = D K F' (φ f) := by
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
+  let := algebraAlong φ
+  have := isScalarTower_along φ
   exact KaehlerDifferential.map_D K K F F' f
 
 theorem pullbackAlong_smul (φ : F →ₐ[K] F') (f : F) (ω : Ω[F⁄K]) :
     pullbackAlong φ (f • ω) = φ f • pullbackAlong φ ω := by
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
+  let := algebraAlong φ
+  have := isScalarTower_along φ
   show KaehlerDifferential.map K K F F' (f • ω) = _
   rw [LinearMap.map_smul_of_tower]
   rfl
@@ -84,12 +83,12 @@ theorem traceAlong_smul_pullbackAlong (φ : F →ₐ[K] F') (h : SeparableAlong 
     (ω : Ω[F⁄K]) :
     traceAlong φ (u • pullbackAlong φ ω) =
       (letI := algebraAlong φ; Algebra.trace F F' u) • ω := by
-  letI := algebraAlong φ
+  let := algebraAlong φ
   have := isScalarTower_along φ
   have : Algebra.IsSeparable F F' := h
-  haveI : Algebra.FormallyEtale F F' := Algebra.FormallyEtale.of_isSeparable F F'
+  have : Algebra.FormallyEtale F F' := Algebra.FormallyEtale.of_isSeparable F F'
   rw [traceAlong, dite_eq_left h]
-  simp only [LinearMap.coe_restrictScalars, LinearMap.coe_comp, LinearEquiv.coe_coe,
+  simp only [LinearMap.coe_restrictScalars, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
     Function.comp_apply]
   have hsymm : (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale K F F').symm
       (u • pullbackAlong φ ω) = u ⊗ₜ ω := by
@@ -151,7 +150,7 @@ theorem liftsAlong_eq_range (φ : F →ₐ[K] F') (e : F →ₐ[K] E)
   · intro hσ
     refine ⟨{ σ.toRingHom with commutes' := fun x => ?_ }, ?_⟩
     · simp only [RingHom.toMonoidHom_eq_coe, OneHom.toFun_eq_coe, MonoidHom.toOneHom_coe,
-        MonoidHom.coe_coe, hφ, he]
+        MonoidHom.coe_ofClass, hφ, he]
       exact congrArg (fun g : F →ₐ[K] E => g x) hσ
     · ext x; rfl
   · rintro ⟨τ, rfl⟩
@@ -181,13 +180,13 @@ theorem pullbackAlong_traceAlong_eq_sum [IsAlgClosed E] (φ : F →ₐ[K] F')
     (ω' : Ω[F'⁄K]) :
     Differential.pullbackAlong e (Differential.traceAlong φ ω') =
       ∑ σ ∈ S, Differential.pullbackAlong σ ω' := by
-  letI : Algebra F F' := algebraAlong φ
-  haveI := isScalarTower_along φ
-  letI : Algebra F E := e.toRingHom.toAlgebra
-  haveI : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq (fun x => (e.commutes x).symm)
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
-  haveI : Algebra.FormallyEtale F F' := Algebra.FormallyEtale.of_isSeparable F F'
+  let : Algebra F F' := algebraAlong φ
+  have := isScalarTower_along φ
+  let : Algebra F E := e.toRingHom.toAlgebra
+  have : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq (fun x => (e.commutes x).symm)
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
+  have : Algebra.FormallyEtale F F' := Algebra.FormallyEtale.of_isSeparable F F'
   obtain ⟨t, rfl⟩ := (tensorKaehlerEquivOfFormallyEtale K F F').surjective ω'
   induction t using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy, Finset.sum_add_distrib]

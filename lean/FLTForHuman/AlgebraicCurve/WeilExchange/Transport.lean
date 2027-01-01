@@ -21,7 +21,6 @@ public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 
 set_option autoImplicit false
 
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -111,21 +110,21 @@ theorem inertiaDegAlong_comp {K F F' F'' : Type*} [Field K] [Field F] [Field F']
     (hχφ : (χ.comp φ).toRingHom.IsIntegral) (W : Place K F'') :
     W.inertiaDegAlong (χ.comp φ) hχφ =
       W.inertiaDegAlong χ hχ * (W.restrictAlong χ hχ).inertiaDegAlong φ hφ := by
-  letI iχ : Algebra F' F'' := algebraAlong χ
-  haveI := isScalarTower_along χ
-  haveI := isIntegral_along χ hχ
-  letI iφ : Algebra F F' := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI := isIntegral_along φ hφ
+  let iχ : Algebra F' F'' := algebraAlong χ
+  have := isScalarTower_along χ
+  have := isIntegral_along χ hχ
+  let iφ : Algebra F F' := algebraAlong φ
+  have := isScalarTower_along φ
+  have := isIntegral_along φ hφ
 
   let w : Place K F' := W.restrict F'
   let v : Place K F := w.restrict F
 
-  letI iχφ : Algebra F F'' := algebraAlong (χ.comp φ)
-  haveI := isScalarTower_along (χ.comp φ)
-  haveI := isIntegral_along (χ.comp φ) hχφ
-  letI : Algebra v.ResidueField W.ResidueField := (Place.restrictResidueMap F W).toAlgebra
-  haveI : IsScalarTower v.ResidueField w.ResidueField W.ResidueField := by
+  let iχφ : Algebra F F'' := algebraAlong (χ.comp φ)
+  have := isScalarTower_along (χ.comp φ)
+  have := isIntegral_along (χ.comp φ) hχφ
+  let : Algebra v.ResidueField W.ResidueField := (Place.restrictResidueMap F W).toAlgebra
+  have : IsScalarTower v.ResidueField w.ResidueField W.ResidueField := by
     refine IsScalarTower.of_algebraMap_eq fun x => ?_
     obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective x
     show Place.restrictResidueMap F W (IsLocalRing.residue _ a)
@@ -258,24 +257,24 @@ end Pic0
 theorem finiteAlong_comp {K F F' F'' : Type*} [Field K] [Field F] [Field F'] [Field F'']
     [Algebra K F] [Algebra K F'] [Algebra K F''] (φ : F →ₐ[K] F') (χ : F' →ₐ[K] F'')
     (hφ : FiniteAlong K φ) (hχ : FiniteAlong K χ) : FiniteAlong K (χ.comp φ) := by
-  letI := algebraAlong φ
-  letI := algebraAlong χ
-  letI := algebraAlong (χ.comp φ)
-  haveI : IsScalarTower F F' F'' := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : Module.Finite F F' := hφ
-  haveI : Module.Finite F' F'' := hχ
+  let := algebraAlong φ
+  let := algebraAlong χ
+  let := algebraAlong (χ.comp φ)
+  have : IsScalarTower F F' F'' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : Module.Finite F F' := hφ
+  have : Module.Finite F' F'' := hχ
   exact Module.Finite.trans F' F''
 
 theorem finiteAlong_of_surjective {K F F' : Type*} [Field K] [Field F] [Field F'] [Algebra K F]
     [Algebra K F'] (φ : F →ₐ[K] F') (hφ : Function.Surjective φ) : FiniteAlong K φ := by
-  letI := algebraAlong φ
+  let := algebraAlong φ
   exact Module.Finite.of_surjective (Algebra.linearMap F F') hφ
 
 theorem separableAlong_of_charZero {K F F₁ : Type*} [Field K] [Field F] [Field F₁] [Algebra K F]
     [Algebra K F₁] [CharZero F] (φ : F →ₐ[K] F₁) (hφ : φ.toRingHom.IsIntegral) :
     SeparableAlong K φ := by
-  letI := algebraAlong φ
-  haveI := isIntegral_along φ hφ
+  let := algebraAlong φ
+  have := isIntegral_along φ hφ
   exact Algebra.IsSeparable.of_integral F F₁
 
 /-! ## The two generic `Along` facts
@@ -308,22 +307,22 @@ theorem fundamentalIdentityAlong {K F F' : Type*} [Field K] [Field F] [Field F']
     [Algebra K F] [Algebra K F'] (φ : F →ₐ[K] F') (hφ : φ.toRingHom.IsIntegral)
     [HasPrincipalDivisors K F'] (hfin : FiniteAlong K φ) (hsep : SeparableAlong K φ) :
     FundamentalIdentityAlong K φ hφ := by
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI := isIntegral_along φ hφ
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
-  haveI : SumRamificationInertia K F F' := ⟨fun v => sum_ramificationIndex_mul_inertiaDeg_fiber v⟩
+  let := algebraAlong φ
+  have := isScalarTower_along φ
+  have := isIntegral_along φ hφ
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
+  have : SumRamificationInertia K F F' := ⟨fun v => sum_ramificationIndex_mul_inertiaDeg_fiber v⟩
   exact (inferInstance : FundamentalIdentity K F F')
 
 theorem normFormulaAlong {K F F' : Type*} [Field K] [Field F] [Field F']
     [Algebra K F] [Algebra K F'] [CharZero F] (φ : F →ₐ[K] F')
     [HasPrincipalDivisors K F'] (hfin : FiniteAlong K φ) (hsep : SeparableAlong K φ) :
     NormFormulaAlong K φ hfin := by
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
+  let := algebraAlong φ
+  have := isScalarTower_along φ
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
   exact Divisor.pushforwardNormFormula
 
 namespace Place
@@ -338,7 +337,7 @@ theorem ramificationIndex_eq_mul_ramificationIndex_restrict
   have h := ramificationIndexAlong_comp (IsScalarTower.toAlgHom K F E)
     (IsScalarTower.toAlgHom K E M) BifibreDev.isIntegral_toAlgHom BifibreDev.isIntegral_toAlgHom
     (by rw [BifibreDev.toAlgHom_comp_toAlgHom]
-        haveI : Algebra.IsIntegral F M := Algebra.IsIntegral.trans E
+        have : Algebra.IsIntegral F M := Algebra.IsIntegral.trans E
         exact BifibreDev.isIntegral_toAlgHom) W
   rw [BifibreDev.toAlgHom_comp_toAlgHom] at h
   exact h

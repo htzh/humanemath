@@ -68,11 +68,11 @@ def principal : AddSubgroup (Divisor K F) where
   add_mem' := by
     rintro D E ⟨f, hf, hD⟩ ⟨g, hg, hE⟩
     exact ⟨f * g, mul_ne_zero hf hg, fun v => by
-      rw [Finsupp.add_apply, hD v, hE v, v.ord_mul hf hg]⟩
+      rw [add_apply, hD v, hE v, v.ord_mul hf hg]⟩
   neg_mem' := by
     rintro D ⟨f, hf, hD⟩
     exact ⟨f⁻¹, inv_ne_zero hf, fun v => by
-      rw [Finsupp.neg_apply, hD v, v.ord_inv]⟩
+      rw [neg_apply, hD v, v.ord_inv]⟩
 
 theorem mem_principal {D : Divisor K F} :
     D ∈ principal (K := K) (F := F) ↔ IsPrincipal D := Iff.rfl

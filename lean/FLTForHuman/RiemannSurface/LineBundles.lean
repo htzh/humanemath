@@ -61,7 +61,6 @@ public import FLTForHuman.AlgebraicCurve.Place.MeroAlgebraic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -93,17 +92,20 @@ holomorphic function on `U i ⊓ U j`. -/
 def HolomorphicLineBundle.transition {𝒰 : FiniteCover X} (L : HolomorphicLineBundle X 𝒰)
     (i j : Fin 𝒰.n) : UnitHolo (X := X) (𝒰.U i ⊓ 𝒰.U j) := L.g i j
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Forgetting the additive notation in a restriction agrees with the multiplicative
 restriction of units. -/
 lemma toMul_unitHoloRes {U V : Opens X} (h : V ≤ U) (s : UnitHolo (X := X) U) :
     (unitHoloRes (X := X) h s).toMul = unitHoloResMonoid (X := X) h s.toMul := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma unitHoloRes_toMul_apply {U V : Opens X} (h : V ≤ U) (s : UnitHolo (X := X) U)
     (x : V) :
     ((unitHoloRes (X := X) h s).toMul.1 x : ℂ) =
       (s.toMul.1 ⟨x.1, h x.2⟩ : ℂ) := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloResMonoid_apply {U V : Opens X} (h : V ≤ U)
     (s : ↥(unitHoloSubgroup (X := X) U)) (x : V) :
     (unitHoloResMonoid (X := X) h s).1 x = s.1 ⟨x.1, h x.2⟩ := rfl
@@ -214,17 +216,20 @@ noncomputable def unitHoloMul {U : Opens X} (g : UnitHolo (X := X) U)
     (f : Holo (X := X) U) : Holo (X := X) U :=
   ⟨fun x => (g.toMul.1 x : ℂ) * f.1 x, g.toMul.2.mul f.2⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma unitHoloMul_apply {U : Opens X} (g : UnitHolo (X := X) U)
     (f : Holo (X := X) U) (x : U) :
     (unitHoloMul g f : U → ℂ) x = (g.toMul.1 x : ℂ) * f.1 x := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_add {U : Opens X} (g : UnitHolo (X := X) U)
     (f h : Holo (X := X) U) :
     unitHoloMul g (f + h) = unitHoloMul g f + unitHoloMul g h := by
   ext x
   simp [unitHoloMul, mul_add]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_smul {U : Opens X} (g : UnitHolo (X := X) U) (c : ℂ)
     (f : Holo (X := X) U) :
     unitHoloMul g (c • f) = c • unitHoloMul g f := by
@@ -232,34 +237,40 @@ lemma unitHoloMul_smul {U : Opens X} (g : UnitHolo (X := X) U) (c : ℂ)
   change (g.toMul.1 x : ℂ) * (c * f.1 x) = c * ((g.toMul.1 x : ℂ) * f.1 x)
   ring
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Multiplication by a unit commutes with restriction of holomorphic functions. -/
 lemma unitHoloMul_res {U V : Opens X} (h : V ≤ U)
     (g : UnitHolo (X := X) U) (f : Holo (X := X) U) :
     unitHoloMul (unitHoloRes (X := X) h g) (holoRes (X := X) h f) =
       holoRes (X := X) h (unitHoloMul g f) := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma unitHoloMul_zero_left {U : Opens X} (f : Holo (X := X) U) :
     unitHoloMul (0 : UnitHolo (X := X) U) f = f := by
   ext x
   simp [unitHoloMul]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_add_left {U : Opens X} (g h : UnitHolo (X := X) U)
     (f : Holo (X := X) U) :
     unitHoloMul (g + h) f = unitHoloMul g (unitHoloMul h f) := by
   ext x
   simp [unitHoloMul, mul_assoc]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_comm_left {U : Opens X} (g h : UnitHolo (X := X) U)
     (f : Holo (X := X) U) :
     unitHoloMul g (unitHoloMul h f) = unitHoloMul h (unitHoloMul g f) := by
   rw [← unitHoloMul_add_left, add_comm, unitHoloMul_add_left]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_neg_cancel_left {U : Opens X} (g : UnitHolo (X := X) U)
     (f : Holo (X := X) U) :
     unitHoloMul (-g) (unitHoloMul g f) = f := by
   rw [← unitHoloMul_add_left, neg_add_cancel, unitHoloMul_zero_left]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHoloMul_cancel_right {U : Opens X} (g : UnitHolo (X := X) U)
     (f : Holo (X := X) U) :
     unitHoloMul g (unitHoloMul (-g) f) = f := by
@@ -267,6 +278,7 @@ lemma unitHoloMul_cancel_right {U : Opens X} (g : UnitHolo (X := X) U)
 
 /-! ## Holomorphic sections -/
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Restriction of holomorphic functions commutes with scalar multiplication. -/
 lemma holoRes_smul {U V : Opens X} (h : V ≤ U) (c : ℂ) (f : Holo (X := X) U) :
     holoRes (X := X) h (c • f) = c • holoRes (X := X) h f := by
@@ -779,6 +791,7 @@ lemma evalAt_div_of_ord_eq_zero {q : Place ℂ F} {f g : F} (hg : g ≠ 0)
   rw [div_eq_mul_inv, evalAt_mul_of_ord_nonneg hf0.ge hginv.ge,
     q.evalAt_inv (Place.isRational_of_isCurveOver q) hg hg0, div_eq_mul_inv]
 
+omit [IsFunctionField ℂ F] in
 /-- Order of a quotient of nonzero functions. -/
 lemma ord_div (q : Place ℂ F) {f g : F} (hf : f ≠ 0) (hg : g ≠ 0) :
     q.ord (f / g) = q.ord f - q.ord g := by

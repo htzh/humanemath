@@ -56,7 +56,7 @@ public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.Finiteness.Finsupp
-public import Mathlib.Data.Int.LeastGreatest
+public import Mathlib.Order.Int.LeastGreatest
 
 @[expose] public section
 
@@ -64,7 +64,6 @@ set_option autoImplicit false
 
 -- The pin's cone-algebra files disable this linter rather than rewrite the
 -- `letI`/`haveI` instance walls, which are load-bearing.
-set_option linter.style.haveILetI false
 
 open Module IsDedekindDomain WithZero IsLocalRing
 
@@ -89,7 +88,7 @@ theorem lSpace_eq_bot_of_degree_neg [IsCurveOver K F]
   obtain ⟨P, hPord, hPdeg⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
   have heff : ∀ v : Place K F, 0 ≤ (P + D) v := by
     intro v
-    rw [Finsupp.add_apply, hPord]
+    rw [add_apply, hPord]
     rcases mem_lSpace_iff_ord.mp hf with rfl | h
     · exact absurd rfl hf0
     · linarith [h v]
@@ -145,11 +144,11 @@ end Place
 theorem ell_le_ell_sub_single_add_deg [IsCurveOver K F] (D : Divisor K F) (P : Place K F) :
     ell D ≤ ell (D - Finsupp.single P 1) + P.deg := by
   classical
-  haveI : Module.Finite K P.ResidueField := IsCurveOver.finite_residueField P
+  have : Module.Finite K P.ResidueField := IsCurveOver.finite_residueField P
   set E : Divisor K F := D - Finsupp.single P 1 with hE
-  have hEP : E P = D P - 1 := by rw [hE, Finsupp.sub_apply, Finsupp.single_eq_same]
+  have hEP : E P = D P - 1 := by rw [hE, sub_apply, Finsupp.single_eq_same]
   have hEv : ∀ v, v ≠ P → E v = D v := by
-    intro v hv; rw [hE, Finsupp.sub_apply, Finsupp.single_eq_of_ne hv, sub_zero]
+    intro v hv; rw [hE, sub_apply, Finsupp.single_eq_of_ne hv, sub_zero]
 
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible P.toValuationSubring
   set t : F := (π : F) with ht
@@ -198,7 +197,7 @@ theorem ell_le_ell_sub_single_add_deg [IsCurveOver K F] (D : Divisor K F) (P : P
       IsLocalRing.residue_eq_zero_iff]
 
   have hED : E ≤ D := by
-    rw [Finsupp.le_def]; intro v; rw [hE, Finsupp.sub_apply]
+    rw [Finsupp.le_def]; intro v; rw [hE, sub_apply]
     have : (0 : ℤ) ≤ Finsupp.single P 1 v := by
       rcases eq_or_ne v P with rfl | hv
       · simp
@@ -238,7 +237,7 @@ theorem ell_le_ell_sub_single_add_deg [IsCurveOver K F] (D : Divisor K F) (P : P
     exact Submodule.finrank_le (LinearMap.range φ)
 
   by_cases hfin : FiniteDimensional K (LSpace D)
-  · haveI := hfin
+  · have := hfin
     have hrn := Submodule.finrank_quotient_add_finrank (LinearMap.ker φ)
     rw [hkerfin] at hrn
     have hb : ell D = finrank K (LSpace D) := rfl
@@ -247,7 +246,7 @@ theorem ell_le_ell_sub_single_add_deg [IsCurveOver K F] (D : Divisor K F) (P : P
     omega
 
 theorem one_le_deg [IsCurveOver K F] (P : Place K F) : 1 ≤ P.deg := by
-  haveI : Module.Finite K P.ResidueField := IsCurveOver.finite_residueField P
+  have : Module.Finite K P.ResidueField := IsCurveOver.finite_residueField P
   exact Module.finrank_pos
 
 theorem ell_le_degree_add_ellZero [IsCurveOver K F] {D : Divisor K F}
@@ -271,7 +270,7 @@ theorem ell_le_degree_add_ellZero [IsCurveOver K F] {D : Divisor K F}
         have := hD P; omega
       set E : Divisor K F := D - Finsupp.single P 1 with hE
       have hEeff : ∀ v, 0 ≤ E v := by
-        intro v; rw [hE, Finsupp.sub_apply]
+        intro v; rw [hE, sub_apply]
         rcases eq_or_ne v P with rfl | hv
         · rw [Finsupp.single_eq_same]; omega
         · rw [Finsupp.single_eq_of_ne hv, sub_zero]; exact hD v
@@ -306,7 +305,7 @@ def lSpaceShiftEquiv (D : Divisor K F) {g : F} (hg : g ≠ 0)
     rcases eq_or_ne (h : F) 0 with hh0 | hh0
     · left; rw [hh0, zero_mul]
     · right; intro v
-      rw [Finsupp.add_apply, hDg, v.ord_mul hh0 (inv_ne_zero hg), v.ord_inv]
+      rw [add_apply, hDg, v.ord_mul hh0 (inv_ne_zero hg), v.ord_inv]
       have := (mem_lSpace_iff_ord.mp h.2).resolve_left hh0 v
       linarith⟩
   invFun k := ⟨(k : F) * g, by
@@ -315,7 +314,7 @@ def lSpaceShiftEquiv (D : Divisor K F) {g : F} (hg : g ≠ 0)
     · left; rw [hk0, zero_mul]
     · right; intro v
       have := (mem_lSpace_iff_ord.mp k.2).resolve_left hk0 v
-      rw [Finsupp.add_apply, hDg] at this
+      rw [add_apply, hDg] at this
       rw [v.ord_mul hk0 hg]
       linarith⟩
   map_add' h₁ h₂ := by apply Subtype.ext; push_cast; ring
@@ -343,7 +342,7 @@ theorem ell_le_degree_add_one [IsCurveOver K F] (hC : ConstantsAreBase K F)
     obtain ⟨Dg, hDgord, hDgdeg⟩ := HasPrincipalDivisors.exists_divisor (K := K) g hg0
 
     have heff : ∀ v, 0 ≤ (D + Dg) v := by
-      intro v; rw [Finsupp.add_apply, hDgord]
+      intro v; rw [add_apply, hDgord]
       have := (mem_lSpace_iff_ord.mp hgL).resolve_left hg0 v
       linarith
     have hdeg : Divisor.degree (D + Dg) = Divisor.degree D := by
@@ -409,9 +408,9 @@ theorem finrank_quotient_chain {A B C : Submodule K X} (hAB : A ≤ B) (hBC : B 
   have e3 := Submodule.quotientQuotientEquivQuotient S T hST
 
   have eK := nestedComapMapMkQEquiv (K := K) hAB hBC
-  haveI : Module.Finite K (T.map S.mkQ : Submodule K _) := Module.Finite.equiv eK.symm
-  haveI : Module.Finite K ((C ⧸ S) ⧸ T.map S.mkQ) := Module.Finite.equiv e3.symm
-  haveI hfin : Module.Finite K (C ⧸ S) := Module.Finite.of_submodule_quotient (T.map S.mkQ)
+  have : Module.Finite K (T.map S.mkQ : Submodule K _) := Module.Finite.equiv eK.symm
+  have : Module.Finite K ((C ⧸ S) ⧸ T.map S.mkQ) := Module.Finite.equiv e3.symm
+  have hfin : Module.Finite K (C ⧸ S) := Module.Finite.of_submodule_quotient (T.map S.mkQ)
   refine ⟨hfin, ?_⟩
   have h := Submodule.finrank_quotient_add_finrank (R := K) (T.map S.mkQ)
   rw [LinearEquiv.finrank_eq e3, LinearEquiv.finrank_eq eK] at h
@@ -427,7 +426,7 @@ theorem finrank_quotient_chain' {A B C : Submodule K X} (hAB : A ≤ B) (hBC : B
   have hST : S ≤ T := comap_mono hAB
   have e3 := Submodule.quotientQuotientEquivQuotient S T hST
   have eK := nestedComapMapMkQEquiv (K := K) hAB hBC
-  haveI : Module.Finite K (C ⧸ T) := Module.Finite.equiv e3
+  have : Module.Finite K (C ⧸ T) := Module.Finite.equiv e3
   refine ⟨this, ?_⟩
   have h := Submodule.finrank_quotient_add_finrank (R := K) (T.map S.mkQ)
   rw [LinearEquiv.finrank_eq e3, LinearEquiv.finrank_eq eK] at h
@@ -444,9 +443,9 @@ def adeleBddQuotSingleEquivResidueField (D : Divisor K F) (P : Place K F) :
       ≃ₗ[K] P.ResidueField := by
   classical
   set E : Divisor K F := D - Finsupp.single P 1 with hE
-  have hEP : E P = D P - 1 := by rw [hE, Finsupp.sub_apply, Finsupp.single_eq_same]
+  have hEP : E P = D P - 1 := by rw [hE, sub_apply, Finsupp.single_eq_same]
   have hEv : ∀ v, v ≠ P → E v = D v := by
-    intro v hv; rw [hE, Finsupp.sub_apply, Finsupp.single_eq_of_ne hv, sub_zero]
+    intro v hv; rw [hE, sub_apply, Finsupp.single_eq_of_ne hv, sub_zero]
 
   let π : P.toValuationSubring :=
     (IsDiscreteValuationRing.exists_irreducible P.toValuationSubring).choose
@@ -569,7 +568,7 @@ theorem finrank_adeleBdd_quotient_single [IsCurveOver K F] (D : Divisor K F) (P 
       finrank K
           (adeleBdd D ⧸ (adeleBdd (D - Finsupp.single P 1)).comap (adeleBdd D).subtype)
         = P.deg := by
-  haveI := IsCurveOver.finite_residueField (K := K) P
+  have := IsCurveOver.finite_residueField (K := K) P
   exact ⟨Module.Finite.equiv (adeleBddQuotSingleEquivResidueField D P).symm,
     (adeleBddQuotSingleEquivResidueField D P).finrank_eq⟩
 
@@ -590,13 +589,13 @@ theorem finrank_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (h
   | _ m IH =>
     intro D₁ D₂ hD hm
     have hEeff : ∀ v, 0 ≤ (D₂ - D₁) v := fun v => by
-      rw [Finsupp.sub_apply]; have := hD v; omega
+      rw [sub_apply]; have := hD v; omega
     by_cases hD0 : D₂ - D₁ = 0
     ·
       have hD12 : D₁ = D₂ := (sub_eq_zero.mp hD0).symm
       subst hD12
       rw [Submodule.comap_subtype_self]
-      haveI : Subsingleton (adeleBdd D₁ ⧸ (⊤ : Submodule K (adeleBdd D₁))) :=
+      have : Subsingleton (adeleBdd D₁ ⧸ (⊤ : Submodule K (adeleBdd D₁))) :=
         Submodule.Quotient.subsingleton_iff.mpr rfl
       exact ⟨Module.Finite.of_finite, by simp [Module.finrank_zero_of_subsingleton]⟩
     ·
@@ -606,13 +605,13 @@ theorem finrank_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (h
         have := hEeff P; omega
       set D₂' : Divisor K F := D₂ - Finsupp.single P 1 with hD₂'
       have h12' : D₁ ≤ D₂' := by
-        intro v; rw [hD₂', Finsupp.sub_apply]
+        intro v; rw [hD₂', sub_apply]
         by_cases hv : v = P
         · subst v; rw [Finsupp.single_eq_same]
-          have := hPpos; rw [Finsupp.sub_apply] at this; omega
+          have := hPpos; rw [sub_apply] at this; omega
         · rw [Finsupp.single_eq_of_ne hv, sub_zero]; exact hD v
       have h2'2 : D₂' ≤ D₂ := by
-        intro v; rw [hD₂', Finsupp.sub_apply]
+        intro v; rw [hD₂', sub_apply]
         by_cases hv : v = P
         · subst v; rw [Finsupp.single_eq_same]; omega
         · rw [Finsupp.single_eq_of_ne hv, sub_zero]
@@ -622,7 +621,7 @@ theorem finrank_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (h
       have hPdeg1 : 1 ≤ (P.deg : ℤ) := by exact_mod_cast one_le_deg P
       have hEnn : 0 ≤ Divisor.degree (D₂ - D₁) := Divisor.degree_nonneg_of_nonneg hEeff
       have hE'nn : 0 ≤ Divisor.degree (D₂' - D₁) := Divisor.degree_nonneg_of_nonneg
-        (fun v => by rw [Finsupp.sub_apply]; have := h12' v; omega)
+        (fun v => by rw [sub_apply]; have := h12' v; omega)
       have hdegdiff : Divisor.degree (D₂' - D₁) = Divisor.degree (D₂ - D₁) - P.deg := by
         simp only [hD₂', map_sub, Divisor.degree_single, one_mul]; ring
 
@@ -632,7 +631,7 @@ theorem finrank_adeleBdd_quotient [IsCurveOver K F] {D₁ D₂ : Divisor K F} (h
       obtain ⟨hfinS, hrankS⟩ := finrank_adeleBdd_quotient_single (K := K) D₂ P
       rw [← hD₂'] at hfinS hrankS
 
-      haveI := hfin'; haveI := hfinS
+      have := hfin'; have := hfinS
       obtain ⟨hfin, hrank⟩ := Submodule.finrank_quotient_chain
         (A := adeleBdd D₁) (B := adeleBdd D₂') (C := adeleBdd D₂)
         (adeleBdd_mono h12') (adeleBdd_mono h2'2)
@@ -678,7 +677,7 @@ theorem lSpaceQuotientToAdeleBddQuotient_injective {D₁ D₂ : Divisor K F} (hD
 theorem ell_sub_ell_le_degree_sub_degree [IsCurveOver K F] {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂)
     [FiniteDimensional K (LSpace D₂)] :
     (ell D₂ : ℤ) - (ell D₁ : ℤ) ≤ Divisor.degree D₂ - Divisor.degree D₁ := by
-  haveI := module_finite_adeleBdd_quotient hD
+  have := module_finite_adeleBdd_quotient hD
 
   have hℓ₁ : ell D₁ = finrank K ((LSpace D₁).comap (LSpace D₂).subtype) :=
     (LinearEquiv.finrank_eq (Submodule.comapSubtypeEquivOfLe (lSpace_mono hD))).symm
@@ -712,7 +711,7 @@ theorem gate_finrank_adeleBdd_quotient_single_point [IsCurveOver K F] (P : Place
       = (P.deg : ℤ) := by
   classical
   have h01 : (0 : Divisor K F) ≤ Finsupp.single P 1 := by
-    intro v; rw [Finsupp.zero_apply, Finsupp.single_apply]; split_ifs <;> omega
+    intro v; rw [zero_apply, Finsupp.single_apply]; split_ifs <;> omega
   have h := finrank_adeleBdd_quotient_eq (K := K) h01
   rw [h, map_zero, sub_zero, Divisor.degree_single, one_mul]
 
@@ -751,9 +750,9 @@ theorem finrank_quotient_chain_top {M : Type*} [AddCommGroup M] [Module K M]
   let eK : (B ⧸ A.comap B.subtype) ≃ₗ[K] (B.map A.mkQ : Submodule K (M ⧸ A)) :=
     (Submodule.quotEquivOfEq _ _ hker.symm).trans
       (ψ.quotKerEquivRange.trans (LinearEquiv.ofEq _ _ hran))
-  haveI : Module.Finite K (B.map A.mkQ : Submodule K (M ⧸ A)) := Module.Finite.equiv eK
-  haveI : Module.Finite K ((M ⧸ A) ⧸ B.map A.mkQ) := Module.Finite.equiv e3.symm
-  haveI hfin : Module.Finite K (M ⧸ A) := Module.Finite.of_submodule_quotient (B.map A.mkQ)
+  have : Module.Finite K (B.map A.mkQ : Submodule K (M ⧸ A)) := Module.Finite.equiv eK
+  have : Module.Finite K ((M ⧸ A) ⧸ B.map A.mkQ) := Module.Finite.equiv e3.symm
+  have hfin : Module.Finite K (M ⧸ A) := Module.Finite.of_submodule_quotient (B.map A.mkQ)
   refine ⟨hfin, ?_⟩
   have h := Submodule.finrank_quotient_add_finrank (R := K) (B.map A.mkQ)
   rw [LinearEquiv.finrank_eq e3, ← LinearEquiv.finrank_eq eK] at h
@@ -797,11 +796,11 @@ theorem finiteDimensional_lSpace [hL0 : FiniteDimensional K (LSpace (0 : Divisor
     exact Module.Finite.of_injective (Submodule.inclusion (lSpace_mono hDD))
       (Submodule.inclusion_injective _)
 
-  haveI := module_finite_adeleBdd_quotient (K := K) h0D
-  haveI hfinQ : FiniteDimensional K
+  have := module_finite_adeleBdd_quotient (K := K) h0D
+  have hfinQ : FiniteDimensional K
       (LSpace (D ⊔ 0) ⧸ (LSpace (0 : Divisor K F)).comap (LSpace (D ⊔ 0)).subtype) :=
     Module.Finite.of_injective _ (lSpaceQuotientToAdeleBddQuotient_injective h0D)
-  haveI : FiniteDimensional K
+  have : FiniteDimensional K
       ((LSpace (0 : Divisor K F)).comap (LSpace (D ⊔ 0)).subtype : Submodule K _) :=
     Module.Finite.equiv (Submodule.comapSubtypeEquivOfLe (lSpace_mono h0D)).symm
   exact Module.Finite.of_submodule_quotient
@@ -869,7 +868,7 @@ theorem finrank_adeleBddSup_quotient [IsCurveOver K F] [Nonempty (Place K F)]
     (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂).subtype
   have hAB : A ≤ B := Submodule.comap_mono le_sup_left
 
-  haveI hfinA : Module.Finite K (adeleBdd D₂ ⧸ A) := module_finite_adeleBdd_quotient hD
+  have hfinA : Module.Finite K (adeleBdd D₂ ⧸ A) := module_finite_adeleBdd_quotient hD
   have hdimA : (finrank K (adeleBdd D₂ ⧸ A) : ℤ) = Divisor.degree D₂ - Divisor.degree D₁ :=
     finrank_adeleBdd_quotient_eq hD
 
@@ -888,7 +887,7 @@ theorem finrank_adeleBddSup_quotient [IsCurveOver K F] [Nonempty (Place K F)]
     exact hdimL
 
   have e3 := Submodule.quotientQuotientEquivQuotient A B hAB
-  haveI hfinB : Module.Finite K (adeleBdd D₂ ⧸ B) := Module.Finite.equiv e3
+  have hfinB : Module.Finite K (adeleBdd D₂ ⧸ B) := Module.Finite.equiv e3
   have hdim2 : finrank K (adeleBdd D₂ ⧸ A)
       = finrank K (adeleBdd D₂ ⧸ B) + finrank K (B.map A.mkQ : Submodule K _) := by
     have h := Submodule.finrank_quotient_add_finrank (R := K) (M := adeleBdd D₂ ⧸ A)
@@ -943,7 +942,7 @@ theorem adeleBddSup_eq_of_degree_sub_ell_eq {D₁ D₂ : Divisor K F} (hD : D₁
   rw [heq, sub_self] at hdim
 
   refine le_antisymm ?_ (sup_le_sup_right (adeleBdd_mono hD) _)
-  haveI := hfin
+  have := hfin
   have hd0 : finrank K (↥(adeleBdd D₂ ⊔ globalSub K F)
       ⧸ (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype) = 0 := by
     exact_mod_cast hdim
@@ -965,7 +964,7 @@ theorem RiemannGenusReachedAt.eq_of_ge {K F : Type*} [Field K] [Field F] [Algebr
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀)
     {D : Divisor K F} (hD : D₀ ≤ D) :
     Divisor.degree D - ell D = γ - 1 := by
-  haveI := finiteDimensional_lSpace (K := K) D
+  have := finiteDimensional_lSpace (K := K) D
   have hge : Divisor.degree D₀ - (ell D₀ : ℤ) ≤ Divisor.degree D - ell D := by
     have := ell_sub_ell_le_degree_sub_degree (K := K) hD
     linarith
@@ -980,7 +979,7 @@ theorem adeleSpace_eq_of_genusReached [IsCurveOver K F] [Nonempty (Place K F)]
   rw [adeleSpace, iSup_le_iff]
   intro D
   refine le_trans (adeleBdd_mono (le_sup_left : D ≤ D ⊔ D₀)) ?_
-  haveI := finiteDimensional_lSpace (K := K) (D ⊔ D₀)
+  have := finiteDimensional_lSpace (K := K) (D ⊔ D₀)
   have heq : Divisor.degree (D ⊔ D₀) - ell (D ⊔ D₀) = Divisor.degree D₀ - ell D₀ :=
     (h.eq_of_ge le_sup_right).trans h.eq.symm
   have hsup := adeleBddSup_eq_of_degree_sub_ell_eq (K := K)
@@ -995,7 +994,7 @@ theorem indexOfSpecialty_eq_zero_of_genusReached {K F : Type*} [Field K] [Field 
     indexOfSpecialty D₀ = 0 := by
   rw [indexOfSpecialty_eq, adeleBddPrincipal_eq_comap, ← adeleSpace_eq_of_genusReached h,
     Submodule.comap_subtype_self]
-  haveI : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
+  have : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
     Submodule.Quotient.subsingleton_iff.mpr rfl
   exact Module.finrank_zero_of_subsingleton
 
@@ -1010,7 +1009,7 @@ theorem indexOfSpecialty_eq_of_genusReached {K F : Type*} [Field K] [Field F] [A
 
   have hDD' : D ≤ D ⊔ D₀ := le_sup_left
   have hD0D' : D₀ ≤ D ⊔ D₀ := le_sup_right
-  haveI := finiteDimensional_lSpace (K := K) (D ⊔ D₀)
+  have := finiteDimensional_lSpace (K := K) (D ⊔ D₀)
 
   have heqD' : Divisor.degree (D ⊔ D₀) - ell (D ⊔ D₀) = γ - 1 := h.eq_of_ge hD0D'
   have hsa : adeleSpace K F = adeleBdd (D ⊔ D₀) ⊔ globalSub K F := by
@@ -1025,22 +1024,22 @@ theorem indexOfSpecialty_eq_of_genusReached {K F : Type*} [Field K] [Field F] [A
 
   have hCB : (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype = ⊤ := by
     rw [← hsa, Submodule.comap_subtype_self]
-  haveI hfinCB : Module.Finite K (adeleSpace K F ⧸
+  have hfinCB : Module.Finite K (adeleSpace K F ⧸
       (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype) := by
     rw [hCB]
-    haveI : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
+    have : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
       Submodule.Quotient.subsingleton_iff.mpr rfl
     exact Module.Finite.of_finite
   have hdimCB : finrank K (adeleSpace K F ⧸
       (adeleBdd (D ⊔ D₀) ⊔ globalSub K F).comap (adeleSpace K F).subtype) = 0 := by
     rw [hCB]
-    haveI : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
+    have : Subsingleton (adeleSpace K F ⧸ (⊤ : Submodule K (adeleSpace K F))) :=
       Submodule.Quotient.subsingleton_iff.mpr rfl
     exact Module.finrank_zero_of_subsingleton
 
   obtain ⟨hfinBA, hdimBA⟩ := finrank_adeleBddSup_quotient (K := K) hDD'
 
-  haveI := hfinBA
+  have := hfinBA
   obtain ⟨hfinCA, hdimCA⟩ := Submodule.finrank_quotient_chain
     (A := adeleBdd D ⊔ globalSub K F) (B := adeleBdd (D ⊔ D₀) ⊔ globalSub K F)
     (C := adeleSpace K F) hABsub hBCsub
@@ -1214,7 +1213,7 @@ theorem omegaSpace_finite_of_genusReached {K F : Type*} [Field K] [Field F] [Alg
     [FiniteDimensional K ↥(LSpace (0 : Divisor K F))]
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀) (D : Divisor K F) :
     Module.Finite K ↥(omegaSpace (K := K) (F := F) D) := by
-  haveI := (indexOfSpecialty_eq_of_genusReached h D).1
+  have := (indexOfSpecialty_eq_of_genusReached h D).1
   exact Module.Finite.equiv (omegaSpaceEquivIndexDual D).symm
 
 section ParametricRankOne
@@ -1257,8 +1256,8 @@ theorem exists_weilSmul_eq_of_genusReached
     have hlow := gate_riemannInequality_of_genusReached h (W - D)
     rw [hdegWD] at hlow; exact hlow
 
-  haveI := omegaSpace_finite_of_genusReached h D
-  haveI := finiteDimensional_lSpace (K := K) (W - D)
+  have := omegaSpace_finite_of_genusReached h D
+  have := finiteDimensional_lSpace (K := K) (W - D)
 
   have hdbl : (2 * ell (W - D) : ℤ) ≤ (indexOfSpecialty D : ℤ) := by
     exact_mod_cast two_mul_ell_le_indexOfSpecialty W D hφ hμ hφ0 hcon
@@ -1297,7 +1296,7 @@ theorem residuePairing_surjective_of_rankOne_max [HasPrincipalDivisors K F]
 
     obtain ⟨P, hPord, _⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
     have hPinv : ∀ v, (-P) v = v.ord f⁻¹ := fun v => by
-      rw [Finsupp.neg_apply, hPord v, v.ord_inv]
+      rw [neg_apply, hPord v, v.ord_inv]
     have hinv : weilSmul K F f⁻¹ μ = φ := by
       rw [hf, ← LinearMap.comp_apply, ← weilSmul_mul, mul_inv_cancel₀ hf0, weilSmul_one,
         LinearMap.id_apply]
@@ -1307,8 +1306,8 @@ theorem residuePairing_surjective_of_rankOne_max [HasPrincipalDivisors K F]
     have hfL : f ∈ LSpace (W - D) := by
       rw [mem_lSpace_iff_ord]; refine Or.inr fun v => ?_
       have hv := hDP v
-      rw [Finsupp.add_apply, Finsupp.neg_apply, hPord v] at hv
-      rw [Finsupp.sub_apply]; linarith
+      rw [add_apply, neg_apply, hPord v] at hv
+      rw [sub_apply]; linarith
     exact ⟨⟨f, hfL⟩, Subtype.ext hf.symm⟩
 
 end AlgebraicCurve
@@ -1369,7 +1368,7 @@ theorem mul_mem_lSpace_add {D E : Divisor K F} {f g : F}
   · rw [mul_zero]; exact (LSpace _).zero_mem
   rw [mem_lSpace_iff_ord]
   refine Or.inr fun v => ?_
-  rw [Finsupp.add_apply, neg_add, v.ord_mul hf0 hg0]
+  rw [add_apply, neg_add, v.ord_mul hf0 hg0]
   exact add_le_add ((mem_lSpace_iff_ord.mp hf).resolve_left hf0 v)
     ((mem_lSpace_iff_ord.mp hg).resolve_left hg0 v)
 
@@ -1396,14 +1395,14 @@ theorem pow_mul_u_mem_lSpace_of_le {j m : ℕ} (hjm : j + P.c ≤ m) (i : Fin P.
   intro v
   have hBv : (0 : ℤ) ≤ P.B v := P.hB_eff v
   show ((j + P.c) • P.B) v ≤ (m • P.B) v
-  simp only [Finsupp.smul_apply, nsmul_eq_mul]
+  simp only [smul_apply, nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hjm) hBv
 
 
 theorem ell_nsmul_poleDivisor_ge [IsCurveOver K F]
     [FiniteDimensional K (LSpace (0 : Divisor K F))] {m : ℕ} (hm : P.c ≤ m) :
     (P.n : ℤ) * (m - P.c + 1) ≤ ell (m • P.B) := by
-  haveI := finiteDimensional_lSpace (K := K) (m • P.B)
+  have := finiteDimensional_lSpace (K := K) (m • P.B)
 
   set g : Fin (m - P.c + 1) × Fin P.n → LSpace (m • P.B) :=
     fun p => ⟨P.x ^ (p.1 : ℕ) * P.u p.2,
@@ -1446,11 +1445,11 @@ theorem PoleDivisorPackage.ell_nsmul_sub_pos [IsCurveOver K F]
     (P : PoleDivisorPackage K F) {A : Divisor K F} (hA : 0 ≤ A) {m : ℕ} (hm : P.c ≤ m)
     (hbig : Divisor.degree A < (P.n : ℤ) * (m - P.c + 1)) :
     0 < ell (m • P.B - A) := by
-  haveI := finiteDimensional_lSpace (K := K) (m • P.B)
+  have := finiteDimensional_lSpace (K := K) (m • P.B)
   have hle : m • P.B - A ≤ m • P.B := by
     intro v
     have hAv : (0 : ℤ) ≤ A v := hA v
-    rw [Finsupp.sub_apply]
+    rw [sub_apply]
     linarith
 
   have h48 := ell_sub_ell_le_degree_sub_degree (K := K) hle
@@ -1471,7 +1470,7 @@ theorem PoleDivisorPackage.degree_sub_ell_le [IsCurveOver K F] [Nonempty (Place 
   set D' : Divisor K F := D ⊔ 0 with hD'def
   have hD'eff : 0 ≤ D' := le_sup_right
   have hDD' : D ≤ D' := le_sup_left
-  haveI := finiteDimensional_lSpace (K := K) D'
+  have := finiteDimensional_lSpace (K := K) D'
   have hmono : Divisor.degree D - (ell D : ℤ) ≤ Divisor.degree D' - ell D' := by
     have h := ell_sub_ell_le_degree_sub_degree (K := K) hDD'
     linarith
@@ -1496,7 +1495,7 @@ theorem PoleDivisorPackage.degree_sub_ell_le [IsCurveOver K F] [Nonempty (Place 
   have hD'le : D' ≤ m • P.B + Dz := by
     intro v
     have := hzmem v
-    simp only [Finsupp.add_apply, Finsupp.sub_apply, neg_sub] at this ⊢
+    simp only [add_apply, sub_apply, neg_sub] at this ⊢
     rw [hDzord]; linarith
 
   have hellshift : ell (m • P.B + Dz) = ell (m • P.B) :=
@@ -1504,7 +1503,7 @@ theorem PoleDivisorPackage.degree_sub_ell_le [IsCurveOver K F] [Nonempty (Place 
   have hdegshift : Divisor.degree (m • P.B + Dz) = Divisor.degree (m • P.B) := by
     rw [map_add, hDzdeg, add_zero]
 
-  haveI := finiteDimensional_lSpace (K := K) (m • P.B + Dz)
+  have := finiteDimensional_lSpace (K := K) (m • P.B + Dz)
   have hmono' : Divisor.degree D' - (ell D' : ℤ)
       ≤ Divisor.degree (m • P.B + Dz) - ell (m • P.B + Dz) := by
     have h := ell_sub_ell_le_degree_sub_degree (K := K) hD'le
@@ -1540,7 +1539,7 @@ theorem exists_genus_riemannIndex_of_stichtenothGenusExists {K F : Type*} [Field
       Module.Finite K (↥(adeleSpace K F) ⧸ adeleBddPrincipal K F D) ∧
         (indexOfSpecialty D : ℤ) = (ell D : ℤ) - (Divisor.degree D + 1 - γ) := by
   obtain ⟨hne, hfin, γ, D₀, hγ⟩ := h
-  haveI := hne; haveI := hfin
+  have := hne; have := hfin
   exact ⟨γ, fun D => indexOfSpecialty_eq_of_genusReached hγ D⟩
 
 /-- The pin's `exists_indexOfSpecialty_nsmul_single_eq_zero_of_genusReached`
@@ -1585,7 +1584,7 @@ theorem exists_indexOfSpecialty_nsmul_single_eq_zero_of_genusReached
 
   by_contra hne
 
-  haveI homegafin : Module.Finite K ↥(omegaSpace (K := K) (F := F) Dn) :=
+  have homegafin : Module.Finite K ↥(omegaSpace (K := K) (F := F) Dn) :=
     omegaSpace_finite_of_genusReached h Dn
   have homegane : (omegaSpace (K := K) (F := F) Dn) ≠ ⊥ := by
     intro hbot
@@ -1595,7 +1594,7 @@ theorem exists_indexOfSpecialty_nsmul_single_eq_zero_of_genusReached
 
   obtain ⟨ψ, hψ, hψne⟩ := (Submodule.ne_bot_iff _).mp homegane
 
-  haveI hfin0 : Module.Finite K ↥(omegaSpace (K := K) (F := F) (0 : Divisor K F)) :=
+  have hfin0 : Module.Finite K ↥(omegaSpace (K := K) (F := F) (0 : Divisor K F)) :=
     omegaSpace_finite_of_genusReached h 0
   have hle : (ell Dn : ℤ) ≤ (indexOfSpecialty (0 : Divisor K F) : ℤ) := by
     have hls := ell_sub_le_indexOfSpecialty Dn (0 : Divisor K F) hψ hψne
@@ -1668,7 +1667,7 @@ theorem deg_ne_zero_of_finiteDimensional_adjoin {K F : Type*} [Field K] [Field F
   -- Re-base the `K(x)`-tower on `RatFunc K`, as in `isCurveOver_of_transcendental`.
   have e : RatFunc K ≃ₐ[K] ↥(IntermediateField.adjoin K ({x} : Set F)) :=
     RatFunc.algEquivOfTranscendental x hx
-  letI : Algebra (RatFunc K) F :=
+  let : Algebra (RatFunc K) F :=
     ((algebraMap (IntermediateField.adjoin K ({x} : Set F)) F).comp e.toAlgHom.toRingHom).toAlgebra
   have hsq : RingHom.comp (algebraMap (RatFunc K) F) ↑(e.symm.toRingEquiv)
       = RingHom.comp (RingEquiv.refl F : F →+* F)
@@ -1677,12 +1676,12 @@ theorem deg_ne_zero_of_finiteDimensional_adjoin {K F : Type*} [Field K] [Field F
     show algebraMap (IntermediateField.adjoin K ({x} : Set F)) F (e (e.symm a))
       = algebraMap (IntermediateField.adjoin K ({x} : Set F)) F a
     rw [e.apply_symm_apply]
-  haveI : IsScalarTower K (RatFunc K) F :=
+  have : IsScalarTower K (RatFunc K) F :=
     IsScalarTower.of_algebraMap_eq fun a => by
       show algebraMap K F a
         = algebraMap (IntermediateField.adjoin K ({x} : Set F)) F (e (algebraMap K (RatFunc K) a))
       rw [e.commutes, ← IsScalarTower.algebraMap_apply]
-  haveI : FiniteDimensional (RatFunc K) F :=
+  have : FiniteDimensional (RatFunc K) F :=
     Module.Finite.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl F) hsq
   have h1 : (v.restrict (RatFunc K)).deg ≠ 0 := deg_ne_zero_ratFunc _
   have h2 := inertiaDeg_pos_of_finiteDimensional (F := RatFunc K) v

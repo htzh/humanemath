@@ -52,13 +52,11 @@ open scoped IntermediateField
 -- The `letI`/`haveI` instance walls in the place sections are load-bearing — they
 -- register the `algebraAlong`/`isScalarTower_along` instances the following tactic needs —
 -- so the style linter's `let`/`have` suggestion does not apply; cf. `Genus/Index.lean`.
-set_option linter.style.haveILetI false
 
 namespace AlgebraicCurve
 
 namespace Divisor
 
-set_option linter.style.haveILetI false in
 /-- Riemann–Roch in the form of a count: `[F : K(x)] ≤ deg (x)_∞`. -/
 theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
     {K F : Type*} [Field K] [Field F] [Algebra K F] [IsCurveOver K F]
@@ -86,7 +84,7 @@ theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
   set A : Subalgebra K E := Algebra.adjoin K ({xE} : Set E) with hA
   have hA_dom : IsDomain A := inferInstance
 
-  haveI hfrac : IsFractionRing A E := by
+  have hfrac : IsFractionRing A E := by
 
     refine IsFractionRing.of_field A E fun z => ?_
 
@@ -160,7 +158,7 @@ theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
     rcases eq_or_ne (u i) 0 with h0 | h0
     · exact Or.inl h0
     refine Or.inr fun v => ?_
-    simp only [Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul]
     rcases le_or_gt 0 (v.ord x) with hvx | hvx
     ·
       have hDv0 : D v = 0 := by rw [hD]; exact max_eq_left (by omega)
@@ -193,9 +191,9 @@ theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
     have hxj0 : (x : F) ^ j ≠ 0 := pow_ne_zero j hx0
     rw [v.ord_mul hxj0 hui0, show ((x : F) ^ j) = x ^ (j : ℤ) from (zpow_natCast x j).symm,
       v.ord_zpow]
-    simp only [Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul]
+    simp only [FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul]
     have huiL := (mem_lSpace_iff_ord.mp (hc i)).resolve_left hui0 v
-    simp only [Finsupp.coe_smul, Pi.smul_apply, nsmul_eq_mul] at huiL
+    simp only [FunLike.coe_smul, Pi.smul_apply, nsmul_eq_mul] at huiL
 
     rcases le_or_gt 0 (v.ord x) with hvx | hvx
     · have hDv0 : D v = 0 := by rw [hD]; exact max_eq_left (by omega)
@@ -210,7 +208,7 @@ theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
 
   have hlow : ∀ m, c ≤ m → (n : ℤ) * (m - c + 1) ≤ ell (m • D) := by
     intro m hm
-    haveI : FiniteDimensional K (LSpace (m • D)) := finiteDimensional_lSpace (m • D)
+    have : FiniteDimensional K (LSpace (m • D)) := finiteDimensional_lSpace (m • D)
 
     set ι := Fin (m - c + 1) × Fin n
     have hli' : LinearIndependent K (fun p : ι => (⟨x ^ (p.1 : ℕ) * u p.2,
@@ -259,7 +257,6 @@ theorem finrank_adjoin_le_degree_of_eq_max_neg_ord
   have hcontra : (m : ℤ) ≤ n * c - n + ell (0 : Divisor K F) := by linarith
   linarith [hmZ, Int.natCast_nonneg c, Int.natCast_nonneg n, Int.natCast_nonneg (ell (0 : Divisor K F))]
 
-set_option linter.style.haveILetI false in
 /-- Riemann's inequality in the other direction: `deg (x)_∞ ≤ [F : K(x)]`. -/
 theorem degree_le_finrank_adjoin_of_eq_max_neg_ord
     {K F : Type*} [Field K] [Field F] [Algebra K F] [IsCurveOver K F]
@@ -448,14 +445,14 @@ theorem degree_le_finrank_adjoin_of_eq_max_neg_ord
     exact ⟨t, ht0, by simpa using htord v hv, fun v' hv' hne => by simpa [hne] using htord v' hv'⟩
   choose! t ht0 htv htv' using hex_t
 
-  haveI hfinres : ∀ v : Place K F, Module.Finite K v.ResidueField := IsCurveOver.finiteResidue
+  have hfinres : ∀ v : Place K F, Module.Finite K v.ResidueField := IsCurveOver.finiteResidue
   have hex_z : ∀ (v : Place K F) (hv : v ∈ S),
       ∃ (z : Fin v.deg → F) (hreg : ∀ k, ∀ v' ∈ S, z k ∈ v'.toValuationSubring),
       (∀ k, IsUnit (⟨z k, hreg k v hv⟩ : v.toValuationSubring)) ∧
       LinearIndependent K (fun k => IsLocalRing.residue _
         (⟨z k, hreg k v hv⟩ : v.toValuationSubring)) := by
     intro v hv
-    haveI := hfinres v
+    have := hfinres v
     let bκ : Module.Basis (Fin v.deg) K v.ResidueField := Module.finBasis K v.ResidueField
     choose z₀ hz₀ using fun k =>
       Ideal.Quotient.mk_surjective (I := IsLocalRing.maximalIdeal v.toValuationSubring) (bκ k)

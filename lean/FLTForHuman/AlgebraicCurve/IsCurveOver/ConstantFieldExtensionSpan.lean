@@ -316,7 +316,6 @@ theorem mem_range_of_isAlgebraic [IsAlgClosed K'] {t : F'} (ht : IsAlgebraic K' 
   exact minpoly.mem_range_of_degree_eq_one K' _
     (IsAlgClosed.degree_eq_one_of_irreducible K' (minpoly.irreducible hint))
 
-set_option linter.style.haveILetI false in
 /-- The pin's `transcendental_algebraMap`: the image of a transcendental element stays
 transcendental under a constant-field extension.  The char-free form (the pin's 872-line
 `_of_isAlgClosed` file): the proof reads a place where `x` has nonzero order, lifts it by
@@ -331,7 +330,7 @@ theorem transcendental_algebraMap [IsAlgClosed K] [IsAlgClosed K']
     {x : F} (hx : Transcendental K x) :
     Transcendental K' (algebraMap F F' x) := by
   obtain ⟨j, hj, hfin⟩ := id hfg
-  haveI := hfin
+  have := hfin
   obtain ⟨v, hv⟩ : ∃ v : Place K F, v.ord x ≠ 0 := by
     by_contra h
     push Not at h
@@ -369,7 +368,6 @@ theorem algebraMap_mem_of_new (x : F)
     rw [hv₀]; ext g; simp [ValuationSubring.mem_comap]
   exact hW v hv.symm
 
-set_option linter.style.haveILetI false in
 theorem exists_ord_sub_pos [IsAlgClosed K'] [IsCurveOver K' F']
     (hfg' : ∃ x : F', Transcendental K' x ∧
       FiniteDimensional (IntermediateField.adjoin K' ({x} : Set F')) F')
@@ -377,7 +375,7 @@ theorem exists_ord_sub_pos [IsAlgClosed K'] [IsCurveOver K' F']
     ∃ v' : Place K' F', 0 < v'.ord (x' - algebraMap K' F' c) := by
   classical
   obtain ⟨j, hj, hfin⟩ := id hfg'
-  haveI := hfin
+  have := hfin
   set u := x' - algebraMap K' F' c with hu
   have hu_nmem : u ∉ (algebraMap K' F').range := by
     rintro ⟨a, ha⟩
@@ -399,7 +397,6 @@ theorem exists_ord_sub_pos [IsAlgClosed K'] [IsCurveOver K' F']
   have hv₀mem : v₀ ∈ D.support := by rw [Finsupp.mem_support_iff, hD]; exact hv₀
   exact hv₀ (by rw [← hD]; exact hall v₀ hv₀mem)
 
-set_option linter.style.haveILetI false in
 theorem trace_mem [IsAlgClosed K] [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOver K' F']
     {x : F} (hx : Transcendental K x)
     (hfg' : ∃ j : F', Transcendental K' j ∧
@@ -470,7 +467,7 @@ theorem trace_mem [IsAlgClosed K] [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOve
     obtain ⟨j₀, hj₀, hfin₀⟩ := id hfg'
     obtain ⟨j, _hj, hfin, hsep_j⟩ :=
       AlgebraicCurve.exists_separating_transcendental_of_perfectField hj₀ hfin₀
-    haveI := hfin; haveI := hsep_j
+    have := hfin; have := hsep_j
     obtain ⟨W, hW₀⟩ :=
       Place.exists_toValuationSubring_eq_comap_ringHom_of_isSeparable
         (K := K') j (RingHom.id F') B (by simpa using hBK) ⟨w, by simpa using hwB⟩
@@ -660,7 +657,6 @@ theorem algebraMap_smul (x : F) (a : IntermediateField.adjoin K ({x} : Set F)) (
   rw [Algebra.smul_def, Algebra.smul_def, map_mul]
   rfl
 
-set_option linter.style.haveILetI false in
 theorem exists_basis [IsAlgClosed K] [IsAlgClosed K']
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
@@ -753,7 +749,7 @@ theorem exists_basis [IsAlgClosed K] [IsAlgClosed K']
       refine Submodule.sum_mem _ fun i _ => ?_
       rw [algebraMap_smul (K' := K') (F' := F')]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-    haveI : Algebra.IsIntegral kx F := Algebra.IsIntegral.of_finite kx F
+    have : Algebra.IsIntegral kx F := Algebra.IsIntegral.of_finite kx F
     have halg : ∀ g ∈ Set.range (algebraMap F F'), IsAlgebraic kx' g := by
       rintro _ ⟨f, rfl⟩
       have hint : IsIntegral kx f := Algebra.IsIntegral.isIntegral f
@@ -849,7 +845,6 @@ end BaseChange
 
 section Main
 
-set_option linter.style.haveILetI false in
 theorem mem_span_range_algebraMap_of_constantFieldExtension
     (K F K' F' : Type*)
     [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
@@ -870,15 +865,15 @@ theorem mem_span_range_algebraMap_of_constantFieldExtension
   obtain ⟨x₀, hx₀, hfin₀⟩ := id hfg
   obtain ⟨x, hx, hfin, hsep_kx⟩ :=
     AlgebraicCurve.exists_separating_transcendental_of_perfectField hx₀ hfin₀
-  haveI := hfin
+  have := hfin
   set kx : IntermediateField K F := IntermediateField.adjoin K ({x} : Set F) with hkx
   set x' := algebraMap F F' x with hx'def
   set kx' : IntermediateField K' F' := IntermediateField.adjoin K' ({x'} : Set F') with hkx'
-  haveI : Algebra.IsSeparable kx F := hsep_kx
+  have : Algebra.IsSeparable kx F := hsep_kx
   have hx' : Transcendental K' x' := transcendental_algebraMap hfg hfg' hgen hx
   let y : Module.Basis (Fin (Module.finrank kx F)) kx F := Module.finBasis kx F
   obtain ⟨y', hy⟩ := exists_basis hfg hfg' hgen hx y
-  haveI : FiniteDimensional kx' F' := Module.Finite.of_basis y'
+  have : FiniteDimensional kx' F' := Module.Finite.of_basis y'
   set yd := (Algebra.traceForm kx F).dualBasis (traceForm_nondegenerate kx F) y with hyd
   have ht : ∀ i, ((Algebra.trace kx' F' (z * algebraMap F F' (yd i)) : kx') : F') ∈
       Submodule.span K' (Set.range (algebraMap F F')) := by
@@ -951,7 +946,6 @@ section Finite
 
 variable {K F F' : Type*} [Field K] [Field F] [Field F'] [Algebra K F] [Algebra K F']
 
-set_option linter.style.haveILetI false in
 private theorem exists_finset_adjoin_eq_top
     (hfg : ∃ x : F', Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F')) F') :
@@ -959,7 +953,7 @@ private theorem exists_finset_adjoin_eq_top
   classical
   obtain ⟨x, -, hxfin⟩ := hfg
   set Kx := IntermediateField.adjoin K ({x} : Set F')
-  haveI := hxfin
+  have := hxfin
   let b := Module.finBasis Kx F'
   refine ⟨insert x (Finset.univ.image b), ?_⟩
   have hset : ((insert x (Finset.univ.image b) : Finset F') : Set F') = {x} ∪ Set.range b := by
@@ -979,12 +973,11 @@ private theorem exists_finset_adjoin_eq_top
   rw [htop]
   rfl
 
-set_option linter.style.haveILetI false in
 private theorem finiteAlong_of_isIntegral_of_adjoin_eq_top (φ : F →ₐ[K] F')
     (hφ : φ.toRingHom.IsIntegral) (T : Finset F')
     (hT : IntermediateField.adjoin K (T : Set F') = ⊤) : FiniteAlong K φ := by
-  letI : Algebra F F' := algebraAlong φ
-  haveI := isScalarTower_along φ
+  let : Algebra F F' := algebraAlong φ
+  have := isScalarTower_along φ
   have hT' : IntermediateField.adjoin F (T : Set F') = ⊤ := by
     rw [eq_top_iff]
     intro y _
@@ -993,7 +986,7 @@ private theorem finiteAlong_of_isIntegral_of_adjoin_eq_top (φ : F →ₐ[K] F')
       IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin F _)
     have hy : y ∈ IntermediateField.adjoin K (T : Set F') := by rw [hT]; trivial
     exact hle hy
-  haveI : FiniteDimensional F (IntermediateField.adjoin F (T : Set F')) :=
+  have : FiniteDimensional F (IntermediateField.adjoin F (T : Set F')) :=
     IntermediateField.finiteDimensional_adjoin (fun t _ => hφ t)
   have e : (IntermediateField.adjoin F (T : Set F')) ≃ₗ[F] F' :=
     ((IntermediateField.equivOfEq hT').trans IntermediateField.topEquiv).toLinearEquiv
@@ -1083,7 +1076,6 @@ private theorem exists_div_of_adjoin_eq_top
     rw [← hyw, hw0, div_zero, zero_div]
   · exact ⟨y, w, hy', hw', hw0, hyw.symm⟩
 
-set_option linter.style.haveILetI false in
 private theorem exists_linearIndependent_repr {d : ℕ} (c : Fin d → FE)
     (hc : ∀ j, c j ∈ spanEF F E FE) :
     ∃ (r : ℕ) (u : Fin r → F), LinearIndependent K u ∧
@@ -1101,7 +1093,7 @@ private theorem exists_linearIndependent_repr {d : ℕ} (c : Fin d → FE)
   set Sall : Finset F := Finset.univ.biUnion S with hSall
 
   set V : Submodule K F := Submodule.span K (Sall : Set F) with hV
-  haveI : FiniteDimensional K V := FiniteDimensional.span_of_finite K Sall.finite_toSet
+  have : FiniteDimensional K V := FiniteDimensional.span_of_finite K Sall.finite_toSet
   set bV := Module.finBasis K V
   refine ⟨Module.finrank K V, fun m => (bV m : F), ?_, fun j => ?_⟩
   · exact bV.linearIndependent.map' V.subtype (Submodule.ker_subtype V)
@@ -1141,7 +1133,6 @@ variable {K F F' E FE F'E : Type*} [Field K] [Field F] [Field F'] [Field E] [Fie
   [Algebra E F'E] [Algebra F' F'E] [Algebra K F'E] [IsScalarTower K E F'E] [IsScalarTower K F' F'E]
 
 omit [Algebra K F'E] [IsScalarTower K E F'E] [IsScalarTower K F' F'E] in
-set_option linter.style.haveILetI false in
 private theorem linearIndependent_along_baseChange
     (φ : F →ₐ[K] F') (φE : FE →ₐ[E] F'E)
     (hφcomm : ∀ f : F, φE (algebraMap F FE f) = algebraMap F' F'E (φ f))
@@ -1152,8 +1143,8 @@ private theorem linearIndependent_along_baseChange
     letI := algebraAlong φE
     LinearIndependent FE (fun j => algebraMap F' F'E (b j)) := by
   classical
-  letI : Algebra F F' := algebraAlong φ
-  letI : Algebra FE F'E := algebraAlong φE
+  let : Algebra F F' := algebraAlong φ
+  let : Algebra FE F'E := algebraAlong φE
   have hsmulF : ∀ (s : F) (y : F'), s • y = φ s * y := fun s y => rfl
   have hsmulFE : ∀ (s : FE) (y : F'E), s • y = φE s * y := fun s y => rfl
 
@@ -1226,8 +1217,6 @@ end Independence
 
 end TraceBaseChangeProof
 
-set_option linter.unusedVariables false in
-set_option linter.style.haveILetI false in
 open TraceBaseChangeProof in
 /-- **A constant-field extension preserves `finrankAlong` and commutes the trace.**
 Verbatim from
@@ -1236,7 +1225,7 @@ the pin's proof transports a `F`-basis of `F'` to an `FE`-basis of `F'E` by the
 `E`-linear independence of `F'` over `F`. -/
 theorem finrankAlong_eq_and_trace_eq_of_constantFieldExtension
     (K F : Type*) [Field K] [Field F] [Algebra K F] [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
-    (hfg : ∃ x : F, Transcendental K x ∧
+    (_hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     (F' : Type*) [Field F'] [Algebra K F'] [IsCurveOver K F']
     (hfg' : ∃ x' : F', Transcendental K x' ∧
@@ -1244,7 +1233,7 @@ theorem finrankAlong_eq_and_trace_eq_of_constantFieldExtension
     (φ : F →ₐ[K] F') (hφ : φ.toRingHom.IsIntegral)
     (E FE : Type*) [Field E] [Field FE] [Algebra K E] [Algebra E FE] [Algebra F FE] [Algebra K FE]
     [IsScalarTower K E FE] [IsScalarTower K F FE] [IsAlgClosed E] [IsCurveOver E FE]
-    (hfgE : ∃ x : FE, Transcendental E x ∧
+    (_hfgE : ∃ x : FE, Transcendental E x ∧
       FiniteDimensional (IntermediateField.adjoin E ({x} : Set FE)) FE)
     (hgen : IntermediateField.adjoin E (Set.range (algebraMap F FE)) = ⊤)
     (F'E : Type*) [Field F'E] [Algebra E F'E] [Algebra F' F'E] [Algebra K F'E]
@@ -1263,12 +1252,12 @@ theorem finrankAlong_eq_and_trace_eq_of_constantFieldExtension
 
   have hfinφ : FiniteAlong K φ := finiteAlong_of_hfg φ hφ hfg'
   have hfinφE : FiniteAlong E φE := finiteAlong_of_hfg φE hφE hfgE'
-  letI : Algebra F F' := algebraAlong φ
-  haveI : IsScalarTower K F F' := isScalarTower_along φ
-  haveI : Module.Finite F F' := hfinφ
-  letI : Algebra FE F'E := algebraAlong φE
-  haveI : IsScalarTower E FE F'E := isScalarTower_along φE
-  haveI : Module.Finite FE F'E := hfinφE
+  let : Algebra F F' := algebraAlong φ
+  have : IsScalarTower K F F' := isScalarTower_along φ
+  have : Module.Finite F F' := hfinφ
+  let : Algebra FE F'E := algebraAlong φE
+  have : IsScalarTower E FE F'E := isScalarTower_along φE
+  have : Module.Finite FE F'E := hfinφE
   have hsmulFE : ∀ (s : FE) (y : F'E), s • y = φE s * y := fun s y => rfl
 
   set b := Module.finBasis F F' with hb
@@ -1293,8 +1282,8 @@ theorem finrankAlong_eq_and_trace_eq_of_constantFieldExtension
       rw [this]
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
 
-    haveI : Algebra.IsIntegral FE F'E := ⟨fun z => hφE z⟩
-    haveI : Algebra.IsAlgebraic FE F'E := Algebra.IsIntegral.isAlgebraic
+    have : Algebra.IsIntegral FE F'E := ⟨fun z => hφE z⟩
+    have : Algebra.IsAlgebraic FE F'E := Algebra.IsIntegral.isAlgebraic
     set A : Subalgebra FE F'E := Algebra.adjoin FE (Set.range (algebraMap F' F'E)) with hA
     have hAfield : IsField A := Subalgebra.isField_of_algebraic A
     have hAinv : ∀ z ∈ A, z⁻¹ ∈ A := by
@@ -1363,8 +1352,6 @@ theorem finrankAlong_eq_and_trace_eq_of_constantFieldExtension
 `k(y) ⊆ F` is at most that of `K'(t) ⊆ E`, and the poles and zeros of a nonzero `u ∈ F` do
 not multiply along `F → E`. -/
 
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped IntermediateField
 
@@ -1688,7 +1675,7 @@ theorem finrank_le_and_natCard_places_le_of_constantFieldExtension_adjoin
             Nat.card {P : AlgebraicCurve.Place k F // P.ord u < 0}) := by
 
   have hx : Transcendental K' (algebraMap F E y) := by
-    haveI : IsScalarTower K' E L := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+    have : IsScalarTower K' E L := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
     rw [← transcendental_algebraMap_iff (R := K') (A := L) (algebraMap E L).injective]
     change Transcendental K' ((algebraMap F E y : E) : L)
     rw [hyt]
@@ -1825,6 +1812,7 @@ variable {K F K' F' : Type*}
   [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
   [IsAlgClosed K] [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOver K' F']
 
+omit [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOver K' F'] in
 /-- The pin's `hfg`-shape of `algebraMap_mem_of_new`
 (`P2M/Sol/S_AlgebraicCurve_ell_mapDomain_eq_of_constantFieldExtension_of_isAlgClosed.lean:30`):
 a specialisation of the module's generalised `W7XH.algebraMap_mem_of_new` through
@@ -1838,11 +1826,11 @@ theorem algebraMap_mem_of_new
   obtain ⟨x, hxt, hxfin⟩ := hfg
   obtain ⟨t, -, ht_fin, ht_sep⟩ :=
     AlgebraicCurve.exists_separating_transcendental_of_perfectField hxt hxfin
-  haveI := ht_fin
-  haveI := ht_sep
+  have := ht_fin
+  have := ht_sep
   exact W7XH.algebraMap_mem_of_new (K := K) (F := F) (K' := K') (F' := F') t v' hv' f
 
-set_option linter.style.haveILetI false in
+omit [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOver K' F'] in
 /-- `P2M/Sol/S_AlgebraicCurve_ell_mapDomain_eq_of_constantFieldExtension_of_isAlgClosed.lean:50`:
 the image of the `K`-`L`-space of `D` lies in the `K'`-`L`-space of the pushed-forward divisor.
 A place that is not a lift sees the coefficient `0`, so what is left is that `algebraMap f` is

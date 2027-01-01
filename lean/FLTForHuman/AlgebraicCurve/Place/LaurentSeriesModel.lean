@@ -45,7 +45,7 @@ module
 public import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
 public import FLTForHuman.AlgebraicCurve.Defs.Place
 public import FLTForHuman.AlgebraicCurve.Place.ValueDictionary
-public import FLTForHuman.ModularCurve.Defs.Laurent
+public import FLTForHuman.Algebra.LaurentSeries
 public import Mathlib.RingTheory.PowerSeries.Trunc
 
 @[expose] public section
@@ -511,7 +511,7 @@ private theorem exists_algHom_laurentSeries_of_irreducible (w : Place K F) (hw :
   have hcomm : ∀ c : K, φ₀ (algebraMap K F c) = algebraMap K (LaurentSeries K) c := by
     intro c
     rw [← w.coe_algebraMap c, hφ₀, expPS_algebraMap, HahnSeries.ofPowerSeries_C,
-      ModularCurve.algebraMap_laurentSeries_eq_single]
+      LaurentSeries.algebraMap_laurentSeries_eq_single]
     rfl
   refine ⟨{ φ₀ with commutes' := hcomm }, ?_, fun x => ?_⟩
   ·

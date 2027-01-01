@@ -37,9 +37,6 @@ public import FLTForHuman.AlgebraicCurve.IsCurveOver.SeparatingTranscendental
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -88,9 +85,9 @@ open scoped AlgebraicCurve.Place in
 private theorem isSeparable_residueField_of_perfectField_of_finiteResidue
     [PerfectField K] (v : Place K F) [v.FiniteResidue] :
     Algebra.IsSeparable K (IsLocalRing.ResidueField v.toValuationSubring) := by
-  haveI : Module.Finite K (IsLocalRing.ResidueField v.toValuationSubring) :=
+  have : Module.Finite K (IsLocalRing.ResidueField v.toValuationSubring) :=
     Place.FiniteResidue.finite
-  haveI : Algebra.IsAlgebraic K (IsLocalRing.ResidueField v.toValuationSubring) :=
+  have : Algebra.IsAlgebraic K (IsLocalRing.ResidueField v.toValuationSubring) :=
     Algebra.IsAlgebraic.of_finite K _
   exact Algebra.IsAlgebraic.isSeparable_of_perfectField
 

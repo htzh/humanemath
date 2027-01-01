@@ -22,7 +22,7 @@ public import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.IsOpenStarConvex
 
 set_option autoImplicit false
 
-attribute [-instance] AlgebraicCurve.IsCurveOver.instNontrivialKaehler AlgebraicCurve.IsCurveOver.instFreeKaehler AlgebraicCurve.IsCurveOver.toHasPrincipalDivisors AlgebraicCurve.IsCurveOver.instFiniteResidue
+attribute [-instance] AlgebraicCurve.IsCurveOver.instNontrivialKaehler AlgebraicCurve.IsCurveOver.instFreeKaehler AlgebraicCurve.IsCurveOver.instFiniteResidue
 
 open scoped Manifold ContDiff Topology Real
 open AlgebraicCurve Complex Set

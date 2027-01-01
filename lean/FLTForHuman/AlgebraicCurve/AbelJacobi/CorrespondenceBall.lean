@@ -50,7 +50,6 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -67,6 +66,7 @@ variable {F : Type*} [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
 variable [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem chartRead_dCoordFn (hF : PrimitiveAlongProof.ChartCompatible F) (v : Place ℂ F) :
     AnalyticAt ℂ (v.chartRead v.dCoordFn) (extChartAt 𝓘(ℂ, ℂ) v v) ∧
       v.chartRead v.dCoordFn (extChartAt 𝓘(ℂ, ℂ) v v) = 0 ∧

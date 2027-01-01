@@ -6,7 +6,6 @@ public import Mathlib.Logic.Equiv.Fin.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -18,8 +17,10 @@ open RiemannSurface.Sheaf
 variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-! ## `UnitHolo` & `Holo` helpers for arbitrary `X` -/
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 private lemma unitHolo_ext {U : Opens X} {g h : UnitHolo (X := X) U}
     (H : ∀ x : U, (g.toMul.1 x : ℂ) = (h.toMul.1 x : ℂ)) : g = h := by
   apply Additive.ext
@@ -27,21 +28,25 @@ private lemma unitHolo_ext {U : Opens X} {g h : UnitHolo (X := X) U}
   funext x
   exact Units.ext (H x)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 private lemma unitHolo_add_apply {U : Opens X} (a b : UnitHolo (X := X) U) (x : U) :
     ((a + b).toMul.1 x : ℂ) = (a.toMul.1 x : ℂ) * (b.toMul.1 x : ℂ) := by
   simp [toMul_add]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 private lemma unitHolo_neg_apply {U : Opens X} (a : UnitHolo (X := X) U) (x : U) :
     ((-a).toMul.1 x : ℂ) = ((a.toMul.1 x : ℂ))⁻¹ := by
   simp [toMul_neg]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 private lemma unitHolo_sub_apply {U : Opens X} (a b : UnitHolo (X := X) U) (x : U) :
     ((a - b).toMul.1 x : ℂ) = (a.toMul.1 x : ℂ) * ((b.toMul.1 x : ℂ))⁻¹ := by
   rw [sub_eq_add_neg, unitHolo_add_apply, unitHolo_neg_apply]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 private lemma unitHolo_zero_apply {U : Opens X} (x : U) :
     ((0 : UnitHolo (X := X) U).toMul.1 x : ℂ) = 1 := rfl
@@ -101,9 +106,11 @@ noncomputable def prodCover (𝒰₁ 𝒰₂ : FiniteCover X) : FiniteCover X wh
     refine Opens.mem_iSup.mpr ⟨finProdFinEquiv (i, j), ?_⟩
     simpa [finProdFinEquiv.symm_apply_apply] using And.intro hi hj
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma prodCover_n (𝒰₁ 𝒰₂ : FiniteCover X) : (prodCover 𝒰₁ 𝒰₂).n = 𝒰₁.n * 𝒰₂.n := rfl
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma prodCover_U (𝒰₁ 𝒰₂ : FiniteCover X) (idx : Fin (𝒰₁.n * 𝒰₂.n)) :
     (prodCover 𝒰₁ 𝒰₂).U idx =
@@ -175,6 +182,7 @@ noncomputable def tensor (L₁ L₂ : HoloLineBundle X) : HoloLineBundle X :=
 noncomputable def holoMul {U : Opens X} (f g : Holo (X := X) U) : Holo (X := X) U :=
   ⟨fun x => f.1 x * g.1 x, f.2.mul g.2⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoMul_apply {U : Opens X} (f g : Holo (X := X) U) (x : U) :
     (holoMul f g : U → ℂ) x = f.1 x * g.1 x := rfl
 
@@ -279,6 +287,7 @@ structure BundleEquiv (L₁ L₂ : HoloLineBundle X) where
 noncomputable def localCoverIndex (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
   Classical.choose (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma localCoverIndex_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (localCoverIndex 𝒰 P) :=
   Classical.choose_spec (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
@@ -335,7 +344,7 @@ lemma bundleEquivMapFunction_mdiff {L₁ L₂ : HoloLineBundle X} (e : BundleEqu
       (fun y : L₁.cover.U i => extendByZero V loc.1 y.1) x :=
     hmd_ext.comp x (mdifferentiable_subtype_val (X := X) (L₁.cover.U i) x)
   have hpre_open : IsOpen {y : L₁.cover.U i | y.1 ∈ (L₂.cover.U j : Set X)} :=
-    (L₂.cover.U j).isOpen.preimage continuous_subtype_val
+    (L₂.cover.U j).isOpen.preimage continuous_subtypeVal
   refine hmd_comp.congr_of_eventuallyEq ?_
   filter_upwards [hpre_open.mem_nhds hxj] with y hyj
   rw [bundleEquivMapFunction_eq e s i j y hyj]

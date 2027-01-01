@@ -24,7 +24,6 @@ open AlgebraicCurve
 section
 section
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -81,6 +80,7 @@ section InftyXDischarge
 variable (K) [DecidableEq (RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
 
+omit [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem trace_placeInfty_residueField_one :
     Algebra.trace K (p1PlaceInfty K).ResidueField 1 = 1 := by
   rw [show (1 : (p1PlaceInfty K).ResidueField) = algebraMap K _ 1 from (map_one _).symm,
@@ -114,6 +114,7 @@ variable (K) [DecidableEq (RatFunc K)] [CharZero K]
 variable [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFunc K)⁄K]]
 
+omit [HasCanonicalDivisor (K := K) (F := RatFunc K)] [HasLocalResidue K (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem p1PrincipalPartMOneSimplePoleCancel_of_simplePoleCoordIndep
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
     {ω₀ : Ω[(RatFunc K)⁄K]} (hω₀ : ω₀ ≠ 0) (heq : ω₀ = dX K)
@@ -220,14 +221,14 @@ end TowerComposites
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
 variable (N : ℕ) [NeZero N]
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -235,12 +236,12 @@ open RationalFunctionField
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
-end ModularCurve
+end AlgebraicCurve
 
 section AxiomAudits
 
@@ -288,16 +289,16 @@ end ChainComposites
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
 variable (N : ℕ) [NeZero N]
 
-end ModularCurve
+end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
@@ -312,7 +313,7 @@ theorem gate_dCoordGenerates_of_ratFunc_sat
   Place.dCoordGenerates_of_isPurelyTranscendentalSimple
     (isPurelyTranscendentalSimple_of_ratFuncAlgEquiv hRat) v
 
-end ModularCurve
+end AlgebraicCurve
 
 section AxiomAudits
 
@@ -341,7 +342,7 @@ variable {K : Type*} [Field K]
 
 scoped instance (priority := low) instDCoordGenerates [CharZero K] (v : Place K (RatFunc K)) :
     v.DCoordGenerates :=
-  ModularCurve.gate_dCoordGenerates_of_ratFunc_sat ⟨AlgEquiv.refl⟩ v
+  AlgebraicCurve.gate_dCoordGenerates_of_ratFunc_sat ⟨AlgEquiv.refl⟩ v
 
 end RationalFunctionField
 
@@ -359,7 +360,7 @@ end ConsumerDemonstrations
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
@@ -372,7 +373,7 @@ section RatBaseCrossing
 
 end RatBaseCrossing
 
-end ModularCurve
+end AlgebraicCurve
 
 section AxiomAudits
 

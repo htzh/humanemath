@@ -42,7 +42,7 @@ interior/primitive rows (`sub_eq_sub_of_isPrimitiveAlong`, `pathIntegral_eq_of_i
 those names.  What is left is the 45 `CellPeriods` rows below, plus the frozen headline (the pin's `solution`).
 
 **Deviations, all forced.**  The `v4.33 → v4.34` renames are absorbed (`if_true`/`if_false` →
-`ite_true`/`ite_false`, `if_pos`/`if_neg` → `ite_eq_left`/`ite_eq_right`, `dif_pos` → `dite_eq_left`).
+`ite_true`/`ite_false`, `ite_eq_left`/`ite_eq_right` → `ite_eq_left`/`ite_eq_right`, `dite_eq_left` → `dite_eq_left`).
 `wordChain_antisymm` reads `hentry` out of `ZMod.chordMatrix_transpose_eq_neg` by two `congrFun`s, and
 `v4.34` cannot match `Matrix.transpose_apply`/`Matrix.neg_apply` against a bare function at the
 transparency `simp` elaborates its rewrite set at, so the transpose is unfolded by name
@@ -194,7 +194,6 @@ theorem jump_kirchhoff (𝒟 : AlgebraicCurve.CellDissection F) (hvert : Functio
     rw [Finset.sum_sub_distrib]
     have h2 := Fin.sum_univ_castSucc (fun i : Fin ((𝒟.cell D).R.N + 1) => G ((𝒟.cell D).R.φs i))
     have h3 := Fin.sum_univ_succ (fun i : Fin ((𝒟.cell D).R.N + 1) => G ((𝒟.cell D).R.φs i))
-    try simp only at h2 h3
     have hlast : G ((𝒟.cell D).R.φs (Fin.last _)) = G ((𝒟.cell D).R.φs 0) := by
       rw [(𝒟.cell D).R.hφN, (𝒟.cell D).R.hφ0, show (2 * π : ℝ) = 0 + 2 * π by ring]
       simp only [hG, bdry_add_two_pi, loop_add_two_pi]

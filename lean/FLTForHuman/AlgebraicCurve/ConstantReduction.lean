@@ -101,9 +101,8 @@ namespace ConstantReduction
 
 variable {A F Fbar}
 
-set_option linter.unusedVariables false in
 /-- The genus drop of a constant reduction: the residue field has the same genus. -/
-def IsGood (R : ConstantReduction A F Fbar) : Prop :=
+def IsGood (_R : ConstantReduction A F Fbar) : Prop :=
   genusFF (ResidueField A) Fbar = genusFF L F
 
 /-- `IsGood` is the genus equality by definition. -/

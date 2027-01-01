@@ -43,9 +43,6 @@ public import Mathlib.RingTheory.Unramified.Field
 
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -103,7 +100,7 @@ theorem polynomialAlgebra_algebraMap_X :
 theorem polynomialIsScalarTower :
     letI := v.polynomialAlgebra
     IsScalarTower K K[X] v.toValuationSubring := by
-  letI := v.polynomialAlgebra
+  let := v.polynomialAlgebra
   refine IsScalarTower.of_algebraMap_eq fun a => ?_
   show _ = aeval v.uniformizerSubring (algebraMap K K[X] a)
   simp [Polynomial.algebraMap_eq, aeval_C]
@@ -114,8 +111,8 @@ theorem range_mapBaseChange_le_span_D_uniformizer :
     LinearMap.range (KaehlerDifferential.mapBaseChange K K[X] v.toValuationSubring)
       ≤ Submodule.span v.toValuationSubring
           {KaehlerDifferential.D K v.toValuationSubring v.uniformizerSubring} := by
-  letI := v.polynomialAlgebra
-  letI := v.polynomialIsScalarTower
+  let := v.polynomialAlgebra
+  let := v.polynomialIsScalarTower
   rintro _ ⟨t, rfl⟩
   refine TensorProduct.inductionOn t ?_ ?_
   · intro b ω
@@ -138,8 +135,8 @@ theorem range_mapBaseChange_eq_top_of_subsingleton
     letI := v.polynomialAlgebra
     letI := v.polynomialIsScalarTower
     LinearMap.range (KaehlerDifferential.mapBaseChange K K[X] v.toValuationSubring) = ⊤ := by
-  letI := v.polynomialAlgebra
-  letI := v.polynomialIsScalarTower
+  let := v.polynomialAlgebra
+  let := v.polynomialIsScalarTower
   rw [KaehlerDifferential.range_mapBaseChange]
   exact LinearMap.ker_eq_top.mpr (Subsingleton.elim _ _)
 
@@ -189,7 +186,7 @@ theorem maximalIdeal_eq_span_uniformizer :
 theorem D_polynomialAlgebra_uniformizer :
     letI := v.polynomialAlgebra
     KaehlerDifferential.D K[X] v.toValuationSubring v.uniformizerSubring = 0 := by
-  letI := v.polynomialAlgebra
+  let := v.polynomialAlgebra
   rw [show v.uniformizerSubring = algebraMap K[X] v.toValuationSubring X from
     (v.polynomialAlgebra_algebraMap_X).symm]
   exact (KaehlerDifferential.D K[X] v.toValuationSubring).map_algebraMap X
@@ -204,9 +201,9 @@ theorem formallyUnramified_polynomial_residueField_of_isSeparable
     [Algebra.IsSeparable K (IsLocalRing.ResidueField v.toValuationSubring)] :
     letI := v.polynomialAlgebra
     Algebra.FormallyUnramified K[X] (IsLocalRing.ResidueField v.toValuationSubring) := by
-  letI := v.polynomialAlgebra
-  letI := v.polynomialIsScalarTower
-  haveI : Algebra.FormallyUnramified K (IsLocalRing.ResidueField v.toValuationSubring) :=
+  let := v.polynomialAlgebra
+  let := v.polynomialIsScalarTower
+  have : Algebra.FormallyUnramified K (IsLocalRing.ResidueField v.toValuationSubring) :=
     Algebra.FormallyUnramified.of_isSeparable K _
   exact Algebra.FormallyUnramified.of_restrictScalars K K[X] _
 
@@ -214,17 +211,17 @@ theorem subsingleton_residueKaehler_of_isSeparable
     [Algebra.IsSeparable K (IsLocalRing.ResidueField v.toValuationSubring)] :
     letI := v.polynomialAlgebra
     Subsingleton Ω[(IsLocalRing.ResidueField v.toValuationSubring)⁄K[X]] := by
-  letI := v.polynomialAlgebra
-  haveI := v.formallyUnramified_polynomial_residueField_of_isSeparable
+  let := v.polynomialAlgebra
+  have := v.formallyUnramified_polynomial_residueField_of_isSeparable
   exact Algebra.FormallyUnramified.subsingleton_kaehlerDifferential
 
 theorem subsingleton_residueTensor_polynomialKaehler_of_isSeparable
     [Algebra.IsSeparable K (IsLocalRing.ResidueField v.toValuationSubring)] :
     letI := v.polynomialAlgebra
     Subsingleton (v.ResidueField ⊗[v.toValuationSubring] Ω[v.toValuationSubring⁄K[X]]) := by
-  letI := v.polynomialAlgebra
-  letI := v.polynomialIsScalarTower
-  haveI := v.subsingleton_residueKaehler_of_isSeparable
+  let := v.polynomialAlgebra
+  let := v.polynomialIsScalarTower
+  have := v.subsingleton_residueKaehler_of_isSeparable
   refine subsingleton_of_forall_eq 0 fun t => ?_
 
   obtain ⟨c, rfl⟩ :=
@@ -257,8 +254,8 @@ theorem finite_polynomialKaehler_of_finite_kaehler
     [Module.Finite v.toValuationSubring Ω[v.toValuationSubring⁄K]] :
     letI := v.polynomialAlgebra
     Module.Finite v.toValuationSubring Ω[v.toValuationSubring⁄K[X]] := by
-  letI := v.polynomialAlgebra
-  letI := v.polynomialIsScalarTower
+  let := v.polynomialAlgebra
+  let := v.polynomialIsScalarTower
   exact Module.Finite.of_surjective
     (KaehlerDifferential.map K K[X] v.toValuationSubring v.toValuationSubring)
     (KaehlerDifferential.map_surjective K K[X] v.toValuationSubring)
@@ -268,9 +265,9 @@ theorem subsingleton_polynomialKaehler_of_isSeparable_of_finite
     [Module.Finite v.toValuationSubring Ω[v.toValuationSubring⁄K]] :
     letI := v.polynomialAlgebra
     Subsingleton Ω[v.toValuationSubring⁄K[X]] := by
-  letI := v.polynomialAlgebra
-  haveI := v.finite_polynomialKaehler_of_finite_kaehler
-  haveI := v.subsingleton_residueTensor_polynomialKaehler_of_isSeparable
+  let := v.polynomialAlgebra
+  have := v.finite_polynomialKaehler_of_finite_kaehler
+  have := v.subsingleton_residueTensor_polynomialKaehler_of_isSeparable
   exact (IsLocalRing.subsingleton_tensorProduct (R := v.toValuationSubring)).mp ‹_›
 
 end ResidueEngine
@@ -289,7 +286,7 @@ theorem valSubringPolynomialFormallyUnramified_of_kaehlerFinite_of_isSeparable
     (hfin : ValSubringKaehlerFinite K F) :
     ValSubringPolynomialFormallyUnramified K F := by
   intro v
-  haveI := hfin v
+  have := hfin v
   exact v.subsingleton_polynomialKaehler_of_isSeparable_of_finite
 
 end AlgebraicCurve
@@ -344,7 +341,7 @@ theorem valSubringEssFiniteType_iff_finiteTypeModel :
     ValSubringEssFiniteType K F ↔ ValSubringFiniteTypeModel K F := by
   constructor
   · intro heft v
-    haveI := heft v
+    have := heft v
     exact (Algebra.essFiniteType_iff_exists_subalgebra K v.toValuationSubring).mp (heft v)
   · exact valSubringEssFiniteType_of_finiteTypeModel
 
@@ -366,7 +363,7 @@ private theorem ofPrime_congr {R : ValuationSubring F} {P Q : Ideal R}
 
 theorem eq_top_of_idealOfLE_eq_bot {R S : ValuationSubring F} (h : R ≤ S)
     (hbot : idealOfLE R S h = ⊥) : S = ⊤ := by
-  haveI : IsDomain R := inferInstanceAs (IsDomain R.toSubring)
+  have : IsDomain R := inferInstanceAs (IsDomain R.toSubring)
   rw [← ofPrime_idealOfLE R S h, ofPrime_congr hbot, ofPrime_bot]
 
 theorem idealOfLE_ne_bot_of_ne_top {R S : ValuationSubring F} (h : R ≤ S)
@@ -376,8 +373,8 @@ theorem idealOfLE_ne_bot_of_ne_top {R S : ValuationSubring F} (h : R ≤ S)
 theorem eq_of_isDiscreteValuationRing_of_le {R S : ValuationSubring F}
     [IsDiscreteValuationRing R] (h : R ≤ S) (hS : S ≠ ⊤) : R = S := by
 
-  haveI : IsDomain R := inferInstanceAs (IsDomain R.toSubring)
-  haveI : IsDedekindDomain R := IsPrincipalIdealRing.isDedekindDomain R
+  have : IsDomain R := inferInstanceAs (IsDomain R.toSubring)
+  have : IsDedekindDomain R := IsPrincipalIdealRing.isDedekindDomain R
 
   have hne : idealOfLE R S h ≠ ⊥ := idealOfLE_ne_bot_of_ne_top h hS
   have hmax : (idealOfLE R S h).IsMaximal := (prime_idealOfLE R S h).isMaximal hne
@@ -416,7 +413,7 @@ scoped instance centerIdeal_isPrime : (v.centerIdeal A hA).IsPrime :=
 theorem isUnit_modelInclusion_of_not_mem_centerIdeal {s : A}
     (hs : s ∉ v.centerIdeal A hA) :
     IsUnit (v.modelInclusion A hA s) := by
-  letI := v.modelAlgebra A hA
+  let := v.modelAlgebra A hA
 
   rw [centerIdeal, Ideal.mem_comap, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
     not_not] at hs
@@ -429,7 +426,7 @@ theorem isUnit_modelInclusion_of_mem_primeCompl (s : (v.centerIdeal A hA).primeC
 theorem modelAlgebra_isScalarTower :
     letI := v.modelAlgebra A hA
     IsScalarTower K A v.toValuationSubring := by
-  letI := v.modelAlgebra A hA
+  let := v.modelAlgebra A hA
   refine IsScalarTower.of_algebraMap_eq fun c => ?_
   apply Subtype.ext
   simp only [coe_modelInclusion, RingHom.algebraMap_toAlgebra]
@@ -440,9 +437,9 @@ theorem essFiniteType_of_finiteType_isLocalization_centerIdeal
     (hloc : letI := v.modelAlgebra A hA
             IsLocalization.AtPrime v.toValuationSubring (v.centerIdeal A hA)) :
     Algebra.EssFiniteType K v.toValuationSubring := by
-  letI := v.modelAlgebra A hA
-  haveI := v.modelAlgebra_isScalarTower A hA
-  haveI : Algebra.EssFiniteType A v.toValuationSubring :=
+  let := v.modelAlgebra A hA
+  have := v.modelAlgebra_isScalarTower A hA
+  have : Algebra.EssFiniteType A v.toValuationSubring :=
     Algebra.EssFiniteType.of_isLocalization _ (v.centerIdeal A hA).primeCompl
   exact Algebra.EssFiniteType.comp K A v.toValuationSubring
 
@@ -573,7 +570,7 @@ noncomputable def centerLocalizationValuationSubring
     [IsDedekindDomain A] [IsFractionRing A F] : ValuationSubring F where
   toSubring := (v.centerLocalizationSubalgebra A hA).toSubring
   mem_or_inv_mem' x := by
-    haveI := v.centerLocalizationSubalgebra_isDiscreteValuationRing A hA
+    have := v.centerLocalizationSubalgebra_isDiscreteValuationRing A hA
     rcases ValuationRing.isInteger_or_isInteger (v.centerLocalizationSubalgebra A hA) x with
       ⟨a, ha⟩ | ⟨a, ha⟩
     · exact Or.inl (ha ▸ a.2)
@@ -612,7 +609,7 @@ theorem isLocalization_centerIdeal_of_isDedekindDomain
     [IsDedekindDomain A] [IsFractionRing A F] :
     letI := v.modelAlgebra A hA
     IsLocalization.AtPrime v.toValuationSubring (v.centerIdeal A hA) := by
-  letI := v.modelAlgebra A hA
+  let := v.modelAlgebra A hA
   refine (isLocalization_iff _ _).mpr ⟨?_, ?_, ?_⟩
   ·
     exact v.isUnit_modelInclusion_of_mem_primeCompl A hA

@@ -33,6 +33,7 @@ namespace IsCurveOver
 theorem of_finiteResidue_of_kaehlerRankOne
     [HasPrincipalDivisors K F] [∀ v : Place K F, v.FiniteResidue]
     (hΩ : KaehlerRankOne K F) : IsCurveOver K F where
+  toHasPrincipalDivisors := ‹HasPrincipalDivisors K F›
   finiteResidue v := Place.FiniteResidue.finite (v := v)
   kaehler_free_rank_one := hΩ
 
@@ -151,7 +152,7 @@ theorem sum_smul_apply_eq_ord_prod {f : F'} (hf : f ≠ 0)
     (∑ σ : F' ≃ₐ[F] F', (AlgEquiv.restrictScalars K σ) • D) w
       = w.ord (∏ σ : F' ≃ₐ[F] F', σ f) := by
   classical
-  rw [w.ord_prod _ _ fun σ _ => by simpa using hf, Finset.sum_apply']
+  rw [w.ord_prod _ _ fun σ _ => by simpa using hf, sum_apply]
   refine Finset.sum_congr rfl fun σ _ => ?_
 
   rw [smul_apply, hD]
@@ -242,7 +243,7 @@ theorem surjective_algebraMap_residueField_placeInfty :
     Function.Surjective (algebraMap K (p1PlaceInfty K).ResidueField) := by
   intro z
   obtain ⟨c, hc⟩ :=
-    (finrank_eq_one_iff_of_nonzero' (1 : (p1PlaceInfty K).ResidueField) one_ne_zero).mp
+    (finrank_eq_one_iff_of_ne_zero' (1 : (p1PlaceInfty K).ResidueField) one_ne_zero).mp
       (show Module.finrank K (p1PlaceInfty K).ResidueField = 1 from deg_placeInfty K) z
   exact ⟨c, by rw [Algebra.algebraMap_eq_smul_one]; exact hc⟩
 
@@ -320,6 +321,3 @@ end AlgebraicCurve
 
 end
 
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
-set_option linter.overlappingInstances false

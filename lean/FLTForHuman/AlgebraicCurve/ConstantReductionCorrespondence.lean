@@ -97,7 +97,6 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -180,8 +179,8 @@ theorem exists_mem_valuation_sub_lt_one_iff_of_comap (Q : Place E LE) (q : Place
     rwa [sub_add_cancel] at h
   · intro hg
     have hgq : g ∈ q.toValuationSubring := by rw [hq]; exact hg
-    haveI : Module.Finite K q.ResidueField := IsCurveOver.finiteResidue q
-    haveI : Algebra.IsIntegral K q.ResidueField := Algebra.IsIntegral.of_finite K q.ResidueField
+    have : Module.Finite K q.ResidueField := IsCurveOver.finiteResidue q
+    have : Algebra.IsIntegral K q.ResidueField := Algebra.IsIntegral.of_finite K q.ResidueField
     have hsurj : Function.Surjective (algebraMap K q.ResidueField) :=
       (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := q.ResidueField)).2
     obtain ⟨k, hk⟩ := hsurj (IsLocalRing.residue _ ⟨g, hgq⟩)
@@ -266,7 +265,7 @@ theorem exists_reduction
   have C1 := Place.existsUnique_valuation_sub_lt_one_of_constantFieldExtension
     K L hfg E LE hfgE hgen
   obtain ⟨x, hx, hfinx⟩ := hfg
-  haveI := hfinx
+  have := hfinx
   suffices h : ∀ Q : Place E LE, ∃ q : Place K L, ∀ g : L, g ∈ q.toValuationSubring ↔
       ∃ a : E, a ∈ A ∧
         Q.toValuationSubring.valuation (algebraMap L LE g - algebraMap E LE a) < 1 by
@@ -313,7 +312,7 @@ theorem reduction_eq_comap_of_not_forall_mem
     {Q : Place E LE} (hQ : ¬ ∀ g : L, algebraMap L LE g ∈ Q.toValuationSubring) :
     (r Q).toValuationSubring = Q.toValuationSubring.comap (algebraMap L LE) := by
   obtain ⟨x, -, hfinx⟩ := hfg
-  haveI := hfinx
+  have := hfinx
   push Not at hQ
   obtain ⟨g₀, hg₀⟩ := hQ
   have hwK : ∀ k : K, algebraMap L LE (algebraMap K L k) ∈ Q.toValuationSubring := fun k => by
@@ -650,13 +649,13 @@ theorem AlgebraicCurve.Divisor.mapDomain_placeReduction_correspondence
   have hfg' : ∃ x' : F', Transcendental K x' ∧
       FiniteDimensional (IntermediateField.adjoin K ({x'} : Set F')) F' :=
     ⟨ψ x, hroof.1, hroof.2⟩
-  haveI : CharZero F' := charZero_of_injective_algebraMap (algebraMap K F').injective
-  haveI hCF' : IsCurveOver K F' := by
-    haveI := hroof.2
-    haveI : Algebra.IsSeparable (IntermediateField.adjoin K ({ψ x} : Set F')) F' :=
+  have : CharZero F' := charZero_of_injective_algebraMap (algebraMap K F').injective
+  have hCF' : IsCurveOver K F' := by
+    have := hroof.2
+    have : Algebra.IsSeparable (IntermediateField.adjoin K ({ψ x} : Set F')) F' :=
       Algebra.IsSeparable.of_integral _ _
     exact isCurveOver_of_transcendental_of_isSeparable K F' (ψ x) hroof.1 hroof.2 inferInstance
-  haveI : Algebra.EssFiniteType K F' := essFiniteType_of_fg hfg'
+  have : Algebra.EssFiniteType K F' := essFiniteType_of_fg hfg'
   have hfinφ : FiniteAlong K φ := finiteAlong_of_isIntegral φ hφ
 
   obtain ⟨r', hr'⟩ := exists_reduction (K := K) (L := F') (E := E) (LE := F'E)

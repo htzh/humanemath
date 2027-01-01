@@ -51,7 +51,6 @@ open scoped IntermediateField
 -- The `letI`/`haveI` instance walls in the place sections are load-bearing — they
 -- register the `algebraAlong`/`isScalarTower_along` instances the following tactic needs —
 -- so the style linter's `let`/`have` suggestion does not apply; cf. `Genus/Index.lean`.
-set_option linter.style.haveILetI false
 
 namespace AlgebraicCurve
 
@@ -202,7 +201,7 @@ private theorem eq_basePlace_of_ord_pos
     rw [Place.mem_center_iff_ord_pos v hw (linGen_ne_zero t htr c), algebraMap_linGen]
     exact hv
   have hcenter : Place.center (Algebra.adjoin K ({t} : Set F)) v hw = Ideal.span {linGen t c} := by
-    haveI : (Ideal.span {linGen t c}).IsPrime := (linPrime t htr c).isPrime
+    have : (Ideal.span {linGen t c}).IsPrime := (linPrime t htr c).isPrime
     have hmax : (Ideal.span {linGen t c}).IsMaximal :=
       IsPrime.to_maximal_ideal (linPrime t htr c).ne_bot
     exact (hmax.eq_of_le (Ideal.IsPrime.ne_top inferInstance)
@@ -249,7 +248,7 @@ and two of its files consume it, so it is public here; the orbit proof and the w
 bound both use this copy. -/
 theorem deg_eq_one_of_isAlgClosed {K F : Type*} [Field K] [Field F] [Algebra K F]
     [IsAlgClosed K] (v : Place K F) (hv : v.deg ≠ 0) : v.deg = 1 := by
-  haveI : Module.Finite K v.ResidueField := Module.finite_of_finrank_pos (Nat.pos_of_ne_zero hv)
+  have : Module.Finite K v.ResidueField := Module.finite_of_finrank_pos (Nat.pos_of_ne_zero hv)
   have e : K ≃ₗ[K] v.ResidueField :=
     LinearEquiv.ofBijective (Algebra.linearMap K v.ResidueField)
       (IsAlgClosed.algebraMap_bijective_of_isIntegral)
@@ -274,7 +273,7 @@ private theorem coe_adjoinEquivAlong (r : IntermediateField.adjoin K ({y} : Set 
 private theorem finiteAlong_of_finiteDimensional_adjoin
     [h : FiniteDimensional (IntermediateField.adjoin K ({ι y} : Set M)) M] :
     FiniteAlong K ι := by
-  letI := algebraAlong ι
+  let := algebraAlong ι
   set R' := IntermediateField.adjoin K ({ι y} : Set M)
   obtain ⟨S, hS⟩ := h.fg_top
   refine ⟨⟨S, ?_⟩⟩
@@ -299,7 +298,7 @@ private theorem finiteAlong_of_finiteDimensional_adjoin
 private theorem separableAlong_of_isSeparable_adjoin
     [Algebra.IsSeparable (IntermediateField.adjoin K ({ι y} : Set M)) M] :
     SeparableAlong K ι := by
-  letI := algebraAlong ι
+  let := algebraAlong ι
   set R := IntermediateField.adjoin K ({y} : Set F)
   set R' := IntermediateField.adjoin K ({ι y} : Set M)
   refine ⟨fun b => ?_⟩
@@ -320,7 +319,7 @@ private theorem separableAlong_of_isSeparable_adjoin
 private theorem normalAlong_of_normal_adjoin
     [Normal (IntermediateField.adjoin K ({ι y} : Set M)) M] :
     @Normal F M _ _ (algebraAlong ι) := by
-  letI := algebraAlong ι
+  let := algebraAlong ι
   set R := IntermediateField.adjoin K ({y} : Set F)
   set R' := IntermediateField.adjoin K ({ι y} : Set M)
   set e := adjoinEquivAlong ι y
@@ -464,9 +463,9 @@ private theorem psi'_baseHom (ψ ψ' : F →ₐ[K] M) (hψ : ψ x = t) (hψ' : �
 
 private theorem exists_algEquiv_comp_eq [Normal K⟮t⟯ M] (ψ ψ' : F →ₐ[K] M) (hψ : ψ x = t)
     (hψ' : ψ' x = t) : ∃ τ : M ≃ₐ[K⟮t⟯] M, ∀ f, τ (ψ f) = ψ' f := by
-  letI : Algebra K⟮t⟯ F := (baseHom x t ψ hψ).toAlgebra
-  letI : Algebra F M := algebraAlong ψ
-  haveI : IsScalarTower K⟮t⟯ F M := IsScalarTower.of_algebraMap_eq fun r =>
+  let : Algebra K⟮t⟯ F := (baseHom x t ψ hψ).toAlgebra
+  let : Algebra F M := algebraAlong ψ
+  have : IsScalarTower K⟮t⟯ F M := IsScalarTower.of_algebraMap_eq fun r =>
     (psi_baseHom x t ψ hψ r).symm
   let ϕ : F →ₐ[K⟮t⟯] M :=
     { (ψ' : F →+* M) with
@@ -475,7 +474,7 @@ private theorem exists_algEquiv_comp_eq [Normal K⟮t⟯ M] (ψ ψ' : F →ₐ[K
         exact psi'_baseHom x t ψ ψ' hψ hψ' r }
   have hϕ : ∀ f, ϕ f = ψ' f := fun f => rfl
   let τh : M →ₐ[K⟮t⟯] M := ϕ.liftNormal M
-  haveI : Algebra.IsAlgebraic K⟮t⟯ M := Algebra.IsIntegral.isAlgebraic
+  have : Algebra.IsAlgebraic K⟮t⟯ M := Algebra.IsIntegral.isAlgebraic
   refine ⟨AlgEquiv.ofBijective τh (Algebra.IsAlgebraic.algHom_bijective τh), fun f => ?_⟩
   show τh (algebraMap F M f) = ψ' f
   rw [AlgHom.liftNormal_commutes]
@@ -496,20 +495,20 @@ private theorem restrictAlong_comp (ψ : F →ₐ[K] M) (τ : M ≃ₐ[K⟮t⟯]
 
 private theorem finiteAlong_norm [FiniteDimensional K⟮t⟯ M] (ψ : F →ₐ[K] M) (hψ : ψ x = t) :
     FiniteAlong K ψ := by
-  haveI : FiniteDimensional K⟮ψ x⟯ M := by rw [hψ]; infer_instance
+  have : FiniteDimensional K⟮ψ x⟯ M := by rw [hψ]; infer_instance
   exact finiteAlong_of_finiteDimensional_adjoin ψ x
 
 private theorem separableAlong_norm [FiniteDimensional K⟮t⟯ M] [IsGalois K⟮t⟯ M]
     (ψ : F →ₐ[K] M) (hψ : ψ x = t) : SeparableAlong K ψ := by
-  haveI : IsGalois K⟮ψ x⟯ M := by rw [hψ]; infer_instance
+  have : IsGalois K⟮ψ x⟯ M := by rw [hψ]; infer_instance
   exact separableAlong_of_isSeparable_adjoin ψ x
 
 private theorem isGalois_along [FiniteDimensional K⟮t⟯ M] [IsGalois K⟮t⟯ M] (ψ : F →ₐ[K] M)
     (hψ : ψ x = t) : @IsGalois F _ M _ (algebraAlong ψ) := by
-  letI := algebraAlong ψ
-  haveI : IsGalois K⟮ψ x⟯ M := by rw [hψ]; infer_instance
-  haveI : Algebra.IsSeparable F M := separableAlong_of_isSeparable_adjoin ψ x
-  haveI : Normal F M := normalAlong_of_normal_adjoin ψ x
+  let := algebraAlong ψ
+  have : IsGalois K⟮ψ x⟯ M := by rw [hψ]; infer_instance
+  have : Algebra.IsSeparable F M := separableAlong_of_isSeparable_adjoin ψ x
+  have : Normal F M := normalAlong_of_normal_adjoin ψ x
   exact isGalois_iff.mpr ⟨inferInstance, inferInstance⟩
 
 end AlongPsi
@@ -600,9 +599,9 @@ private theorem exists_restrictAlong_eq (w : Place K F) (hw : 0 < w.ord (x - alg
     have hf := Place.ord_restrictAlong ι (hint ι hι) W (x - algebraMap K F j₀)
     rw [psi_sub x t j₀ ι hι, hWw] at hf
     rw [hf]
-    letI := algebraAlong ι
-    haveI := isScalarTower_along (K := K) ι
-    haveI := isIntegral_along (K := K) ι (hint ι hι)
+    let := algebraAlong ι
+    have := isScalarTower_along (K := K) ι
+    have := isIntegral_along (K := K) ι (hint ι hι)
     have he : 0 < Place.ramificationIndexAlong ι W := W.ramificationIndex_pos (F := F)
     exact mul_pos (by exact_mod_cast he) hw
   obtain ⟨σ, hσ⟩ := exists_smul_eq_of_ord_pos t j₀ W₀ hW₀ W hW
@@ -635,10 +634,10 @@ private theorem restrictAlong_eq_iff (ψ ψ' : F →ₐ[K] M) (hψ : ψ x = t) (
     subst hψ'eq
     rw [restrictAlong_comp t ψ τ _ (hint ψ hψ) W₀] at h
 
-    letI := algebraAlong ψ
-    haveI := isScalarTower_along (K := K) ψ
-    haveI : Module.Finite F M := finiteAlong_norm x t ψ hψ
-    haveI : IsGalois F M := isGalois_along x t ψ hψ
+    let := algebraAlong ψ
+    have := isScalarTower_along (K := K) ψ
+    have : Module.Finite F M := finiteAlong_norm x t ψ hψ
+    have : IsGalois F M := isGalois_along x t ψ hψ
     obtain ⟨u, hu⟩ := Place.exists_algEquiv_smul_eq_of_restrict_eq (K := K) (F' := F) W₀ (τ⁻¹ • W₀)
       h.symm
     have huc : ∀ f, (u : M ≃+* M) (ψ f) = ψ f := fun f => u.commutes f
@@ -692,10 +691,10 @@ include hW₀ in
 private theorem card_stabilizer_emb (ψ : Emb x t (K := K)) :
     Nat.card (MulAction.stabilizer (MulAction.stabilizer (M ≃ₐ[K⟮t⟯] M) W₀) ψ) =
       Place.ramificationIndexAlong ψ.1 W₀ := by
-  letI := algebraAlong ψ.1
-  haveI := isScalarTower_along (K := K) ψ.1
-  haveI : Module.Finite F M := finiteAlong_norm x t ψ.1 ψ.2
-  haveI : IsGalois F M := isGalois_along x t ψ.1 ψ.2
+  let := algebraAlong ψ.1
+  have := isScalarTower_along (K := K) ψ.1
+  have : Module.Finite F M := finiteAlong_norm x t ψ.1 ψ.2
+  have : IsGalois F M := isGalois_along x t ψ.1 ψ.2
   have hdeg : W₀.deg = 1 := Place.deg_eq_one_of_isAlgClosed W₀
     (Place.deg_ne_zero_of_finiteDimensional_adjoin t (transcendental_t t j₀ W₀ hW₀) W₀)
   rw [show Place.ramificationIndexAlong ψ.1 W₀ = W₀.ramificationIndex F from rfl,
@@ -756,9 +755,9 @@ private theorem ord_restrictAlong_eq_card (ψ : F →ₐ[K] M) (hψ : ψ x = t) 
   rw [h2, h3] at h1
 
   have he : 0 < Place.ramificationIndexAlong ψ W₀ := by
-    letI := algebraAlong ψ
-    haveI := isScalarTower_along (K := K) ψ
-    haveI := isIntegral_along (K := K) ψ (hint ψ hψ)
+    let := algebraAlong ψ
+    have := isScalarTower_along (K := K) ψ
+    have := isIntegral_along (K := K) ψ (hint ψ hψ)
     exact W₀.ramificationIndex_pos (F := F)
   have h6 : (Place.ramificationIndexAlong ψ W₀ : ℤ) * (W₀.restrictAlong ψ (hint ψ hψ)).ord
       (x - algebraMap K F j₀) = (Place.ramificationIndexAlong ψ W₀ : ℤ) *
@@ -794,8 +793,8 @@ theorem ord_restrictAlong_eq_natCard_algHom_of_isGalois
         (W₀.restrictAlong ψ (hint ψ hψ)).ord (x - algebraMap K F j₀) =
           Nat.card {ψ' : {ψ' : F →ₐ[K] M // ψ' x = t} //
             W₀.restrictAlong ψ'.1 (hint ψ'.1 ψ'.2) = W₀.restrictAlong ψ (hint ψ hψ)}) := by
-  haveI := hfin
-  haveI := hgal
+  have := hfin
+  have := hgal
   refine ⟨?_, fun ψ hψ => ord_restrictAlong_pos x t j₀ W₀ hW₀ ψ hψ (hint ψ hψ),
     fun w hw => exists_restrictAlong_eq x t j₀ ι hι hint W₀ hW₀ w hw,
     fun ψ ψ' hψ hψ' => restrictAlong_eq_iff x t hint W₀ ψ ψ' hψ hψ',

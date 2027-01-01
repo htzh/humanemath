@@ -40,7 +40,6 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -136,9 +135,11 @@ def punctured (D : AnalyticDivisor X) (U : Opens X) : Opens X where
   carrier := (U : Set X) \ (D.support : Set X)
   is_open' := U.isOpen.sdiff (support_isClosed D)
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma mem_punctured {D : AnalyticDivisor X} {U : Opens X} {x : X} :
     x ∈ (punctured D U : Set X) ↔ x ∈ U ∧ x ∉ D.support := Iff.rfl
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma punctured_mono {D : AnalyticDivisor X} {U V : Opens X} (h : V ≤ U) :
     punctured D V ≤ punctured D U := fun _ hx => ⟨h hx.1, hx.2⟩
 
@@ -147,6 +148,7 @@ set.  It is a total function of the chart coordinate, suitable for `AnalyticAt`.
 noncomputable def holoRead (V : Opens X) (P : X) (f : Holo (X := X) V) : ℂ → ℂ :=
   fun z => extendByZero V f.1 ((extChartAt 𝓘(ℂ) P).symm z)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Chart criterion for `MDifferentiableAt`: if the chart reading is analytic at the centre
 of the chart, the function is complex differentiable on the manifold. -/
 lemma mdifferentiableAt_of_analyticAt_chart {f : X → ℂ} {x : X}
@@ -170,6 +172,7 @@ lemma mdifferentiableAt_of_analyticAt_chart {f : X → ℂ} {x : X}
     rw [hw]
     exact han.differentiableAt.differentiableWithinAt
 
+omit [T2Space X] in
 /-- The chart reading of a holomorphic function at `P` is analytic at the chart coordinate of
 `P`, whenever `P` lies in the open domain. -/
 lemma analyticAt_holoRead {V : Opens X} (P : X) (f : Holo (X := X) V) (hP : P ∈ V) :
@@ -216,16 +219,19 @@ lemma analyticAt_holoRead {V : Opens X} (P : X) (f : Holo (X := X) V) (hP : P �
   rw [heq]
   simpa [gt, Function.comp_def] using han
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma extendByZero_apply_of_mem {V : Opens X} {f : V → ℂ} {x : X} (hx : x ∈ V) :
     extendByZero V f x = f ⟨x, hx⟩ := by
   unfold extendByZero
   exact dite_eq_left hx
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma extendByZero_apply_of_not_mem {V : Opens X} {f : V → ℂ} {x : X} (hx : x ∉ V) :
     extendByZero V f x = 0 := by
   unfold extendByZero
   exact dite_eq_right hx
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRead_self {V : Opens X} (P : X) (f : Holo (X := X) V) (hP : P ∈ V) :
     holoRead V P f (extChartAt 𝓘(ℂ) P P) = f.1 ⟨P, hP⟩ := by
   have hψ : (extChartAt 𝓘(ℂ) P).symm (extChartAt 𝓘(ℂ) P P) = P :=
@@ -233,6 +239,7 @@ lemma holoRead_self {V : Opens X} (P : X) (f : Holo (X := X) V) (hP : P ∈ V) :
   unfold holoRead
   rw [hψ, extendByZero_apply_of_mem hP]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoRead_zero (V : Opens X) (P : X) :
     holoRead V P (0 : Holo (X := X) V) = 0 := by
   funext z
@@ -243,6 +250,7 @@ lemma holoRead_self {V : Opens X} (P : X) (f : Holo (X := X) V) (hP : P ∈ V) :
   · rw [extendByZero_apply_of_not_mem hz]
     simp
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRead_add (V : Opens X) (P : X) (f g : Holo (X := X) V) :
     holoRead V P (f + g) = holoRead V P f + holoRead V P g := by
   funext z
@@ -256,6 +264,7 @@ lemma holoRead_add (V : Opens X) (P : X) (f g : Holo (X := X) V) :
       extendByZero_apply_of_not_mem hz]
     simp
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRead_neg (V : Opens X) (P : X) (f : Holo (X := X) V) :
     holoRead V P (-f) = -holoRead V P f := by
   funext z
@@ -297,6 +306,7 @@ noncomputable def analyticOrd (f : X → ℂ) (P : X) : WithTop ℤ :=
 noncomputable def analyticOrdInt (f : X → ℂ) (P : X) : ℤ :=
   (analyticOrd f P).untop₀
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma analyticOrd_zero (P : X) :
     analyticOrd (fun _ : X => (0 : ℂ)) P = ⊤ := by
   unfold analyticOrd
@@ -314,6 +324,7 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 variable {D : AnalyticDivisor X} {U : Opens X}
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A chart disk / punctured open set eventually stays inside the punctured domain near the
 chart centre of a point of the open set. -/
 lemma eventually_symm_mem_punctured {D : AnalyticDivisor X} {U : Opens X} {P : X}
@@ -380,11 +391,13 @@ neighborhood. -/
 def analyticDivisorBound (D : AnalyticDivisor X) (U : Opens X) (f : X → ℂ) : Prop :=
   f = 0 ∨ ∀ P : X, P ∈ U → ((-(D P) : ℤ) : WithTop ℤ) ≤ analyticOrd f P
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_sectionTotalOf (D : AnalyticDivisor X) (U : Opens X)
     (f : Holo (X := X) (punctured D U)) (P : X) :
     analyticOrd (sectionTotalOf D U f) P =
       meromorphicOrderAt (holoRead (punctured D U) P f) (extChartAt 𝓘(ℂ) P P) := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A local analytic extension makes the chart reading meromorphic at the centre. -/
 lemma localExtendsAt.meromorphic {D : AnalyticDivisor X} {U : Opens X}
     {f : Holo (X := X) (punctured D U)} {P : X}
@@ -411,6 +424,7 @@ lemma localExtendsAt.meromorphic {D : AnalyticDivisor X} {U : Opens X}
       _ = (z - c) ^ (-d) * g z := by rw [← hz]
   exact (MeromorphicAt.meromorphicAt_congr heq).2 hφ
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A local analytic extension at `P` implies the uniform order lower bound
 `-D P ≤ analyticOrd`. -/
 lemma localExtendsAt.analyticOrd_ge {D : AnalyticDivisor X} {U : Opens X}
@@ -498,10 +512,12 @@ noncomputable def ofExtend (f : Holo (X := X) (punctured D U))
       intro P hP
       exact (h P hP).analyticOrd_ge
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma toHolo_ofExtend (f : Holo (X := X) (punctured D U))
     (h : ∀ P : X, P ∈ U → localExtendsAt D U f P) :
     (ofExtend f h).toHolo = f := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[ext] lemma ext {s t : ODSection D U} (h : s.toHolo = t.toHolo) : s = t := by
   cases s
   cases t
@@ -509,16 +525,19 @@ noncomputable def ofExtend (f : Holo (X := X) (punctured D U))
   subst h
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma total_apply_of_mem (s : ODSection D U) {x : X}
     (hx : x ∈ (punctured D U : Set X)) : s.total x = s.toHolo.1 ⟨x, hx⟩ := by
   unfold total
   rw [extendByZero_apply_of_mem hx]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma total_apply_of_not_mem (s : ODSection D U) {x : X}
     (hx : x ∉ (punctured D U : Set X)) : s.total x = 0 := by
   unfold total
   rw [extendByZero_apply_of_not_mem hx]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The local analytic extension condition follows from the meromorphic chart readings
 and the uniform divisor bound. -/
 theorem extend (s : ODSection D U) : ∀ P : X, P ∈ U → localExtendsAt D U s.toHolo P := by
@@ -657,11 +676,15 @@ noncomputable instance : Sub (ODSection D U) := ⟨fun a b => a + -b⟩
 noncomputable instance : SMul ℕ (ODSection D U) := ⟨nsmulRec⟩
 noncomputable instance : SMul ℤ (ODSection D U) := ⟨zsmulRec⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.toHolo_zero : (0 : ODSection D U).toHolo = 0 := rfl
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.toHolo_add (s t : ODSection D U) :
     (s + t).toHolo = s.toHolo + t.toHolo := rfl
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.toHolo_neg (s : ODSection D U) :
     (-s).toHolo = -s.toHolo := rfl
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.toHolo_sub (s t : ODSection D U) :
     (s - t).toHolo = s.toHolo - t.toHolo := rfl
 
@@ -687,6 +710,7 @@ noncomputable instance : AddCommGroup (ODSection D U) where
 
 namespace ODSection
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma total_zero : (0 : ODSection D U).total = 0 := by
   funext x
   by_cases hx : x ∈ (punctured D U : Set X)
@@ -695,6 +719,7 @@ lemma total_zero : (0 : ODSection D U).total = 0 := by
   · rw [ODSection.total_apply_of_not_mem (0 : ODSection D U) hx]
     simp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma total_add (s t : ODSection D U) (x : X) :
     (s + t).total x = s.total x + t.total x := by
   by_cases hx : x ∈ (punctured D U : Set X)
@@ -705,6 +730,7 @@ lemma total_add (s t : ODSection D U) (x : X) :
       ODSection.total_apply_of_not_mem s hx, ODSection.total_apply_of_not_mem t hx]
     simp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma total_restrict_apply_of_mem {V : Opens X} (h : V ≤ U) (s : ODSection D U) {x : X}
     (hx : x ∈ (punctured D V : Set X)) :
     (s.restrict h).total x = s.total x := by
@@ -712,6 +738,7 @@ lemma total_restrict_apply_of_mem {V : Opens X} (h : V ≤ U) (s : ODSection D U
     total_apply_of_mem s (punctured_mono (D := D) h hx)]
   simp [restrict, holoRes]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma total_restrict_of_mem_punctured_add {V : Opens X} (h : V ≤ U)
     (s : ODSection D U) {P : X} {x : X}
     (hx : x ∈ (punctured (D + pointDivisor P) V : Set X)) :
@@ -726,6 +753,7 @@ lemma total_restrict_of_mem_punctured_add {V : Opens X} (h : V ≤ U)
 
 end ODSection
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Restriction of a holomorphic function is insensitive to the proof of the domain
 inclusion (the domain open sets are propositionally equal).  The cast on the left accounts
 for the two open sets having the same carrier but different proof fields. -/
@@ -909,6 +937,7 @@ noncomputable def analyticODSheaf (D : AnalyticDivisor X) : AbSheaf X where
         simpa using ht
       exact congrArg (fun f : Holo (X := X) (punctured D (V i)) => f.1 x) h_eq
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma analyticODSheaf_res (D : AnalyticDivisor X) {U V : Opens X}
     (h : V ≤ U) (s : ODSection D U) :
     ((analyticODSheaf D).res h) s = s.restrict h := rfl
@@ -980,6 +1009,7 @@ section SupportLemmas
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma not_mem_support_add_point_of_ne {D : AnalyticDivisor X} {P x : X}
     (hxP : x ≠ P) (hx : x ∉ (D.support : Set X)) :
     x ∉ ((D + pointDivisor P).support : Set X) := by
@@ -990,6 +1020,7 @@ lemma not_mem_support_add_point_of_ne {D : AnalyticDivisor X} {P x : X}
   rw [add_apply, pointDivisor_apply_of_ne hxP, add_zero] at h
   exact h
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma mem_support_add_point_of_ne {D : AnalyticDivisor X} {P x : X}
     (hxP : x ≠ P) (hx : x ∈ (D.support : Set X)) :
     x ∈ ((D + pointDivisor P).support : Set X) := by
@@ -997,12 +1028,14 @@ lemma mem_support_add_point_of_ne {D : AnalyticDivisor X} {P x : X}
   rw [add_apply, pointDivisor_apply_of_ne hxP, add_zero]
   exact hx
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma mem_punctured_of_mem_punctured_add_point_of_ne {D : AnalyticDivisor X}
     {U : Opens X} {P x : X}
     (hx : x ∈ (punctured (D + pointDivisor P) U : Set X)) (hxP : x ≠ P) :
     x ∈ (punctured D U : Set X) :=
   ⟨hx.1, fun hD => hx.2 (mem_support_add_point_of_ne hxP hD)⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma eventually_symm_ne {P Q : X} (hQP : Q ≠ P) :
     ∀ᶠ z in 𝓝[≠] (extChartAt 𝓘(ℂ) Q Q),
       (extChartAt 𝓘(ℂ) Q).symm z ≠ P := by
@@ -1028,6 +1061,7 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 variable {D : AnalyticDivisor X} {U : Opens X}
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- If `P` is the only point added by `P` to the support of `D`, then a section of `O_X(D)`
 extends holomorphically to `P`; this happens exactly when `D P = -1`. -/
 lemma mdifferentiableAt_total_of_section_of_notMem_add_support
@@ -1148,6 +1182,7 @@ noncomputable def divisorInclSection (D : AnalyticDivisor X) (P : X) (U : Opens 
     rw [hDQ, hread_t]
     exact hz
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma divisorInclSection_apply_total_of_mem
     (s : ODSection D U) {P x : X}
     (hx : x ∈ (punctured (D + pointDivisor P) U : Set X)) :
@@ -1156,6 +1191,7 @@ noncomputable def divisorInclSection (D : AnalyticDivisor X) (P : X) (U : Opens 
   rw [extendByZero_apply_of_mem hx]
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma divisorInclSection_toHolo_apply
     (s : ODSection D U) {P x : X}
     (hx : x ∈ (punctured (D + pointDivisor P) U : Set X)) :
@@ -1425,6 +1461,7 @@ noncomputable def principalPartExtension (D : AnalyticDivisor X) (P : X) (U : Op
     (s : ODSection (D + pointDivisor P) U) (hP : P ∈ U) : ℂ → ℂ :=
   Classical.choose (s.extend P hP)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartExtension_spec (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection (D + pointDivisor P) U) (hP : P ∈ U) :
     AnalyticAt ℂ (principalPartExtension D P U s hP) (extChartAt 𝓘(ℂ) P P) ∧
@@ -1444,6 +1481,7 @@ noncomputable def principalPartValue (D : AnalyticDivisor X) (P : X) (U : Opens 
       fun hnot => (hnot hP).elim⟩
   else 0
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValue_of_mem (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection (D + pointDivisor P) U) (hP : P ∈ U) :
     (principalPartValue D P U s).1 =
@@ -1451,6 +1489,7 @@ lemma principalPartValue_of_mem (D : AnalyticDivisor X) (P : X) (U : Opens X)
   classical
   simp [principalPartValue, hP]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValue_of_not_mem (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection (D + pointDivisor P) U) (hP : P ∉ U) :
     principalPartValue D P U s = 0 := by
@@ -1563,6 +1602,7 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 variable {D : AnalyticDivisor X} {P : X} {U : Opens X}
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma punctured_le_add_of_apply_ne_zero (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (hDP : D P ≠ 0) :
     punctured D U ≤ punctured (D + pointDivisor P) U := by
@@ -1574,6 +1614,7 @@ lemma punctured_le_add_of_apply_ne_zero (D : AnalyticDivisor X) (P : X) (U : Ope
   refine ⟨hx.1, ?_⟩
   exact not_mem_support_add_point_of_ne hxP hx.2
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma punctured_add_le_of_apply_eq_zero (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (hDP : D P = 0) :
     punctured (D + pointDivisor P) U ≤ punctured D U := by
@@ -1589,6 +1630,7 @@ lemma punctured_add_le_of_apply_eq_zero (D : AnalyticDivisor X) (P : X) (U : Ope
   intro hxD
   exact hx.2 (mem_support_add_point_of_ne hxP hxD)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartHom_of_inclusion_eq_zero (D : AnalyticDivisor X) (P : X)
     (U : Opens X) (s : ODSection D U) :
     ((principalPartHom D P).app U) (divisorInclSection D P U s) = 0 := by
@@ -1649,17 +1691,20 @@ noncomputable def holoCongr {V W : Opens X} (h : V = W) (f : Holo (X := X) W) :
     Holo (X := X) V :=
   h.symm ▸ f
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoCongr_apply {V W : Opens X} (h : V = W) (f : Holo (X := X) W)
     {x : X} (hx : x ∈ (V : Set X)) :
     (holoCongr h f).1 ⟨x, hx⟩ = f.1 ⟨x, by rw [← h]; exact hx⟩ := by
   cases h
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoCongr_total {V W : Opens X} (h : V = W) (f : Holo (X := X) W) :
     extendByZero V (holoCongr h f).1 = extendByZero W f.1 := by
   cases h
   rfl
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma punctured_eq_of_notMem {D : AnalyticDivisor X} {P : X} {U : Opens X}
     (hP : P ∉ U) :
     punctured D U = punctured (D + pointDivisor P) U := by
@@ -2142,6 +2187,7 @@ section ShortExactSequence
 variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [TopologicalSpace X] [T2Space X] [CompactSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma support_add_point_subset_insert [DecidableEq X] (D : AnalyticDivisor X) (P : X) :
     ((D + pointDivisor P).support : Set X) ⊆
       ((D.support ∪ {P} : Finset X) : Set X) := by
@@ -2155,6 +2201,7 @@ lemma support_add_point_subset_insert [DecidableEq X] (D : AnalyticDivisor X) (P
       apply hQ
       rw [add_apply, pointDivisor_apply_of_ne hQP, hD0, add_zero]))
 
+omit [CompactSpace X] in
 /-- The one-point sequence `0 → O_X(D) → O_X(D + P) → ℂ_P → 0` is short exact on the
 inner cover of any isolating chart-disk cover for a finite set `S` containing `P` and the
 support of `D + P`. -/
@@ -2269,6 +2316,7 @@ section AnalyticOrdLemmas
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_congr {f g : X → ℂ} {P : X}
     (h : ∀ᶠ z in 𝓝[≠] (extChartAt 𝓘(ℂ) P P),
       f ((extChartAt 𝓘(ℂ) P).symm z) = g ((extChartAt 𝓘(ℂ) P).symm z)) :
@@ -2276,6 +2324,7 @@ lemma analyticOrd_congr {f g : X → ℂ} {P : X}
   unfold analyticOrd
   exact meromorphicOrderAt_congr h
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_neg (f : X → ℂ) (P : X) :
     analyticOrd (-f) P = analyticOrd f P := by
   unfold analyticOrd
@@ -2288,6 +2337,7 @@ lemma analyticOrd_neg (f : X → ℂ) (P : X) :
     (x := extChartAt 𝓘(ℂ) P P)
     (f := fun z : ℂ => f ((extChartAt 𝓘(ℂ) P).symm z))).symm
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_add_le {f g : X → ℂ} {P : X}
     (hf : MeromorphicAt (fun z => f ((extChartAt 𝓘(ℂ) P).symm z))
       (extChartAt 𝓘(ℂ) P P))
@@ -2301,6 +2351,7 @@ lemma analyticOrd_add_le {f g : X → ℂ} {P : X}
   rw [hsum]
   exact meromorphicOrderAt_add hf hg
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_eq_top_iff {f : X → ℂ} {P : X} :
     analyticOrd f P = ⊤ ↔
       ∀ᶠ z in 𝓝[≠] (extChartAt 𝓘(ℂ) P P),
@@ -2308,6 +2359,7 @@ lemma analyticOrd_eq_top_iff {f : X → ℂ} {P : X} :
   unfold analyticOrd
   exact meromorphicOrderAt_eq_top_iff
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma analyticOrd_sectionTotalOf_eq
     (D : AnalyticDivisor X) (U : Opens X)
     (f : Holo (X := X) (punctured D U)) (P : X) :
@@ -2321,6 +2373,7 @@ section ZeroComparison
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma punctured_zero (U : Opens X) :
     punctured (0 : AnalyticDivisor X) U = U := by
   apply Opens.ext
@@ -2329,16 +2382,19 @@ lemma punctured_zero (U : Opens X) :
     x ∈ (U : Set X)
   simp
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoCongr_refl_cancel {V W : Opens X} (h : V = W) (f : Holo (X := X) W) :
     holoCongr h.symm (holoCongr h f) = f := by
   cases h
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoCongr_cancel {V W : Opens X} (h : V = W) (f : Holo (X := X) V) :
     holoCongr h (holoCongr h.symm f) = f := by
   cases h
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoCongr_add {V W : Opens X} (h : V = W)
     (f g : Holo (X := X) W) :
     holoCongr h (f + g) = holoCongr h f + holoCongr h g := by
@@ -2399,23 +2455,27 @@ noncomputable def ODSection.cast {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D�
   subst h
   exact s
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.total_cast {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D₂)
     {U : Opens X} (s : ODSection D₁ U) :
     (ODSection.cast h s).total = s.total := by
   cases h
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.total_cast_apply {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D₂)
     {U : Opens X} (s : ODSection D₁ U) (x : X) :
     (ODSection.cast h s).total x = s.total x := by
   rw [ODSection.total_cast]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma ODSection.cast_injective {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D₂) {U : Opens X} :
     Function.Injective (fun s : ODSection D₁ U => ODSection.cast h s) := by
   cases h
   intro s t hst
   exact hst
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.cast_symm_cast {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D₂)
     {U : Opens X} (s : ODSection D₁ U) :
     ODSection.cast h.symm (ODSection.cast h s) = s := by
@@ -2427,6 +2487,7 @@ noncomputable def principalPartExtensionAt (E : AnalyticDivisor X) (P : X) (U : 
     (s : ODSection E U) (hP : P ∈ U) : ℂ → ℂ :=
   Classical.choose (s.extend P hP)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartExtensionAt_spec (E : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection E U) (hP : P ∈ U) :
     AnalyticAt ℂ (principalPartExtensionAt E P U s hP) (extChartAt 𝓘(ℂ) P P) ∧
@@ -2446,6 +2507,7 @@ noncomputable def principalPartValueAt (E : AnalyticDivisor X) (P : X) (U : Open
       fun hnot => (hnot hP).elim⟩
   else 0
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_of_mem (E : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection E U) (hP : P ∈ U) :
     (principalPartValueAt E P U s).1 =
@@ -2453,12 +2515,14 @@ lemma principalPartValueAt_of_mem (E : AnalyticDivisor X) (P : X) (U : Opens X)
   classical
   simp [principalPartValueAt, hP]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_of_not_mem (E : AnalyticDivisor X) (P : X) (U : Opens X)
     (s : ODSection E U) (hP : P ∉ U) :
     principalPartValueAt E P U s = 0 := by
   classical
   simp [principalPartValueAt, hP]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The generic point principal-part value agrees with the one-point map on
 `O_X(D + P)`. -/
 lemma principalPartValueAt_add_pointDivisor (D : AnalyticDivisor X) (P : X) (U : Opens X)
@@ -2468,6 +2532,7 @@ lemma principalPartValueAt_add_pointDivisor (D : AnalyticDivisor X) (P : X) (U :
   unfold principalPartValueAt principalPartValue principalPartExtensionAt principalPartExtension
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_zero (E : AnalyticDivisor X) (P : X) (U : Opens X) :
     principalPartValueAt E P U (0 : ODSection E U) = 0 := by
   classical
@@ -2486,6 +2551,7 @@ lemma principalPartValueAt_zero (E : AnalyticDivisor X) (P : X) (U : Opens X) :
     exact hval
   · rw [principalPartValueAt_of_not_mem E P U 0 hP]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_add (E : AnalyticDivisor X) (P : X) (U : Opens X)
     (s t : ODSection E U) :
     principalPartValueAt E P U (s + t) =
@@ -2524,6 +2590,7 @@ lemma principalPartValueAt_add (E : AnalyticDivisor X) (P : X) (U : Opens X)
       principalPartValueAt_of_not_mem E P U t hP]
     simp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_restrict (E : AnalyticDivisor X) (P : X) {U V : Opens X}
     (h : V ≤ U) (s : ODSection E U) :
     principalPartValueAt E P V (s.restrict h) =
@@ -2638,6 +2705,7 @@ noncomputable def multiSkyscraperSheaf (S : Finset X) : AbSheaf X where
     funext P
     exact ht P i
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma multiSkyscraperSheaf_res (S : Finset X) {U V : Opens X} (h : V ≤ U)
     (s : MultiSkyscraperSection S U) :
     ((multiSkyscraperSheaf S).res h) s = multiSkyscraperRes S h s := rfl
@@ -2650,6 +2718,7 @@ section MultiPointInclusion
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A point `x ∈ punctured (D + ∑ S) U` that is not in `S` already lies in
 `punctured D U`. -/
 lemma mem_punctured_of_mem_punctured_add_sumPointDivisor_of_not_mem
@@ -2664,6 +2733,7 @@ lemma mem_punctured_of_mem_punctured_add_sumPointDivisor_of_not_mem
   rw [add_apply, sumPointDivisor_apply, ite_eq_right hxS, add_zero]
   exact hxD
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Near the chart centre of `P`, the chart coordinate of `P` avoids the image of a finite
 set `S`. -/
 lemma eventually_symm_not_mem_finset (P : X) (S : Finset X) :
@@ -2774,6 +2844,7 @@ noncomputable def divisorInclFinsetSection (D : AnalyticDivisor X) (S : Finset X
     rw [hEQ, hreadT]
     exact hz
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma divisorInclFinsetSection_total_of_mem (D : AnalyticDivisor X) (S : Finset X)
     {U : Opens X} (s : ODSection D U) {x : X}
     (hx : x ∈ (punctured (D + sumPointDivisor S) U : Set X)) :
@@ -2785,6 +2856,7 @@ noncomputable def divisorInclFinsetSection (D : AnalyticDivisor X) (S : Finset X
   rw [extendByZero_apply_of_mem hx, hval]
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma divisorInclFinsetSection_add (D : AnalyticDivisor X) (S : Finset X) (U : Opens X)
     (s t : ODSection D U) :
     divisorInclFinsetSection D S U (s + t) =
@@ -2795,6 +2867,7 @@ lemma divisorInclFinsetSection_add (D : AnalyticDivisor X) (S : Finset X) (U : O
   change (s + t).total x = s.total x + t.total x
   exact ODSection.total_add s t x
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma divisorInclFinsetSection_zero (D : AnalyticDivisor X) (S : Finset X) (U : Opens X) :
     divisorInclFinsetSection D S U 0 = 0 := by
   apply ODSection.ext
@@ -2803,6 +2876,7 @@ lemma divisorInclFinsetSection_zero (D : AnalyticDivisor X) (S : Finset X) (U : 
   change (0 : ODSection D U).total x = (0 : ℂ)
   simp [ODSection.total_zero]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma divisorInclFinsetSection_restrict (D : AnalyticDivisor X) (S : Finset X)
     {U V : Opens X} (h : V ≤ U) (s : ODSection D U) :
     divisorInclFinsetSection D S V (s.restrict h) =
@@ -2855,12 +2929,14 @@ section MultiPointKernel
 variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma principalPartValueAt_cast {D₁ D₂ : AnalyticDivisor X} (h : D₁ = D₂)
     (P : X) (U : Opens X) (s : ODSection D₁ U) :
     principalPartValueAt D₂ P U (ODSection.cast h s) = principalPartValueAt D₁ P U s := by
   cases h
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The chart readings of a section and of its inclusion into `O_X(D + P)` agree at any
 point of the target punctured domain. -/
 lemma holoRead_divisorInclSection_eq (D : AnalyticDivisor X) (P Q : X) (U : Opens X)
@@ -2881,6 +2957,7 @@ lemma holoRead_divisorInclSection_eq (D : AnalyticDivisor X) (P Q : X) (U : Open
   · rw [extendByZero_apply_of_not_mem hxD,
       ← ODSection.total_apply_of_not_mem s (x := x) hxD]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The generic principal-part value at a point `Q ≠ P` is unaffected by the inclusion
 `O_X(D) → O_X(D + P)`. -/
 lemma principalPartValueAt_divisorInclSection_of_ne (D : AnalyticDivisor X) (P Q : X)
@@ -2907,18 +2984,21 @@ lemma principalPartValueAt_divisorInclSection_of_ne (D : AnalyticDivisor X) (P Q
   · rw [principalPartValueAt_of_not_mem (D + pointDivisor P) Q U _ hQ,
       principalPartValueAt_of_not_mem D Q U _ hQ]
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma apply_add_sumPointDivisor_of_mem (D : AnalyticDivisor X) (S : Finset X) {x : X}
     (hx : x ∈ S) :
     (D + sumPointDivisor S) x = D x + 1 := by
   classical
   rw [add_apply, sumPointDivisor_apply, ite_eq_left hx]
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma apply_add_sumPointDivisor_of_not_mem (D : AnalyticDivisor X) (S : Finset X) {x : X}
     (hx : x ∉ S) :
     (D + sumPointDivisor S) x = D x := by
   classical
   rw [add_apply, sumPointDivisor_apply, ite_eq_right hx, add_zero]
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma add_sumPointDivisor_insert (D : AnalyticDivisor X) [DecidableEq X] {P : X} {T : Finset X}
     (hP : P ∉ T) :
     (D + sumPointDivisor T) + pointDivisor P = D + sumPointDivisor (insert P T) := by
@@ -2926,6 +3006,7 @@ lemma add_sumPointDivisor_insert (D : AnalyticDivisor X) [DecidableEq X] {P : X}
   rw [Finset.sum_insert hP]
   abel
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The multi-point inclusion is compatible with inserting a point into the finite
 sum. -/
 lemma divisorInclFinsetSection_insert (D : AnalyticDivisor X) [DecidableEq X] {P : X} {T : Finset X}
@@ -3016,6 +3097,7 @@ noncomputable def multiPrincipalPartHom (D : AnalyticDivisor X) (S : Finset X) :
     funext P
     exact principalPartValueAt_restrict (D + sumPointDivisor S) (P : X) h s
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The principal-part value at `P ∈ S` of a multi-point inclusion vanishes. -/
 lemma principalPartValueAt_divisorInclFinsetSection_eq_zero (D : AnalyticDivisor X)
     (S : Finset X) (U : Opens X) (s : ODSection D U) (P : S) :
@@ -3069,6 +3151,7 @@ lemma principalPartValueAt_divisorInclFinsetSection_eq_zero (D : AnalyticDivisor
   · rw [principalPartValueAt_of_not_mem E (P : X) U
       (divisorInclFinsetSection D S U s) hP]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The multi-point principal-part map vanishes on the image of the inclusion
 `O_X(D) → O_X(D + ∑ S)`. -/
 lemma multiPrincipalPartHom_of_inclusion_eq_zero (D : AnalyticDivisor X) (S : Finset X)
@@ -3217,6 +3300,7 @@ section MultiPointShortExact
 variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
+omit [CompactSpace X] in
 /-- **Multi-point sequence on an isolating cover.**  If the finite set `T` indexes an
 isolating chart-disk cover, contains all points of `S`, and contains the support of
 `D + ∑ S`, then the multi-point sequence

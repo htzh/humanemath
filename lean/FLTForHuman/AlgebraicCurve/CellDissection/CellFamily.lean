@@ -42,8 +42,8 @@ The `Cell.U`/`hU`/`hKU`/`hUt` prelude of the pin's `S_AlgebraicCurve_CellDissect
 file (a cell's ambient open set) belongs to this row: it is declared here, as the pin does, and the
 later `exists_cellDissection` row inherits it.  `hU` is pin-public, `U`/`hKU`/`hUt` pin-private.
 
-Adapted to Lean `v4.34.0` (each a spelling or a proof script, never a statement): `dif_pos`/
-`dif_neg`/`if_pos`/`if_neg`/`Set.mem_setOf_eq` are the new `dite_eq_left`/`dite_eq_right`/
+Adapted to Lean `v4.34.0` (each a spelling or a proof script, never a statement): `dite_eq_left`/
+`dite_eq_right`/`ite_eq_left`/`ite_eq_right`/`Set.mem_ofPred_eq` are the new `dite_eq_left`/`dite_eq_right`/
 `ite_eq_left`/`ite_eq_right`/`mem_ofPred_eq`; the pin's `haveI`/`letI` are written `have`/`let`.
 `rw`'s keyed occurrence search does not see through the `def`s `AssemblyData.IdxC`/`cellOf`, so
 thirty-one of the pin's rewrites are `erw` (the same rewrite at full transparency) and two proofs
@@ -958,6 +958,28 @@ class Planar where
     ψ (R'.φs k'.castSucc) = R.φs k.castSucc ∧ ψ (R'.φs k'.succ) = R.φs k.succ ∧
     ∀ t ∈ R'.arcIcc k', R'.loop t = R.loop (ψ t))
 
+
+noncomputable instance instPlanarOfRows : Planar where
+  rect := fun x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁ => Classical.choose (AlgebraicCurve.RadialRegion.exists_rect_sixArcs x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁)
+  rect_spec := fun x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁ => Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_rect_sixArcs x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁)
+  window := fun o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0 =>
+    Classical.choose (AlgebraicCurve.RadialRegion.exists_window_perimeter o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0)
+  window_spec := fun o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0 =>
+    Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_window_perimeter o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0)
+  recip := fun R hq => Classical.choose (AlgebraicCurve.RadialRegion.exists_recip R hq)
+  recip_spec := fun R hq => by
+    have h := Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)
+    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
+  recipIdx := fun R hq => Classical.choose (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)).2.2.2.2.2.2
+  recipIdx_spec := fun R hq => Classical.choose_spec (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)).2.2.2.2.2.2
+  efold := fun R hN e he => Classical.choose (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)
+  efold_spec := fun R hN e he => by
+    have h := Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)
+    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
+  lap := fun R hN e he => Classical.choose (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)).2.2.2.2.2
+  lap_spec := fun R hN e he => Classical.choose_spec (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)).2.2.2.2.2
+  across := AlgebraicCurve.RadialRegion.exists_reparam_across_edge
+  same := AlgebraicCurve.RadialRegion.exists_reparam_same_side
 end PlanarRegions
 
 open PlanarRegions
@@ -1025,7 +1047,6 @@ theorem yL_mem (p : ℤ × ℤ) : M.sy p < M.yL p ∧ M.yL p < M.sy' p := by
   · have h := (M.ctr_mem (p.1 - 1, p.2)).2
     exact h
 
-variable [Planar]
 
 noncomputable def base (p : ℤ × ℤ) : RadialRegion :=
   Planar.rect (M.sx p) (M.sx' p) (M.sy p) (M.sy' p) (M.ctr p) (M.yL p)
@@ -1047,7 +1068,6 @@ theorem base_Kint (p : ℤ × ℤ) :
   (M.base_spec p).2.2.2.1
 theorem two_le_base_N (p : ℤ × ℤ) : 2 ≤ (M.base p).N := by rw [base_N]; norm_num
 
-omit [Planar] in
 
 theorem norm_sub_le_of_mem_gridSquare {p : ℤ × ℤ} {z w : ℂ}
     (hz : z ∈ PlaneGrid.gridSquare M.o M.hm p.1 p.2) (hw : w ∈ PlaneGrid.gridSquare M.o M.hm p.1 p.2) :
@@ -1065,7 +1085,6 @@ theorem norm_sub_le_of_mem_gridSquare {p : ℤ × ℤ} {z w : ℂ}
     _ = |z.re - w.re| + |z.im - w.im| := by simp [Complex.sub_re, Complex.sub_im]
     _ ≤ 2 * M.hm := by linarith
 
-omit [Planar] in
 theorem zero_mem_window :
     (M.sx (M.jlo, M.klo) < 0 ∧ 0 < M.sx' (M.jhi, M.khi)) ∧
       (M.sy (M.jlo, M.klo) < 0 ∧ 0 < M.sy' (M.jhi, M.khi)) := by
@@ -1075,26 +1094,21 @@ theorem zero_mem_window :
 
 def cy (p : ℤ × ℤ) : ℝ := (M.ctr p).im
 
-omit [Planar] in
 theorem cy_mem (p : ℤ × ℤ) : M.o + p.2 * M.hm < M.cy p ∧ M.cy p < M.o + (p.2 + 1) * M.hm :=
   (M.ctr_mem p).2
 
-omit [Planar] in
 
 theorem ctr_of_perim {p : ℤ × ℤ} (hp : p.1 = M.jlo ∨ p.1 = M.jhi ∨ p.2 = M.klo ∨ p.2 = M.khi) :
     M.ctr p = M.centre p := by
   simp [ctr, M.hperim_plain p hp]
 
-omit [Planar] in
 theorem cy_zero : ∀ k : ℤ, M.o + k * M.hm < 0 → 0 < M.o + (k + 1) * M.hm → M.cy (M.jhi, k) = 0 := by
   intro k h1 h2
   unfold cy
   rw [M.ctr_of_perim (p := (M.jhi, k)) (Or.inr (Or.inl rfl))]
   exact M.hcentre0 (M.jhi, k) rfl h1 h2
 
-omit [Planar] in
 theorem jlo_le_jhi : M.jlo ≤ M.jhi := by have := M.hjlt; omega
-omit [Planar] in
 theorem klo_le_khi : M.klo ≤ M.khi := by have := M.hklt; omega
 
 noncomputable def winReg : RadialRegion :=
@@ -1234,7 +1248,6 @@ section FibreBridge
 
 variable [IsCurveOver ℂ F]
 
-omit [Planar] in
 
 theorem ord_eq_one_of_card_fiber {t : ℂ} (ht : t ∉ M.Bad) {P : Place ℂ F}
     (hxP : M.x ∈ P.toValuationSubring) (hPt : Place.evalAt P M.x = t) :
@@ -1249,7 +1262,7 @@ theorem ord_eq_one_of_card_fiber {t : ℂ} (ht : t ∉ M.Bad) {P : Place ℂ F}
   unfold FibreDegree.eFin at h1
   omega
 
-omit [Planar] [IsCurveOver ℂ F] in
+omit [IsCurveOver ℂ F] in
 
 theorem evalAt_inv_of_pole {w : Place ℂ F} (hw : M.x ∉ w.toValuationSubring) :
     Place.evalAt w M.x⁻¹ = 0 :=
@@ -1260,7 +1273,7 @@ end FibreBridge
 section Analytic
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
-omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Planar] in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem ord_eq_one_of_mem_sheet {p : ℤ × ℤ} (hw : p ∈ Icc M.jlo M.jhi ×ˢ Icc M.klo M.khi)
     (hp : M.capAt p = none) (i : Fin M.n) {P : Place ℂ F} (hP : P ∈ (M.sheet p i).source) :
@@ -1274,7 +1287,7 @@ theorem ord_eq_one_of_mem_sheet {p : ℤ × ℤ} (hw : p ∈ Icc M.jlo M.jhi ×�
   have htBad : t ∉ M.Bad := fun hb => M.hmargin_bad p hw hp t hb htV
   exact M.ord_eq_one_of_card_fiber htBad hxP ht.symm
 
-omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Planar] in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem sheet_fields (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
     {p : ℤ × ℤ} (hw : p ∈ Icc M.jlo M.jhi ×ˢ Icc M.klo M.khi)
     (hp : M.capAt p = none) (i : Fin M.n) {P : Place ℂ F} (hP : P ∈ (M.sheet p i).source) :
@@ -1285,14 +1298,14 @@ theorem sheet_fields (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
     (fun Q hQ => (hfam.forward i Q hQ).2) P hP (hfam.forward i P hP).1
     (M.ord_eq_one_of_mem_sheet hw hp i hP)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 theorem normalChart_fields {g : F} {w : Place ℂ F} {ζ : OpenPartialHomeomorph (Place ℂ F) ℂ}
     {ρ : ℝ} {e : ℕ} (h : IsNormalChart g w ζ ρ e) {P : Place ℂ F} (hP : P ∈ ζ.source) :
     AnalyticAt ℂ (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) P).symm) (extChartAt 𝓘(ℂ, ℂ) P P) ∧
       deriv (ζ ∘ (extChartAt 𝓘(ℂ, ℂ) P).symm) (extChartAt 𝓘(ℂ, ℂ) P P) ≠ 0 :=
   CentreChart.analyticCoord_fields_of_center ζ h.sub_chart h.analytic h.deriv_ne P hP
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem exists_capAt_eq {p : ℤ × ℤ} (hp : M.capAt p ≠ none) :
     ∃ b ∈ M.Bad, M.capAt p = some b ∧ (M.capAt p).getD 0 = b := by
@@ -1349,7 +1362,6 @@ end Analytic
 
 section Carriers
 
-omit [Planar] in
 theorem Kint_subset_K (R : RadialRegion) : R.Kint ⊆ R.K := fun z hz =>
   show ‖z - R.q‖ ≤ R.r (Complex.arg (z - R.q)) from
     le_of_lt (show ‖z - R.q‖ < R.r (Complex.arg (z - R.q)) from hz)
@@ -1357,9 +1369,9 @@ theorem Kint_subset_K (R : RadialRegion) : R.Kint ⊆ R.K := fun z hz =>
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
-omit [ChartedSpace ℂ (Place ℂ F)] [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [ChartedSpace ℂ (Place ℂ F)] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
-omit [ChartedSpace ℂ (Place ℂ F)] [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [ChartedSpace ℂ (Place ℂ F)] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The pin's `symm_image_eq`: the body is `CellFacts.symm_image_eq` (earlier in this file). -/
 theorem symm_image_eq {ζ : OpenPartialHomeomorph (Place ℂ F) ℂ} {K : Set ℂ} (hK : K ⊆ ζ.target) :
     ζ.symm '' K = {P | P ∈ ζ.source ∧ ζ P ∈ K} :=
@@ -1409,7 +1421,7 @@ theorem interior_inl (Q : (M.toAssembly hF hrat).plain_finite.toFinset) (i : Fin
     rw [gridSquare_eq]
     exact ⟨Ioo_subset_Icc_self hz.1, Ioo_subset_Icc_self hz.2⟩
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem evalAt_eq_of_mem_capζ (hrat : ∀ P : Place ℂ F, P.IsRational) {b : ℂ} (hb : b ∈ M.Bad)
     {w : Place ℂ F}
@@ -1451,7 +1463,7 @@ theorem carrier_cap (Q : (M.toAssembly hF hrat).caps_finite.toFinset)
   · rintro ⟨hP, hz⟩
     exact ⟨hP, by rw [← (M.evalAt_eq_of_mem_capζ hrat hb hw.1 hw.2 hP).2]; exact hz⟩
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem evalAt_of_mem_infζ (hrat : ∀ P : Place ℂ F, P.IsRational) {w : Place ℂ F}
     (hw : M.x ∉ w.toValuationSubring) {P : Place ℂ F}
@@ -1511,7 +1523,7 @@ section Cover
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem exists_idx_of_mem_Icc {lo hi : ℤ} (hlohi : lo ≤ hi) {c : ℝ}
     (hc : M.o + lo * M.hm ≤ c ∧ c ≤ M.o + (hi + 1) * M.hm) :
@@ -1610,7 +1622,7 @@ variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
 noncomputable def sq (z : ℂ) : ℤ × ℤ := (⌊(z.re - M.o) / M.hm⌋, ⌊(z.im - M.o) / M.hm⌋)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem mem_gridSquare_sq (z : ℂ) : z ∈ PlaneGrid.gridSquare M.o M.hm (M.sq z).1 (M.sq z).2 := by
   have hhm := M.hhm
   rw [gridSquare_eq]
@@ -1623,7 +1635,7 @@ theorem mem_gridSquare_sq (z : ℂ) : z ∈ PlaneGrid.gridSquare M.o M.hm (M.sq 
   rw [div_le_iff₀ hhm] at h2 h4
   exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem mem_open_sq_of_off {z : ℂ} (hoff : ∀ j : ℤ, z.re - M.o ≠ j * M.hm ∧ z.im - M.o ≠ j * M.hm) :
     (z.re ∈ Ioo (M.sx (M.sq z)) (M.sx' (M.sq z))) ∧ (z.im ∈ Ioo (M.sy (M.sq z)) (M.sy' (M.sq z))) := by
@@ -1636,7 +1648,7 @@ theorem mem_open_sq_of_off {z : ℂ} (hoff : ∀ j : ℤ, z.re - M.o ≠ j * M.h
   · intro heq; exact (hoff (M.sq z).2).2 (by simp only [sy] at heq; linarith)
   · intro heq; exact (hoff ((M.sq z).2 + 1)).2 (by simp only [sy'] at heq; push_cast; linarith)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem sq_eq_of_mem_open {z : ℂ} {p : ℤ × ℤ}
     (hre : z.re ∈ Ioo (M.sx p) (M.sx' p)) (him : z.im ∈ Ioo (M.sy p) (M.sy' p)) : M.sq z = p := by
@@ -1654,7 +1666,7 @@ theorem sq_eq_of_mem_open {z : ℂ} {p : ℤ × ℤ}
     · rw [le_div_iff₀ hhm]; linarith [him.1]
     · rw [div_lt_iff₀ hhm]; linarith [him.2]
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem sq_eq_of_mem_gridSquare_of_off {z : ℂ} {p : ℤ × ℤ}
     (hz : z ∈ PlaneGrid.gridSquare M.o M.hm p.1 p.2)
@@ -1669,7 +1681,7 @@ theorem sq_eq_of_mem_gridSquare_of_off {z : ℂ} {p : ℤ × ℤ}
     · intro heq; exact (hoff p.2).2 (by simp only [sy] at heq; linarith)
     · intro heq; exact (hoff (p.2 + 1)).2 (by simp only [sy'] at heq; push_cast; linarith)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem sq_mem_win_of_norm_lt {z : ℂ} (hz : ‖z‖ < M.Rw - 1) :
     M.sq z ∈ Icc M.jlo M.jhi ×ˢ Icc M.klo M.khi := by
@@ -1697,12 +1709,12 @@ theorem sq_mem_win_of_norm_lt {z : ℂ} (hz : ‖z‖ < M.Rw - 1) :
     exact_mod_cast this
   exact ⟨⟨a2.le, a1.le⟩, a4.le, a3.le⟩
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem capAt_sq {b : ℂ} (hb : b ∈ M.Bad) : M.capAt (M.sq b) = some b :=
   (M.hcap (M.sq b) b).mpr ⟨hb, rfl, rfl⟩
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem eq_of_mem_capζ_source {b : ℂ} (hb : b ∈ M.Bad) {w v : Place ℂ F}
     (hxw : M.x ∈ w.toValuationSubring) (hwb : Place.evalAt w M.x = b)
@@ -1713,7 +1725,7 @@ theorem eq_of_mem_capζ_source {b : ℂ} (hb : b ∈ M.Bad) {w v : Place ℂ F}
   have hvv : v ∈ (M.capζ b v).source := (M.hcapchart b hb v hxv hvb).mem
   exact Set.disjoint_left.mp hdisj hvv hv
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem eq_of_mem_infζ_source {w v : Place ℂ F} (hw : M.x ∉ w.toValuationSubring)
     (hv' : M.x ∉ v.toValuationSubring) (hv : v ∈ (M.infζ w).source) : v = w := by
@@ -2460,7 +2472,7 @@ namespace Materials
 variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
 variable [ChartedSpace ℂ (Place ℂ F)]
 variable {S : Finset (Place ℂ F)} {P₀ : Place ℂ F}
-variable (M : Materials F S P₀) [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
+variable (M : Materials F S P₀) [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
@@ -2529,13 +2541,13 @@ theorem existsUnique_sheet_arc (Q : (M.toAssembly hF hrat).plain_finite.toFinset
   by_contra hji
   exact Set.disjoint_left.mp (hfam.disjoint hji) hPj (hAi hP)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem cape_ne_zero {b : ℂ} (hb : b ∈ M.Bad) {w : Place ℂ F} (hxw : M.x ∈ w.toValuationSubring)
     (hwb : Place.evalAt w M.x = b) : M.cape b w ≠ 0 :=
   (M.hcapchart b hb w hxw hwb).e_pos.ne'
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem infe_ne_zero {w : Place ℂ F} (hw : M.x ∉ w.toValuationSubring) : M.infe w ≠ 0 :=
   (M.hinfchart w hw).e_pos.ne'
@@ -2836,7 +2848,7 @@ abbrev ArcOf : Type _ :=
 def arcPlaces (a : M.ArcOf hF hrat) : Set (Place ℂ F) :=
   ((M.toAssembly hF hrat).cellOf a.1).arc a.2
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem arc_index_eq {C : Cell F} (hinj : ∀ k k' : Fin C.R.N, C.R.arcSet k = C.R.arcSet k' → k = k')
     {k k' : Fin C.R.N} (h : C.arc k = C.arc k') : k = k' := by
@@ -3000,7 +3012,7 @@ structure IsPerPres (a : M.ArcOf hF hrat) (k₀ : Fin M.winReg.N) (α : ℝ → 
     Place.evalAt (((M.toAssembly hF hrat).cellOf a.1).bdry t) M.x = M.winReg.loop (α t)
   lies : M.LiesOver (M.arcPlaces hF hrat a) (M.winReg.arcSet k₀)
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem bdry_mem_source_and_apply (C : Cell F) (t : ℝ) :
     C.bdry t ∈ C.ζ.source ∧ C.ζ (C.bdry t) = C.R.loop t := by
@@ -3297,7 +3309,7 @@ theorem injOn_evalAt_arcPlaces (a : M.ArcOf hF hrat) :
     have hPP'' : Place.evalAt P M.x = Place.evalAt P' M.x := hPP'
     rw [hPP'']
 
-omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [Planar] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 
 theorem LiesOver.eq {A : Set (Place ℂ F)} {Z Z' : Set ℂ} (h : M.LiesOver A Z) (h' : M.LiesOver A Z') :
     Z = Z' := by
@@ -3955,7 +3967,7 @@ namespace Materials
 variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
 variable [ChartedSpace ℂ (Place ℂ F)]
 variable {S : Finset (Place ℂ F)} {P₀ : Place ℂ F}
-variable (M : Materials F S P₀) [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
+variable (M : Materials F S P₀) [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
@@ -3971,7 +3983,7 @@ structure VertFacts where
 
 noncomputable def fibre (t : ℂ) : Finset (Place ℂ F) := (M.hfib t).toFinset
 
-omit [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem mem_fibre {t : ℂ} {P : Place ℂ F} :
     P ∈ M.fibre t ↔ M.x ∈ P.toValuationSubring ∧ Place.evalAt P M.x = t := by
   unfold fibre
@@ -4161,7 +4173,7 @@ namespace Materials
 variable {F : Type*} [Field F] [Algebra ℂ F] [TopologicalSpace (Place ℂ F)]
 variable [ChartedSpace ℂ (Place ℂ F)]
 variable {S : Finset (Place ℂ F)} {P₀ : Place ℂ F}
-variable (M : Materials F S P₀) [Planar] [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
+variable (M : Materials F S P₀) [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 variable (hF : OrdPack F) (hrat : ∀ P : Place ℂ F, P.IsRational)
 
@@ -4601,40 +4613,6 @@ theorem DissectionMaterials.exists_materials
 
 end Part_D1Pack
 
-section Part_D1PlanarInst
-
-set_option autoImplicit false
-
-open AlgebraicCurve Set
-open scoped Real
-
-namespace PlanarRegions
-
-noncomputable scoped instance instPlanarOfRows : Planar where
-  rect := fun x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁ => Classical.choose (AlgebraicCurve.RadialRegion.exists_rect_sixArcs x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁)
-  rect_spec := fun x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁ => Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_rect_sixArcs x₀ x₁ y₀ y₁ p yL hx₀ hx₁ hy₀ hy₁ hL₀ hL₁)
-  window := fun o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0 =>
-    Classical.choose (AlgebraicCurve.RadialRegion.exists_window_perimeter o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0)
-  window_spec := fun o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0 =>
-    Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_window_perimeter o hm hhm jlo jhi klo khi hj hk cy hcy hx₀ hx₁ hy₀ hy₁ hcy0)
-  recip := fun R hq => Classical.choose (AlgebraicCurve.RadialRegion.exists_recip R hq)
-  recip_spec := fun R hq => by
-    have h := Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)
-    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1⟩
-  recipIdx := fun R hq => Classical.choose (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)).2.2.2.2.2.2
-  recipIdx_spec := fun R hq => Classical.choose_spec (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_recip R hq)).2.2.2.2.2.2
-  efold := fun R hN e he => Classical.choose (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)
-  efold_spec := fun R hN e he => by
-    have h := Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)
-    exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1⟩
-  lap := fun R hN e he => Classical.choose (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)).2.2.2.2.2
-  lap_spec := fun R hN e he => Classical.choose_spec (Classical.choose_spec (AlgebraicCurve.RadialRegion.exists_pow_pullback_laps R hN e he)).2.2.2.2.2
-  across := AlgebraicCurve.RadialRegion.exists_reparam_across_edge
-  same := AlgebraicCurve.RadialRegion.exists_reparam_same_side
-
-end PlanarRegions
-
-end Part_D1PlanarInst
 open scoped PlanarRegions
 
 section Part_d1_sigma

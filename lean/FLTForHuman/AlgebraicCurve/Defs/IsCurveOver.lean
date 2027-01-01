@@ -24,11 +24,16 @@ namespace AlgebraicCurve
 
 variable (K F : Type*) [Field K] [Field F] [Algebra K F]
 
-class IsCurveOver : Prop extends HasPrincipalDivisors K F where
+class IsCurveOver : Prop where
+  toHasPrincipalDivisors : HasPrincipalDivisors K F
 
   finiteResidue : ∀ v : Place K F, Module.Finite K v.ResidueField
 
   kaehler_free_rank_one : Module.Free F Ω[F⁄K] ∧ Module.finrank F Ω[F⁄K] = 1
+
+instance instHasPrincipalDivisorsOfIsCurveOver [h : IsCurveOver K F] :
+    HasPrincipalDivisors K F :=
+  h.toHasPrincipalDivisors
 
 namespace IsCurveOver
 

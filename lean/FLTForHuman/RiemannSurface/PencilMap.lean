@@ -6,7 +6,6 @@ public import FLTForHuman.RiemannSurface.PlaceLineBundles
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -23,6 +22,7 @@ variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(�
 noncomputable def coverIndexPencil (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
   Classical.choose (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma coverIndexPencil_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (coverIndexPencil 𝒰 P) :=
   Classical.choose_spec (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
@@ -40,6 +40,7 @@ noncomputable def pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) : 
   let z₁ := (s₁.1 i).1 ⟨P, hP⟩
   exact if z₁ = 0 then OnePoint.infty else (((s₀.1 i).1 ⟨P, hP⟩ / z₁ : ℂ) : OnePoint ℂ)
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 private lemma extendByZero_apply_of_mem {U : Opens X} (f : U → ℂ) {x : X}
     (hx : x ∈ (U : Set X)) :
     extendByZero U f x = f ⟨x, hx⟩ := by
@@ -91,6 +92,7 @@ theorem pencilMap_eq_infty_iff (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X)
   · simp [hz]
   · simp [hz, OnePoint.coe_ne_infty]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Coercing a holomorphic `X → ℂ` map into `OnePoint ℂ` is holomorphic. -/
 private lemma mdifferentiableAt_coe_onePoint {g : X → ℂ} {Q : X}
     (hg : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) g Q) :
@@ -112,6 +114,7 @@ private lemma mdifferentiableAt_coe_onePoint {g : X → ℂ} {Q : X}
   have hg' := hg.differentiableWithinAt_writtenInExtChartAt
   rwa [ModelWithCorners.Boundaryless.range_eq_univ, differentiableWithinAt_univ] at hg'
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A map `f : X → OnePoint ℂ` mapping `Q ↦ ∞` is holomorphic at `Q` if `inftyChart ∘ f`
 agrees near `Q` with a holomorphic `g : X → ℂ` satisfying `g Q = 0`. -/
 private lemma mdifferentiableAt_infty_of_eq {f : X → OnePoint ℂ} {g : X → ℂ} {Q : X}

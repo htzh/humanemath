@@ -38,7 +38,7 @@ section EulerPerfectField
 variable {p : K[X]} [Fact (Irreducible p)]
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_trace_root_pow_div_derivative_of_lt_of_perfectField (hpmon : p.Monic)
+theorem perfectResidue_trace_root_pow_div_derivative_of_lt_of_perfectField (hpmon : p.Monic)
     {k : ℕ} (hk : k < p.natDegree - 1) :
     Algebra.trace K (AdjoinRoot p)
       (AdjoinRoot.root p ^ k / aeval (AdjoinRoot.root p) (derivative p)) = 0 := by
@@ -52,7 +52,7 @@ theorem ag9b12c_trace_root_pow_div_derivative_of_lt_of_perfectField (hpmon : p.M
   rwa [hmin, AdjoinRoot.powerBasis_gen] at h
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_trace_root_pow_div_derivative_self_of_perfectField (hpmon : p.Monic)
+theorem perfectResidue_trace_root_pow_div_derivative_self_of_perfectField (hpmon : p.Monic)
     (hd : 0 < p.natDegree) :
     Algebra.trace K (AdjoinRoot p)
       (AdjoinRoot.root p ^ (p.natDegree - 1) /
@@ -67,14 +67,14 @@ theorem ag9b12c_trace_root_pow_div_derivative_self_of_perfectField (hpmon : p.Mo
   rwa [hmin, AdjoinRoot.powerBasis_gen, AdjoinRoot.powerBasis_dim] at h
 
 omit [PerfectField K] [DecidableEq (RatFunc K)] in
-private theorem ag9b12c_aeval_root_eq_sum_range {c : K[X]} {d : ℕ} (hd : c.natDegree < d) :
+private theorem perfectResidue_aeval_root_eq_sum_range {c : K[X]} {d : ℕ} (hd : c.natDegree < d) :
     (aeval (AdjoinRoot.root p) c : AdjoinRoot p)
       = ∑ k ∈ Finset.range d, c.coeff k • AdjoinRoot.root p ^ k := by
   rw [aeval_def, eval₂_eq_sum_range' (algebraMap K (AdjoinRoot p)) hd]
   exact Finset.sum_congr rfl fun k _ => (Algebra.smul_def _ _).symm
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField (hpmon : p.Monic)
+theorem perfectResidue_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField (hpmon : p.Monic)
     {c : K[X]} (hdeg : c.degree < p.degree) :
     Algebra.trace K (AdjoinRoot p)
         (AdjoinRoot.mk p c / AdjoinRoot.mk p (derivative p))
@@ -87,18 +87,18 @@ theorem ag9b12c_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField (hpmon : p
     · simpa using hpd
     · exact natDegree_lt_natDegree hc hdeg
   rw [← AdjoinRoot.aeval_eq, ← AdjoinRoot.aeval_eq,
-    ag9b12c_aeval_root_eq_sum_range K hcd, Finset.sum_div, map_sum]
+    perfectResidue_aeval_root_eq_sum_range K hcd, Finset.sum_div, map_sum]
   trans ∑ k ∈ Finset.range p.natDegree,
       c.coeff k * Algebra.trace K (AdjoinRoot p)
         (AdjoinRoot.root p ^ k / aeval (AdjoinRoot.root p) (derivative p))
   · refine Finset.sum_congr rfl fun k _ => ?_
     rw [Algebra.smul_def, mul_div_assoc, ← Algebra.smul_def, map_smul, smul_eq_mul]
   rw [Finset.sum_eq_single (p.natDegree - 1)]
-  · rw [ag9b12c_trace_root_pow_div_derivative_self_of_perfectField K hpmon hpd, mul_one]
+  · rw [perfectResidue_trace_root_pow_div_derivative_self_of_perfectField K hpmon hpd, mul_one]
   · intro k hk hkne
     have hk' : k < p.natDegree - 1 :=
       lt_of_le_of_ne (Nat.le_sub_one_of_lt (Finset.mem_range.mp hk)) hkne
-    rw [ag9b12c_trace_root_pow_div_derivative_of_lt_of_perfectField K hpmon hk', mul_zero]
+    rw [perfectResidue_trace_root_pow_div_derivative_of_lt_of_perfectField K hpmon hk', mul_zero]
   · intro h
     exact absurd (Finset.mem_range.mpr (Nat.sub_lt hpd one_pos)) h
 
@@ -107,14 +107,14 @@ end EulerPerfectField
 section DerivativeRegular
 
 omit [DecidableEq (RatFunc K)] in
-private theorem ag9b12c_differentialCoeff_add (v : Place K (RatFunc K))
+private theorem perfectResidue_differentialCoeff_add (v : Place K (RatFunc K))
     (ω₁ ω₂ : Ω[(RatFunc K)⁄K]) :
     v.differentialCoeff (ω₁ + ω₂) = v.differentialCoeff ω₁ + v.differentialCoeff ω₂ :=
   v.differentialCoeff_unique
     (by rw [add_smul, v.differentialCoeff_smul_dCoord, v.differentialCoeff_smul_dCoord])
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_differentialCoeff_D_mem_finitePlace {p : K[X]} (hpirr : Irreducible p)
+theorem perfectResidue_differentialCoeff_D_mem_finitePlace {p : K[X]} (hpirr : Irreducible p)
     {f : RatFunc K} (hf : f ∈ (finitePlace K hpirr).toValuationSubring) :
     (finitePlace K hpirr).differentialCoeff (D K (RatFunc K) f)
       ∈ (finitePlace K hpirr).toValuationSubring := by
@@ -150,7 +150,7 @@ end DerivativeRegular
 section LeibnizCore
 
 omit [PerfectField K] [DecidableEq (RatFunc K)] in
-theorem ag9b12c_uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible p) :
+theorem perfectResidue_uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
       ∈ (finitePlace K hpirr).toValuationSubring := by
   set v := finitePlace K hpirr
@@ -162,7 +162,7 @@ theorem ag9b12c_uniformizer_div_mem_finitePlace {p : K[X]} (hpirr : Irreducible 
   omega
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_one_sub_uniformizer_div_mul_differentialCoeff_D
+theorem perfectResidue_one_sub_uniformizer_div_mul_differentialCoeff_D
     {p : K[X]} (hpirr : Irreducible p) :
     (1 : RatFunc K) - (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
         * (finitePlace K hpirr).differentialCoeff
@@ -190,19 +190,19 @@ theorem ag9b12c_one_sub_uniformizer_div_mul_differentialCoeff_D
             * v.differentialCoeff
                 (D K (RatFunc K) (v.uniformizer / algebraMap K[X] (RatFunc K) p)) := by
     have hcoord : D K (RatFunc K) v.uniformizer = v.dCoord := rfl
-    rw [← v.differentialCoeff_dCoord, ← hcoord, hleib, ag9b12c_differentialCoeff_add K,
+    rw [← v.differentialCoeff_dCoord, ← hcoord, hleib, perfectResidue_differentialCoeff_add K,
       v.differentialCoeff_smul, v.differentialCoeff_smul]
   linear_combination h1
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
+theorem perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
     {p : K[X]} (hpirr : Irreducible p) :
     (finitePlace K hpirr).uniformizer / algebraMap K[X] (RatFunc K) p
         * (finitePlace K hpirr).differentialCoeff
             (D K (RatFunc K) (algebraMap K[X] (RatFunc K) p))
       ∈ (finitePlace K hpirr).toValuationSubring := by
   set v := finitePlace K hpirr
-  refine mul_mem (ag9b12c_uniformizer_div_mem_finitePlace K hpirr) ?_
+  refine mul_mem (perfectResidue_uniformizer_div_mem_finitePlace K hpirr) ?_
   rw [differentialCoeff_D_algebraMap_polynomial K]
   exact mul_mem (algebraMap_mem_ofHeightOneSpectrum K _ p.derivative)
     (v.mem_of_ord_nonneg (v.differentialCoeff_ne_zero (dX_ne_zero K))
@@ -211,10 +211,10 @@ theorem ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace
         (PerfectField.separable_of_irreducible hpirr)).ge)
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
+theorem perfectResidue_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
     {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _
-        ⟨_, ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩
+        ⟨_, perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩
       = (1 : (finitePlace K hpirr).ResidueField) := by
   set v := finitePlace K hpirr
   rw [← sub_eq_zero, show (1 : v.ResidueField) = IsLocalRing.residue _ 1 by simp,
@@ -223,8 +223,8 @@ theorem ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
       * v.differentialCoeff (D K (RatFunc K) (algebraMap K[X] (RatFunc K) p)))
         ∈ v.toValuationSubring :=
     sub_mem (one_mem _)
-      (ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr)
-  have hcoe : (⟨_, ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩
+      (perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr)
+  have hcoe : (⟨_, perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩
         - 1 : v.toValuationSubring)
       = -⟨_, hsubmem⟩ :=
     Subtype.ext (by push_cast; ring)
@@ -235,7 +235,7 @@ theorem ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
         = algebraMap K[X] (RatFunc K) p
           * v.differentialCoeff (D K (RatFunc K)
               (v.uniformizer / algebraMap K[X] (RatFunc K) p)) :=
-    ag9b12c_one_sub_uniformizer_div_mul_differentialCoeff_D K hpirr
+    perfectResidue_one_sub_uniformizer_div_mul_differentialCoeff_D K hpirr
   have hpmem : (⟨algebraMap K[X] (RatFunc K) p, algebraMap_mem_ofHeightOneSpectrum K _ p⟩
       : v.toValuationSubring) ∈ IsLocalRing.maximalIdeal v.toValuationSubring := by
     rw [Place.mem_maximalIdeal_iff_adicValuation_lt_one]
@@ -245,8 +245,8 @@ theorem ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one
       (Ideal.mem_span_singleton_self p)
   have hregmem : v.differentialCoeff (D K (RatFunc K)
         (v.uniformizer / algebraMap K[X] (RatFunc K) p)) ∈ v.toValuationSubring :=
-    ag9b12c_differentialCoeff_D_mem_finitePlace K hpirr
-      (ag9b12c_uniformizer_div_mem_finitePlace K hpirr)
+    perfectResidue_differentialCoeff_D_mem_finitePlace K hpirr
+      (perfectResidue_uniformizer_div_mem_finitePlace K hpirr)
   have hprod : (⟨_, hsubmem⟩ : v.toValuationSubring)
       = ⟨_, algebraMap_mem_ofHeightOneSpectrum K _ p⟩ * ⟨_, hregmem⟩ :=
     Subtype.ext herr
@@ -258,7 +258,7 @@ end LeibnizCore
 section BridgeDischarge
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irreducible p) :
+theorem perfectResidue_residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irreducible p) :
     IsLocalRing.residue _ ⟨algebraMap K[X] (RatFunc K) p.derivative,
         algebraMap_mem_ofHeightOneSpectrum K _ p.derivative⟩
       ≠ (0 : (finitePlace K hpirr).ResidueField) := by
@@ -273,7 +273,7 @@ theorem ag9b12c_residue_algebraMap_derivative_ne_zero {p : K[X]} (hpirr : Irredu
     ((PerfectField.separable_of_irreducible hpirr).isUnit_of_dvd' dvd_rfl hlt')
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
+theorem perfectResidue_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     {p c : K[X]} (hpirr : Irreducible p)
     (hfmem : p1PrincipalPartAtom K p c 1 * (finitePlace K hpirr).differentialCoeff (dX K)
         ∈ (finitePlace K hpirr).simplePoleSubmodule) :
@@ -284,7 +284,7 @@ theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
             algebraMap_mem_ofHeightOneSpectrum K _ p.derivative⟩ := by
   set v := finitePlace K hpirr
   rw [Place.simplePoleResidueAux_apply,
-    eq_div_iff (ag9b12c_residue_algebraMap_derivative_ne_zero K hpirr)]
+    eq_div_iff (perfectResidue_residue_algebraMap_derivative_ne_zero K hpirr)]
   have hkey : (v.uniformizer * (p1PrincipalPartAtom K p c 1 * v.differentialCoeff (dX K)))
         * algebraMap K[X] (RatFunc K) p.derivative
       = algebraMap K[X] (RatFunc K) c
@@ -308,7 +308,7 @@ theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
           * v.differentialCoeff (D K (RatFunc K) (algebraMap K[X] (RatFunc K) p)))
         ∈ v.toValuationSubring :=
     mul_mem (algebraMap_mem_ofHeightOneSpectrum K _ c)
-      (ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr)
+      (perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr)
   calc IsLocalRing.residue _ ⟨_, hfmem⟩ * IsLocalRing.residue _ ⟨_,
           algebraMap_mem_ofHeightOneSpectrum K _ p.derivative⟩
       = IsLocalRing.residue _ (⟨_, hfmem⟩ * ⟨_,
@@ -318,22 +318,22 @@ theorem ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne
     _ = IsLocalRing.residue _ ⟨_, hRHSmem⟩ :=
         congrArg (IsLocalRing.residue _) (Subtype.ext hkey)
     _ = IsLocalRing.residue _ (⟨_, algebraMap_mem_ofHeightOneSpectrum K _ c⟩
-          * ⟨_, ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩) :=
+          * ⟨_, perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩) :=
         congrArg (IsLocalRing.residue _) (Subtype.ext rfl)
     _ = IsLocalRing.residue _ ⟨_, algebraMap_mem_ofHeightOneSpectrum K _ c⟩
           * IsLocalRing.residue _
-              ⟨_, ag9b12c_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩ :=
+              ⟨_, perfectResidue_uniformizer_div_mul_differentialCoeff_D_mem_finitePlace K hpirr⟩ :=
         map_mul _ _ _
     _ = IsLocalRing.residue _ ⟨_, algebraMap_mem_ofHeightOneSpectrum K _ c⟩ := by
-        rw [ag9b12c_residue_uniformizer_div_mul_differentialCoeff_D_eq_one K hpirr, mul_one]
+        rw [perfectResidue_residue_uniformizer_div_mul_differentialCoeff_D_eq_one K hpirr, mul_one]
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField :
+theorem perfectResidue_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField :
     P1FinitePlaceSimplePoleResidueAdjoinRootValue K := by
   intro p c _ hpirr _
   let : Fact (Irreducible p) := ⟨hpirr⟩
   intro hfmem
-  rw [ag9b12c_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne K hpirr hfmem,
+  rw [perfectResidue_simplePoleResidueAux_finitePlace_p1PrincipalPartAtom_mOne K hpirr hfmem,
     AlgEquiv.symm_apply_eq, map_div₀,
     finitePlaceResidueFieldAlgEquivAdjoinRoot_mk K hpirr c,
     finitePlaceResidueFieldAlgEquivAdjoinRoot_mk K hpirr p.derivative]
@@ -343,7 +343,7 @@ end BridgeDischarge
 section TraceValue
 
 omit [DecidableEq (RatFunc K)] in
-theorem ag9b12c_trace_finitePlace_simplePoleResidue_mOne_of_perfectField
+theorem perfectResidue_trace_finitePlace_simplePoleResidue_mOne_of_perfectField
     {p c : K[X]} (hpmon : p.Monic) (hpirr : Irreducible p) (hdeg : c.degree < p.degree)
     (hfmem : p1PrincipalPartAtom K p c 1 * (finitePlace K hpirr).differentialCoeff (dX K)
         ∈ (finitePlace K hpirr).simplePoleSubmodule) :
@@ -351,16 +351,16 @@ theorem ag9b12c_trace_finitePlace_simplePoleResidue_mOne_of_perfectField
         ((finitePlace K hpirr).simplePoleResidueAux ⟨_, hfmem⟩)
       = c.coeff (p.natDegree - 1) := by
   have : Fact (Irreducible p) := ⟨hpirr⟩
-  have hval := ag9b12c_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField K
+  have hval := perfectResidue_p1FinitePlaceSimplePoleResidueAdjoinRootValue_of_perfectField K
     p c hpmon hpirr hdeg
   rw [trace_finitePlace_residueField_eq_trace_adjoinRoot K hpirr, hval hfmem,
-    ag9b12c_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField K hpmon hdeg]
+    perfectResidue_trace_adjoinRoot_mk_div_mk_derivative_of_perfectField K hpmon hdeg]
 
-theorem ag9b12c_p1MOneSimplePoleCancel_dX_of_inftyEulerValue_of_perfectField
+theorem perfectResidue_p1MOneSimplePoleCancel_dX_of_inftyEulerValue_of_perfectField
     (hinf : P1PlaceInftySimplePoleResidueEulerValue K) :
     P1PrincipalPartMOneSimplePoleCancel K (dX_ne_zero K) := by
   intro p c hpmon hpirr hdeg hfmem himem
-  rw [ag9b12c_trace_finitePlace_simplePoleResidue_mOne_of_perfectField K
+  rw [perfectResidue_trace_finitePlace_simplePoleResidue_mOne_of_perfectField K
       hpmon hpirr hdeg hfmem,
     hinf p c hpmon hpirr hdeg himem, add_neg_cancel]
 

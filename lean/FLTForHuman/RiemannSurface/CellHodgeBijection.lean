@@ -14,8 +14,6 @@ public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -175,7 +173,7 @@ noncomputable def hodgePeriodMap
     have hc : c • x.1 = (c : ℂ) • x.1 := rfl
     have hc' : c • x.2 = (c : ℂ) • x.2 := rfl
     rw [hc, hc']
-    rw [period_smul hfg hF, period_smul hfg hF]
+    rw [period_smul, period_smul]
     simp only [map_mul, Complex.conj_ofReal]
     rw [Complex.real_smul]
     simp only [RingHom.id_apply]
@@ -242,7 +240,7 @@ private lemma hodgePeriodMap_ker_eq_zero
     have h := hper0 j hj
     have h1 : period 𝒟 Z θ₁ j = 0 := by
       rw [hθ1eq]
-      exact period_zero hfg hF 𝒟 Z j
+      exact period_zero 𝒟 Z j
     rw [h1, zero_add] at h
     have hc := congrArg (starRingEnd ℂ) h
     simpa using hc
@@ -280,9 +278,9 @@ theorem hodgePeriodMap_bijective
     (hJF : JumpFormula 𝒯 𝒯s Z (Ivec 𝒟 (fun i => (b i : Ω[F⁄ℂ]))) J P) :
     Function.Bijective (hodgePeriodMap hfg hF 𝒟 𝒯 𝒯s Z) := by
   classical
-  haveI hfinC : FiniteDimensional ℂ ↥(regularDifferentials ℂ F) :=
+  have hfinC : FiniteDimensional ℂ ↥(regularDifferentials ℂ F) :=
     Module.Finite.of_basis b
-  haveI hfinR : FiniteDimensional ℝ ↥(regularDifferentials ℂ F) :=
+  have hfinR : FiniteDimensional ℝ ↥(regularDifferentials ℂ F) :=
     FiniteDimensional.complexToReal _
   have hinj : Function.Injective (hodgePeriodMap hfg hF 𝒟 𝒯 𝒯s Z) := by
     intro x y hxy
@@ -340,7 +338,7 @@ theorem exists_hodgePeriodMap_bijective
   classical
   have hfg_copy := hfg
   obtain ⟨x, htr, hfd⟩ := hfg_copy
-  haveI hfinC : Module.Finite ℂ ↥(regularDifferentials ℂ F) :=
+  have hfinC : Module.Finite ℂ ↥(regularDifferentials ℂ F) :=
     (finite_and_finrank_regularDifferentials_eq_genus (K := ℂ) (F := F)).1
   let n : ℕ := Module.finrank ℂ ↥(regularDifferentials ℂ F)
   let b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F) :=
@@ -351,7 +349,7 @@ theorem exists_hodgePeriodMap_bijective
   obtain ⟨𝒟, hd1, hd2, hEuler, hd5, hvert, hends⟩ :=
     exists_cellDissection F hfg hF P₀ ∅
   obtain ⟨C₀, hC₀⟩ := hd1 P₀ (Set.mem_insert _ _)
-  haveI : Nonempty 𝒟.ιC := ⟨C₀⟩
+  have : Nonempty 𝒟.ιC := ⟨C₀⟩
   obtain ⟨𝒯, 𝒯s, h𝒯path, h𝒯s, _hdisj, hcard, hwalk⟩ :=
     AlgebraicCurve.CellDissection.exists_tree_cotree 𝒟 hvert hends hEuler
   have hcard' : ((𝒯 ∪ 𝒯s)ᶜ).card = 2 * n := by

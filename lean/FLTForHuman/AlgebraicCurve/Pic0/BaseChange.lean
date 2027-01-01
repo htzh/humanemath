@@ -144,7 +144,7 @@ theorem lift_equivariant {ι A B : Type*} [AddCommGroup A] [AddCommGroup B] (f :
   induction q using FreeAlgebra.induction generalizing a with
   | grade0 r => simp only [AlgHom.commutes, Module.algebraMap_end_apply, map_zsmul]
   | grade1 i => simp only [FreeAlgebra.lift_ι_apply, AddMonoidHom.coe_toIntLinearMap, h]
-  | mul x y hx hy => simp only [map_mul, Module.End.mul_apply, hx, hy]
+  | mul x y hx hy => simp only [map_mul, mul_apply_eq_comp, hx, hy]
   | add x y hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
 
 section Degree
@@ -392,7 +392,6 @@ theorem reducedRing_ne_top (hK : ∀ k : K, algebraMap K E k ∈ A)
     rw [this] at hb1
     exact lt_irrefl _ hb1
 
-set_option linter.style.haveILetI false in
 /-- The place reduction `r`, as a function of places: the reduced place is the one cut out by the
 reduced valuation subring. -/
 theorem exists_placeReduction [CharZero K] [IsCurveOver E FE]
@@ -404,11 +403,11 @@ theorem exists_placeReduction [CharZero K] [IsCurveOver E FE]
       ∃ a : E, a ∈ A ∧
         P.toValuationSubring.valuation (algebraMap F FE f - algebraMap E FE a) < 1 := by
   obtain ⟨x, hx, hfin⟩ := hfg
-  haveI := hfin
+  have := hfin
   have hex : ∀ P : Place E FE, ∃ v : Place K F,
       v.toValuationSubring = @reducedRing E FE _ _ _ A _ F _ _ P (IsCurveOver.finiteResidue P) := by
     intro P
-    haveI : Module.Finite E P.ResidueField := IsCurveOver.finiteResidue P
+    have : Module.Finite E P.ResidueField := IsCurveOver.finiteResidue P
     exact Place.exists_of_valuationSubring x (reducedRing (F := F) A P)
       (algebraMap_mem_reducedRing A hK P) (reducedRing_ne_top A hK hrat P hx)
   choose r hr using hex
@@ -423,12 +422,11 @@ section Lift
 variable {K F E FE : Type*} [Field K] [Field F] [Field E] [Field FE] [Algebra K F] [Algebra E FE]
   [Algebra K E] [Algebra F FE] [Algebra K FE] [IsScalarTower K E FE] [IsScalarTower K F FE]
 
-set_option linter.style.haveILetI false in
 theorem exists_sub_algebraMap_mem_maximalIdeal [IsAlgClosed K] [IsCurveOver K F] (v : Place K F)
     {f : F} (hf : f ∈ v.toValuationSubring) :
     ∃ k : K, (⟨f, hf⟩ : v.toValuationSubring) - algebraMap K v.toValuationSubring k ∈
       IsLocalRing.maximalIdeal v.toValuationSubring := by
-  haveI : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
+  have : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
   have : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K _
   obtain ⟨k, hk⟩ := (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K)
     (K := v.ResidueField)).2 (IsLocalRing.residue _ ⟨f, hf⟩)

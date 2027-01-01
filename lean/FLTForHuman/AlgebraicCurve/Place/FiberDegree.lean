@@ -19,10 +19,10 @@ public headlines, at the pin's names.  The pin's `FibreIdentity.sum_fiber_ord_eq
 as the `private` engines behind the headlines, as in the pin.
 
 Deviations from the pin are API drift only: the eight `S_`-file copies of the evaluation
-block are taken once from the port (below); `if_pos`/`if_neg` are spelled by `simp`/`subst`
+block are taken once from the port (below); `ite_eq_left`/`ite_eq_right` are spelled by `simp`/`subst`
 (the port's mathlib deprecates them); the pin's one non-linear `omega` step in
 `card_fiber_eq_finrank` (from `e * k = 1` and `e * 1 ≤ e * k`) is a `calc` plus a linear
-`omega`; `Set.mem_setOf_eq` is `Set.mem_ofPred_eq`; and `Algebra.IsSeparable.of_integral`
+`omega`; `Set.mem_ofPred_eq` is `Set.mem_ofPred_eq`; and `Algebra.IsSeparable.of_integral`
 is `inferInstance`.  No statement changes.
 
 Promoted at the first consumer (W5), keeping the pin's names and bodies, for

@@ -422,7 +422,7 @@ theorem finite_setOf_restrict_eq : {w : Place K F' | w.restrict F = v}.Finite :=
       exact ⟨(fiberCenter F' v w.2).isPrime, fiberCenter_liesOver w.2⟩⟩
   have hc : Function.Injective c := fun w w' h =>
     Subtype.ext (eq_of_fiberCenter_eq w.2 w'.2 (HeightOneSpectrum.ext (congrArg Subtype.val h)))
-  haveI : Finite {w : Place K F' | w.restrict F = v} := Finite.of_injective c hc
+  have : Finite {w : Place K F' | w.restrict F = v} := Finite.of_injective c hc
   exact Set.toFinite _
 
 variable (F') in

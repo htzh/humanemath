@@ -45,7 +45,6 @@ public import Mathlib.Analysis.Complex.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -325,6 +324,7 @@ section Existence
 variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
   [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
+omit [T2Space X] [CompactSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The per-point local data used in the compactness construction: for every `x` there is a
 positive inner radius whose closed coordinate ball lies in the chart target, and a strictly
 larger outer radius whose closed coordinate ball also lies in the chart target. -/
@@ -338,6 +338,7 @@ theorem exists_local_radii (x : X) :
     exists_outerRadius_closedBall_subset_target x hripos hclosed
   exact ⟨ri, ro, hripos, hri_ro, hclosed_ro, chartDisk_mono (le_of_lt hri_ro)⟩
 
+omit [T2Space X] in
 /-- **Existence of a `ChartDiskCover`.**  On a compact T2 complex manifold, choose for each
 point a small coordinate disk (inner radius) whose closed coordinate ball lies in the chart
 target, enlarge slightly to an outer radius still with closed ball in the target, extract a
@@ -408,6 +409,7 @@ theorem exists_chartDiskCover :
         exact hunion }
   exact ⟨𝒟, 𝒟.inner_covers⟩
 
+omit [T2Space X] in
 /-- Convenient nonempty-existence form. -/
 theorem nonempty_chartDiskCover : Nonempty (ChartDiskCover X) :=
   let ⟨𝒟, _⟩ := exists_chartDiskCover (X := X)
@@ -422,6 +424,7 @@ section Isolation
 variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X]
   [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
+omit [T2Space X] in
 /-- **Isolation from an allowed-neighborhood family.**
 
 Suppose each point `x` of `X` is given an open set `allowed x` containing `x`.  Suppose:
@@ -804,6 +807,7 @@ theorem exists_isolating (S : Finset X) :
       hdisj_allowed havoid_allowed
   exact ⟨𝒟, idx, hidx, hcenter, hUdisj, hVdisj, hnonimage, hinner⟩
 
+omit [T2Space X] [CompactSpace X] in
 /-- An isolated outer chart contains its own point of `S` and no other point of `S`:
 for `P, Q : S`, membership `Q ∈ U (idx P)` is equivalent to `Q = P`.  This is the
 "at most one point of `S` per isolated chart" property used by the later principal-part

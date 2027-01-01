@@ -109,11 +109,10 @@ theorem residue_eq_zero_of_ord_pos (v : Place K F) {f : F} (hf : f ∈ v.toValua
   have := WithZero.exp_injective h1
   omega
 
-set_option linter.style.haveILetI false in
 theorem isRational_of_isCurveOver [IsAlgClosed K] [IsCurveOver K F] (v : Place K F) :
     v.IsRational := by
-  haveI : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
-  haveI : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K v.ResidueField
+  have : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
+  have : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K v.ResidueField
   exact (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := v.ResidueField)).2
 
 theorem residue_algebraMap (v : Place K F) (c : K) :
@@ -366,7 +365,6 @@ private theorem isIntegral_of_mem_adjoin_inv {A F : Type*} [CommRing A] [Field F
   refine Finset.sum_congr rfl fun i hi => ?_
   rw [mul_left_comm, hzpow i hi]
 
-set_option linter.style.haveILetI false in
 private theorem isIntegral_of_forall_valuationSubring {F : Type*} [Field F] (A : Subring F) (z : F)
     (h : ∀ V : ValuationSubring F, A ≤ V.toSubring → z ∈ V) : IsIntegral A z := by
   classical
@@ -389,7 +387,7 @@ private theorem isIntegral_of_forall_valuationSubring {F : Type*} [Field F] (A :
     exact hzBs (hinv ▸ ((u⁻¹ : Bsˣ) : Bs).2)
   obtain ⟨m, hm, hym⟩ := exists_max_ideal_of_mem_nonunits hyu
 
-  haveI : m.IsMaximal := hm
+  have : m.IsMaximal := hm
   let L : LocalSubring F := LocalSubring.ofPrime Bs m
   obtain ⟨V, hV⟩ := L.exists_le_valuationSubring
   obtain ⟨hLV, hloc⟩ := LocalSubring.le_def.mp hV
@@ -420,12 +418,11 @@ private theorem isIntegral_of_forall_valuationSubring {F : Type*} [Field F] (A :
 
 end INTGlue
 
-set_option linter.unusedVariables false in
 /-- **Integrality from the `ord`-nonnegativity of the generator.**  Verbatim from
 `Theorems/Thm_AlgebraicCurve_isIntegral_adjoin_of_forall_ord_nonneg.lean`; the pin's
 `S_` proof is transcribed, its `INTGlue` preliminaries included. -/
 theorem isIntegral_adjoin_of_forall_ord_nonneg {K F : Type*} [Field K] [Field F] [Algebra K F]
-    [CharZero K] (t : F) (ht : Transcendental K t)
+    [CharZero K] (t : F) (_ht : Transcendental K t)
     [FiniteDimensional (IntermediateField.adjoin K ({t} : Set F)) F]
     [AlgebraicCurve.HasPrincipalDivisors K F] (z : F)
     (hz : ∀ v : AlgebraicCurve.Place K F, 0 ≤ v.ord t → 0 ≤ v.ord z) :

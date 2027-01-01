@@ -12,7 +12,7 @@ Set 3.2d′ of phase 3 (row 2 of `topics/PORTING-RR.md` §3). For a
 base map to the residue field is surjective. The `cpf_*` family is the
 char-free toolkit plus the char-`p` Cartier engine, and the headline splits on
 `ringChar K` (prime → `cpf_res_differentialCoeff_D_mul_pow_inv_of_surj`,
-zero → `ModularCurve.MilneAvAg9bRd13T2CoordIndepChar3.ag9b13t_…`).
+zero → `AlgebraicCurve.CoordinateIndependence.res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero`).
 
 Statements are verbatim from the pin and its `Theorems/` wrapper. Already-ported
 declarations are imported rather than re-proved: the promoted ord interface
@@ -24,10 +24,11 @@ declarations are imported rather than re-proved: the promoted ord interface
 (`LocalResidue/Instance.lean`). The pin's `p2m_*`/`attribute`
 scaffolding is dropped and `import Mathlib` is replaced by specific imports.
 The pin-private helpers `Place.ord_add_eq_min` and the four
-`…ag9b15u_*` engine lemmas are **public here** — this is the generic home the `P1/`
-chain imports, and the `P1` re-landings were deleted in the P3.2 refactor round
-(R1/R2). The other pin-private helpers stay `private`
-(`differentialCoeff_D_uniformizer_pow_inv`, the `ag9b13t_*`/`ag9b14c_*` engine).
+`UnitNormalFormLaurent` engine lemmas are **public here** — this is the generic
+home the `P1/` chain imports, and the `P1` re-landings were deleted in the P3.2
+refactor round (R1/R2). The other pin-private helpers stay `private`
+(`differentialCoeff_D_uniformizer_pow_inv`, the `CoordinateIndependence` and
+`CubeRowCartierSlice` engine).
 `Place.differentialCoeff_add''` is public here — it is the generic home the
 `P1/` chain imports; the `P1` re-landing was deleted in the R1 definitions round
 (PLAN-RECTIFY-DEFS §5.1).
@@ -54,9 +55,6 @@ public import Mathlib.Algebra.GroupWithZero.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -191,14 +189,14 @@ end Place
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
-namespace MilneAvAg9bRd13T2CoordIndepChar3
+namespace CoordinateIndependence
 
 
-private theorem _root_.ModularCurve.MilneAvAg9bRd13T2CoordIndepChar3.ag9b13t_res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
+private theorem _root_.AlgebraicCurve.CoordinateIndependence.res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
     {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) [v.DCoordGenerates] [Nontrivial Ω[F⁄K]]
     (hsurj : Function.Surjective (algebraMap K v.ResidueField))
@@ -233,14 +231,14 @@ private theorem _root_.ModularCurve.MilneAvAg9bRd13T2CoordIndepChar3.ag9b13t_res
     ring
   rw [hkey, map_smul, hres, smul_zero]
 
-end MilneAvAg9bRd13T2CoordIndepChar3
+end CoordinateIndependence
 
-namespace MilneAvAg9bRd15UnitNormalFormLaurentSeed
+namespace UnitNormalFormLaurent
 
 
 open scoped Polynomial
 
-theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_eq_zero_or_one_le_ord_of_residue_eq_zero
+theorem _root_.AlgebraicCurve.UnitNormalFormLaurent.eq_zero_or_one_le_ord_of_residue_eq_zero
     {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
     {g : F} (hg : g ∈ v.toValuationSubring)
     (h0 : IsLocalRing.residue _ (⟨g, hg⟩ : v.toValuationSubring) = 0) :
@@ -260,7 +258,7 @@ theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_eq_
       Subtype.ext (inv_mul_cancel₀ hg0)⟩, rfl⟩
   · omega
 
-theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exists_unit_normal_form_of_surj
+theorem _root_.AlgebraicCurve.UnitNormalFormLaurent.exists_unit_normal_form_of_surj
     {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
     (hsurj : Function.Surjective (algebraMap K v.ResidueField))
     {w : F} (hw0 : w ≠ 0) (hw : v.ord w = 0) :
@@ -289,7 +287,7 @@ theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exi
       exact v.algebraMap_mem' c⁻¹
     have hsmem : w * (algebraMap K F c)⁻¹ - 1 ∈ v.toValuationSubring :=
       sub_mem (mul_mem hwmem hainv) (one_mem _)
-    refine ag9b15u_eq_zero_or_one_le_ord_of_residue_eq_zero v hsmem ?_
+    refine eq_zero_or_one_le_ord_of_residue_eq_zero v hsmem ?_
     have hfact : (⟨w * (algebraMap K F c)⁻¹ - 1, hsmem⟩ : v.toValuationSubring)
         = ⟨w, hwmem⟩ * ⟨(algebraMap K F c)⁻¹, hainv⟩ - 1 :=
       Subtype.ext (by push_cast; ring)
@@ -308,7 +306,7 @@ theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exi
     rw [hrw, mul_comm w (algebraMap K F c)⁻¹, ← mul_assoc,
       mul_inv_cancel₀ ha0, one_mul]
 
-theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exists_K_truncation_of_mem_poleSubmodule
+theorem _root_.AlgebraicCurve.UnitNormalFormLaurent.exists_K_truncation_of_mem_poleSubmodule
     {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
     (hsurj : Function.Surjective (algebraMap K v.ResidueField))
     (n : ℕ) {f : F} (hf : f ∈ v.poleSubmodule n) :
@@ -348,7 +346,7 @@ theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exi
               algebraMap K F (c' j) * (v.uniformizer ^ (j + 1))⁻¹ from by ring]
     exact hc'
 
-theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_differentialCoeff_D_unit_mul_uniformizer
+theorem _root_.AlgebraicCurve.UnitNormalFormLaurent.differentialCoeff_D_unit_mul_uniformizer
     {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) [v.DCoordGenerates] [Nontrivial Ω[F⁄K]] (w : F) :
     v.differentialCoeff (KaehlerDifferential.D K F (w * v.uniformizer))
@@ -366,12 +364,12 @@ theorem _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_dif
           • v.dCoord := by
         rw [smul_smul, add_smul]
 
-end MilneAvAg9bRd15UnitNormalFormLaurentSeed
+end UnitNormalFormLaurent
 
-namespace MilneAvAg9bRd14CubeRowCartierSliceStart
+namespace CubeRowCartierSlice
 
 
-private theorem _root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b14c_res_uniformizer_zpow_eq_zero_of_ne_neg_one
+private theorem _root_.AlgebraicCurve.CubeRowCartierSlice.res_uniformizer_zpow_eq_zero_of_ne_neg_one
     {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) (R : v.CanonicalLocalResidueDataK)
     {j : ℤ} (hj : j ≠ -1) :
@@ -385,9 +383,9 @@ private theorem _root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b
     rw [hjn, _root_.zpow_neg, zpow_natCast]
     exact R.res_higherPoleMonomial _ hn1
 
-end MilneAvAg9bRd14CubeRowCartierSliceStart
+end CubeRowCartierSlice
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -541,7 +539,7 @@ theorem cpf_exists_residue_lift_decomp
       rw [← hd, IsScalarTower.algebraMap_apply K v.toValuationSubring
         v.ResidueField, IsLocalRing.ResidueField.algebraMap_eq]
     rw [hfact, map_sub, h2, sub_self]
-  rcases _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_eq_zero_or_one_le_ord_of_residue_eq_zero
+  rcases _root_.AlgebraicCurve.UnitNormalFormLaurent.eq_zero_or_one_le_ord_of_residue_eq_zero
       v hxmem hres0 with hx0 | hxord
   · exact ⟨d, 0, zero_mem _, by rw [mul_zero, add_zero]; exact (sub_eq_zero.mp hx0)⟩
   · have hxne : r - algebraMap K F d ≠ 0 := by
@@ -598,7 +596,7 @@ theorem cpf_exists_laurent_expansion_one
       f = (∑ j ∈ s, c j • v.uniformizer ^ j) + v.uniformizer * r := by
   obtain ⟨N, hN⟩ := v.exists_mem_poleSubmodule f
   obtain ⟨c0, hc0⟩ :=
-    _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exists_K_truncation_of_mem_poleSubmodule
+    _root_.AlgebraicCurve.UnitNormalFormLaurent.exists_K_truncation_of_mem_poleSubmodule
       v hsurj N hN
   obtain ⟨d, r, hr, hdec⟩ := cpf_exists_residue_lift_decomp v hsurj hc0
   refine ⟨insert (0 : ℤ) ((Finset.range N).image fun j : ℕ => -((j : ℤ) + 1)),
@@ -746,7 +744,7 @@ theorem cpf_res_geom_core
           have hk0 : (k : ℤ) ≠ 0 := by omega
           have h3 : (t : ℤ) + 1 = (e : ℤ) := mul_left_cancel₀ hk0 h2
           omega
-        rw [_root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b14c_res_uniformizer_zpow_eq_zero_of_ne_neg_one
+        rw [_root_.AlgebraicCurve.CubeRowCartierSlice.res_uniformizer_zpow_eq_zero_of_ne_neg_one
           v R hne, smul_zero]
       rw [Finset.sum_eq_single_of_mem (e - 1) (Finset.mem_range.mpr he_lt) hother,
         show (k : ℤ) * (((e - 1 : ℕ) : ℤ) + 1) - 1 - ((k * e : ℕ) : ℤ) = -1 from by
@@ -761,7 +759,7 @@ theorem cpf_res_geom_core
       have h2 : (k : ℤ) * ((t : ℤ) + 1) = (q : ℤ) := by linarith
       have h3 : k * (t + 1) = q := by exact_mod_cast h2
       exact hdvd ⟨t + 1, h3.symm⟩
-    rw [_root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b14c_res_uniformizer_zpow_eq_zero_of_ne_neg_one
+    rw [_root_.AlgebraicCurve.CubeRowCartierSlice.res_uniformizer_zpow_eq_zero_of_ne_neg_one
       v R hne, smul_zero]
 
 theorem cpf_res_logDeriv_elementary
@@ -849,7 +847,7 @@ theorem cpf_row_integrand_eq_pow_mul_dlog
         * ((v.uniformizer)⁻¹
             + v.differentialCoeff (KaehlerDifferential.D K F w)
                 * w⁻¹) := by
-  rw [_root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_differentialCoeff_D_unit_mul_uniformizer
+  rw [_root_.AlgebraicCurve.UnitNormalFormLaurent.differentialCoeff_D_unit_mul_uniformizer
     v w]
   have hπ0 : (v.uniformizer : F) ≠ 0 := v.uniformizer_ne_zero
   have hcw : w * w⁻¹ = 1 := mul_inv_cancel₀ hw0
@@ -882,7 +880,7 @@ theorem cpf_res_logDeriv_elementary_cartier
         * ((1 : F)
             + algebraMap K F a * v.uniformizer ^ k)⁻¹
         * (v.uniformizer ^ n)⁻¹)) ^ p := by
-  haveI : CharP v.ResidueField p :=
+  have : CharP v.ResidueField p :=
     charP_of_injective_ringHom (algebraMap K v.ResidueField).injective p
   rw [cpf_res_logDeriv_elementary v R a hk (Nat.mul_pos hp.out.pos hn),
     cpf_res_logDeriv_elementary v R a hk hn]
@@ -935,7 +933,7 @@ theorem cpf_res_logDeriv_principalUnit_cartier_aux
               ((1 : F) + v.uniformizer ^ k * σ))
             * ((1 : F) + v.uniformizer ^ k * σ)⁻¹
             * (v.uniformizer ^ n)⁻¹)) ^ p := by
-  haveI : CharP v.ResidueField p :=
+  have : CharP v.ResidueField p :=
     charP_of_injective_ringHom (algebraMap K v.ResidueField).injective p
   intro d
   induction d with
@@ -991,7 +989,7 @@ theorem cpf_res_zpow_mul_logDeriv_cartier
     rw [R.res_of_mem _ (hmem _ (mul_nonneg (Int.natCast_nonneg p) hj)),
       R.res_of_mem _ (hmem _ hj), zero_pow hp.out.ne_zero]
   · obtain ⟨c, s, hc0, hs, hwfac⟩ :=
-      _root_.ModularCurve.MilneAvAg9bRd15UnitNormalFormLaurentSeed.ag9b15u_exists_unit_normal_form_of_surj
+      _root_.AlgebraicCurve.UnitNormalFormLaurent.exists_unit_normal_form_of_surj
         v hsurj hw0 hword
     have hcF : algebraMap K F c ≠ 0 := fun h =>
       hc0 ((algebraMap K F).injective
@@ -1041,9 +1039,9 @@ theorem cpf_res_pow_mul_dlog_unit
       = (R.res (f * ((v.uniformizer)⁻¹
         + v.differentialCoeff (KaehlerDifferential.D K F w)
             * w⁻¹))) ^ p := by
-  haveI : CharP F p :=
+  have : CharP F p :=
     charP_of_injective_algebraMap (algebraMap K F).injective p
-  haveI : CharP v.ResidueField p :=
+  have : CharP v.ResidueField p :=
     charP_of_injective_ringHom (algebraMap K v.ResidueField).injective p
   have hπ0 : (v.uniformizer : F) ≠ 0 := v.uniformizer_ne_zero
   have hL := cpf_logDeriv_mem v hint hw0 hword
@@ -1119,7 +1117,7 @@ theorem cpf_res_pow_mul_dlog_unit
       have h1 : R.res ((v.uniformizer : F) ^ ((p : ℤ) * j)
           * (v.uniformizer)⁻¹) = 0 := by
         rw [← zpow_sub_one₀ hπ0]
-        refine _root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b14c_res_uniformizer_zpow_eq_zero_of_ne_neg_one
+        refine _root_.AlgebraicCurve.CubeRowCartierSlice.res_uniformizer_zpow_eq_zero_of_ne_neg_one
           v R ?_
         intro hcontra
         have hpj : (p : ℤ) * j = 0 := by linarith
@@ -1128,7 +1126,7 @@ theorem cpf_res_pow_mul_dlog_unit
         · exact hj h
       have h2 : R.res ((v.uniformizer : F) ^ j * (v.uniformizer)⁻¹) = 0 := by
         rw [← zpow_sub_one₀ hπ0]
-        exact _root_.ModularCurve.MilneAvAg9bRd14CubeRowCartierSliceStart.ag9b14c_res_uniformizer_zpow_eq_zero_of_ne_neg_one
+        exact _root_.AlgebraicCurve.CubeRowCartierSlice.res_uniformizer_zpow_eq_zero_of_ne_neg_one
           v R (by omega)
       rw [h1, h2, smul_zero, smul_zero, zero_pow hp.out.ne_zero]
   ·
@@ -1182,7 +1180,7 @@ theorem cpf_res_row_at_unit_mul_uniformizer
       rw [hstep, ih m hmlt hm1, zero_pow hp.out.ne_zero]
     · have hnK : ((n : ℕ) : K) ≠ 0 := fun h =>
         hpn ((CharP.cast_eq_zero_iff K p n).mp h)
-      exact _root_.ModularCurve.MilneAvAg9bRd13T2CoordIndepChar3.ag9b13t_res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
+      exact _root_.AlgebraicCurve.CoordinateIndependence.res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
         v hsurj
         hint
         R (w * v.uniformizer) hn hnK
@@ -1228,12 +1226,12 @@ theorem AlgebraicCurve.Place.CanonicalLocalResidueDataK.res_differentialCoeff_D_
     (R : v.CanonicalLocalResidueDataK) {t : F} (ht : v.ord t = 1) {n : ℕ} (hn : 1 ≤ n) :
     R.res (v.differentialCoeff (KaehlerDifferential.D K F t) * (t ^ (n + 1))⁻¹) = 0 := by
   rcases CharP.char_is_prime_or_zero K (ringChar K) with hprime | hzero
-  · haveI : Fact (ringChar K).Prime := ⟨hprime⟩
+  · have : Fact (ringChar K).Prime := ⟨hprime⟩
     exact AlgebraicCurve.cpf_res_differentialCoeff_D_mul_pow_inv_of_surj
       (p := ringChar K) v hint hsurj t ht R hn
-  · haveI : CharP K 0 := hzero ▸ ringChar.charP K
-    haveI : CharZero K := CharP.charP_to_charZero K
-    exact ModularCurve.MilneAvAg9bRd13T2CoordIndepChar3.ag9b13t_res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
+  · have : CharP K 0 := hzero ▸ ringChar.charP K
+    have : CharZero K := CharP.charP_to_charZero K
+    exact AlgebraicCurve.CoordinateIndependence.res_differentialCoeff_D_mul_pow_inv_of_surj_of_natCast_ne_zero
       v hsurj hint R t hn (by exact_mod_cast (show n ≠ 0 by omega))
 
 end

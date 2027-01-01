@@ -135,7 +135,7 @@ theorem mem_valuationSubring_of_mem_lSpace (x : F)
     ((mem_lSpace_iff_ord.mp hf).resolve_left hf0)
   have hfv : -((m : ℤ) * D v) ≤ v.ord f := by
     have := hford v
-    simpa [Finsupp.smul_apply, smul_eq_mul, nsmul_eq_mul] using this
+    simpa [smul_apply, smul_eq_mul, nsmul_eq_mul] using this
   rw [hD v] at hfv
   constructor
   · intro hxV
@@ -253,7 +253,7 @@ theorem exists_forall_degree_nsmul_sub_ell_eq [IsCurveOver K F] [Nonempty (Place
   obtain ⟨P, hP, hP0⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
   have hle : D₀ - P ≤ m • D := fun v => by
     have := (mem_lSpace_iff_ord.mp hfmem).resolve_left hf0 v
-    simp only [Finsupp.coe_sub, Pi.sub_apply, Finsupp.coe_smul, Pi.smul_apply] at this ⊢
+    simp only [FunLike.coe_sub, Pi.sub_apply, FunLike.coe_smul, Pi.smul_apply] at this ⊢
     rw [hP v]
     linarith
   have h' : RiemannGenusReachedAt γ (D₀ - P) :=

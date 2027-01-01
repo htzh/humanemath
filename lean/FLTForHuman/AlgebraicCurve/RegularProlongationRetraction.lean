@@ -190,12 +190,11 @@ theorem f_mem_W : f ∈ W :=
   (@ResidueField.map A W _ _ _ _ (toV A W (algebraMap_mem_W_iff R hW))
     (isLocalHom_toV A W (algebraMap_mem_W_iff R hW))).toAlgebra
 
-set_option linter.style.haveILetI false in
 theorem residue_toV_eq (a : A) :
     letI := residueFieldAlgebra R hW
     IsLocalRing.residue W (toV A W (algebraMap_mem_W_iff R hW) a) =
       algebraMap (ResidueField A) (ResidueField W) (IsLocalRing.residue A a) := by
-  letI := residueFieldAlgebra R hW
+  let := residueFieldAlgebra R hW
   show IsLocalRing.residue W (toV A W (algebraMap_mem_W_iff R hW) a) =
     @ResidueField.map A W _ _ _ _ (toV A W (algebraMap_mem_W_iff R hW))
       (isLocalHom_toV A W (algebraMap_mem_W_iff R hW)) (IsLocalRing.residue A a)
@@ -262,7 +261,6 @@ end AlgebraicCurve
 
 open AlgebraicCurve IsLocalRing
 
-set_option linter.style.haveILetI false in
 theorem AlgebraicCurve.RegularProlongation.exists_of_forall_mem_adjoin_iff_of_isAlgebraic
     {L : Type*} [Field L] [IsAlgClosed L] (A : ValuationSubring L)
     {F : Type*} [Field F] [Algebra L F]
@@ -277,7 +275,7 @@ theorem AlgebraicCurve.RegularProlongation.exists_of_forall_mem_adjoin_iff_of_is
       (R' : RegularProlongation A F (IsLocalRing.ResidueField W)),
       R'.integers = W ∧ ∃ hf' : f ∈ R'.integers,
         Transcendental (IsLocalRing.ResidueField A) (R'.residue ⟨f, hf'⟩) := by
-  letI := AlgebraicCurve.RegularProlongation.AdjoinCriterion.residueFieldAlgebra R hW
+  let := AlgebraicCurve.RegularProlongation.AdjoinCriterion.residueFieldAlgebra R hW
   have hOW := AlgebraicCurve.RegularProlongation.AdjoinCriterion.algebraMap_mem_W_iff R hW
   have hfW : f ∈ W := AlgebraicCurve.RegularProlongation.AdjoinCriterion.f_mem_W R hfO hW
   have hcompat := AlgebraicCurve.RegularProlongation.AdjoinCriterion.residue_toV_eq R hW
@@ -342,7 +340,6 @@ theorem AlgebraicCurve.exists_placeMap_mapDomain_eq_ord_of_good_constantReductio
     RegularProlongation.exists_placeMap_mapDomain_eq_ord_of_residue_integralClosure_surjective
       A R x hx hfin hdeg hchart
 
-set_option linter.style.haveILetI false in
 theorem AlgebraicCurve.exists_regularProlongation_retraction_of_constantField_valuationSubring
     (K F K' F' : Type*) [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
     [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
@@ -363,7 +360,7 @@ theorem AlgebraicCurve.exists_regularProlongation_retraction_of_constantField_va
       (∀ f : F, ∃ h : algebraMap F F' f ∈ O, ρ ⟨algebraMap F F' f, h⟩ = f) := by
   classical
   have hσsurj : Function.Surjective σ := fun c ↦ ⟨⟨algebraMap K K' c, hK c⟩, hsec c⟩
-  letI : Algebra K A := ((algebraMap K K').codRestrict A.toSubring hK).toAlgebra
+  let : Algebra K A := ((algebraMap K K').codRestrict A.toSubring hK).toAlgebra
   have hσK : ∀ c : K, σ (algebraMap K A c) = c := hsec
   let hAtoF' : A →ₐ[K] F' :=
     { toRingHom := (algebraMap K' F').comp A.subtype
@@ -408,7 +405,7 @@ theorem AlgebraicCurve.exists_regularProlongation_retraction_of_constantField_va
       linearIndependent_iff.mp hLD' _ hc2
     have hc0 : c = 0 := by
       ext i; have := DFunLike.congr_fun hcz i
-      simp only [Finsupp.mapRange_apply, Finsupp.coe_zero, Pi.zero_apply] at this
+      simp only [Finsupp.mapRange_apply, FunLike.coe_zero, Pi.zero_apply] at this
       exact_mod_cast this
     rw [show z = eqv.symm c from hc_def ▸ (eqv.symm_apply_apply z).symm, hc0, map_zero]
   let R : Subring F' := Φ.range.toSubring

@@ -51,8 +51,6 @@ public import FLTForHuman.AlgebraicCurve.Genus.ConstantFieldExtensionDivisor
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology Cardinal
 open TopologicalSpace Filter
@@ -192,6 +190,7 @@ section IdentityTheorem
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 /-- The chart reading at one point is the chart reading at another composed with the
 change of coordinates, on the common source. -/
 private lemma rd_eq_comp {g : X → ℂ} {P Q : X} {w : ℂ}
@@ -200,6 +199,7 @@ private lemma rd_eq_comp {g : X → ℂ} {P Q : X} {w : ℂ}
   simp only [rd]
   rw [(φ P).left_inv h]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A meromorphic function which is eventually zero at one chart centre is eventually
 zero at every chart centre, by the identity theorem and connectedness. -/
 lemma eventuallyEq_zero_of_eventuallyEq_zero {g : X → ℂ}
@@ -304,7 +304,7 @@ lemma eventuallyEq_zero_of_eventuallyEq_zero {g : X → ℂ}
         refine ⟨hzt, ?_⟩
         intro hzne
         have h := hz hzne
-        simp only [rd, H] at h
+        simp only [rd] at h
         exact h
       obtain ⟨r₁, hr₁, hball₁⟩ := Metric.eventually_nhds_iff_ball.mp hevx
       -- `U` is a neighbourhood of `x`; pull it back to a ball in the chart at `x`
@@ -416,10 +416,25 @@ instance meroSetoid (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X] :
   iseqv := ⟨MeroFun.germEq_refl, fun h => MeroFun.germEq_symm h,
     fun h₁ h₂ => MeroFun.germEq_trans h₁ h₂⟩
 
+end QuotientField
+
+end RiemannSurface.MeroField
+
+namespace RiemannSurface
+
 /-- The field of global meromorphic functions on `X`, as total functions modulo equality
 of germs at every point. -/
 abbrev MeroField (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X] : Type :=
-  Quotient (meroSetoid X)
+  Quotient (RiemannSurface.MeroField.meroSetoid X)
+
+namespace MeroField
+
+open RiemannSurface.AnalyticOD
+open AlgebraicCurve
+
+variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X]
+
+section QuotientField
 
 /-- The class of a meromorphic representative. -/
 noncomputable abbrev mk (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X] (f : MeroFun X) :
@@ -427,13 +442,16 @@ noncomputable abbrev mk (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X] (f 
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_eq_mk_iff {f g : MeroFun X} :
     mk X f = mk X g ↔ MeroFun.GermEq f g :=
   Quotient.eq
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma mk_eq_of_germEq {f g : MeroFun X} (h : MeroFun.GermEq f g) :
     mk X f = mk X g := Quotient.sound h
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma germEq_of_mk_eq {f g : MeroFun X} (h : mk X f = mk X g) :
     MeroFun.GermEq f g := Quotient.exact h
 
@@ -470,17 +488,24 @@ noncomputable instance : Neg (MeroField X) := ⟨neg⟩
 noncomputable instance : Mul (MeroField X) := ⟨mul⟩
 noncomputable instance : Inv (MeroField X) := ⟨inv⟩
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_zero : mk X MeroFun.zeroFun = (0 : MeroField X) := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_one : mk X MeroFun.oneFun = (1 : MeroField X) := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_add (f g : MeroFun X) :
     mk X (MeroFun.addFun f g) = mk X f + mk X g := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_neg (f : MeroFun X) :
     mk X (MeroFun.negFun f) = -(mk X f) := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_mul (f g : MeroFun X) :
     mk X (MeroFun.mulFun f g) = mk X f * mk X g := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mk_inv (f : MeroFun X) :
     mk X (MeroFun.invFun f) = (mk X f)⁻¹ := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 /-- A quotient equality is proved by checking germ equality on representatives. -/
 lemma ext_mk {f g : MeroFun X} (h : MeroFun.GermEq f g) :
     mk X f = mk X g := mk_eq_of_germEq h
@@ -493,6 +518,7 @@ noncomputable def orderAt (P : X) : MeroField X → WithTop ℤ :=
       unfold analyticOrd
       exact meromorphicOrderAt_congr hP)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_mk (P : X) (f : MeroFun X) :
     orderAt P (mk X f) = analyticOrd f.toFun P := rfl
 
@@ -500,6 +526,7 @@ lemma orderAt_mk (P : X) (f : MeroFun X) :
 noncomputable def orderAtInt (P : X) (f : MeroField X) : ℤ :=
   (orderAt P f).untop₀
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma analyticOrd_congr_zero {f g : MeroFun X} (h : MeroFun.GermEq f g) (P : X) :
     analyticOrd f.toFun P = analyticOrd g.toFun P := by
   unfold analyticOrd
@@ -508,21 +535,28 @@ lemma analyticOrd_congr_zero {f g : MeroFun X} (h : MeroFun.GermEq f g) (P : X) 
 /-- The class of a constant function. -/
 noncomputable def const (c : ℂ) : MeroField X := mk X (MeroFun.const c)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma const_zero : const (X := X) 0 = 0 := rfl
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma const_one : const (X := X) 1 = 1 := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma mk_const_apply (c : ℂ) : const c = mk X (MeroFun.const c) := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 /-- Addition on the quotient is compatible with representatives. -/
 @[simp] lemma add_mk (f g : MeroFun X) :
     mk X f + mk X g = mk X (MeroFun.addFun f g) := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma neg_mk (f : MeroFun X) :
     -(mk X f) = mk X (MeroFun.negFun f) := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma mul_mk (f g : MeroFun X) :
     mk X f * mk X g = mk X (MeroFun.mulFun f g) := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma inv_mk (f : MeroFun X) :
     (mk X f)⁻¹ = mk X (MeroFun.invFun f) := rfl
 
@@ -690,6 +724,7 @@ section OrderEval
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_zero (P : X) : orderAt P (0 : MeroField X) = ⊤ := by
   change orderAt P (mk X MeroFun.zeroFun) = ⊤
   rw [orderAt_mk]
@@ -697,6 +732,7 @@ lemma orderAt_zero (P : X) : orderAt P (0 : MeroField X) = ⊤ := by
   rw [meromorphicOrderAt_const]
   simp
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_one (P : X) : orderAt P (1 : MeroField X) = 0 := by
   change orderAt P (mk X MeroFun.oneFun) = 0
   rw [orderAt_mk]
@@ -704,6 +740,7 @@ lemma orderAt_one (P : X) : orderAt P (1 : MeroField X) = 0 := by
   rw [meromorphicOrderAt_const]
   simp
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_const (P : X) (c : ℂ) :
     orderAt P (const c) = if c = 0 then ⊤ else 0 := by
   unfold const
@@ -711,6 +748,7 @@ lemma orderAt_const (P : X) (c : ℂ) :
   change meromorphicOrderAt (fun _ : ℂ => c) (ctr P) = _
   rw [meromorphicOrderAt_const]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_add_le (P : X) (x y : MeroField X) :
     min (orderAt P x) (orderAt P y) ≤ orderAt P (x + y) := by
   induction x using Quotient.inductionOn with
@@ -720,6 +758,7 @@ lemma orderAt_add_le (P : X) (x y : MeroField X) :
       rw [← mk_add f g, orderAt_mk, orderAt_mk, orderAt_mk]
       exact analyticOrd_add_le (f.meromorphic P) (g.meromorphic P)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_neg (P : X) (x : MeroField X) :
     orderAt P (-x) = orderAt P x := by
   induction x using Quotient.inductionOn with
@@ -727,6 +766,7 @@ lemma orderAt_neg (P : X) (x : MeroField X) :
     rw [← mk_neg f, orderAt_mk, orderAt_mk]
     exact analyticOrd_neg f.toFun P
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_mul (P : X) (x y : MeroField X) :
     orderAt P (x * y) = orderAt P x + orderAt P y := by
   induction x using Quotient.inductionOn with
@@ -741,6 +781,7 @@ lemma orderAt_mul (P : X) (x y : MeroField X) :
       rw [hfun]
       exact meromorphicOrderAt_mul (f.meromorphic P) (g.meromorphic P)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAt_inv (P : X) (x : MeroField X) :
     orderAt P x⁻¹ = -orderAt P x := by
   induction x using Quotient.inductionOn with
@@ -772,6 +813,7 @@ lemma orderAt_ne_top_of_ne_zero (P : X) {x : MeroField X} (hx : x ≠ 0) :
     orderAt P x ≠ ⊤ :=
   fun h => hx ((orderAt_eq_top_iff_zero P x).mp h)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAtInt_coe (P : X) (x : MeroField X) (hx : orderAt P x ≠ ⊤) :
     (orderAtInt P x : WithTop ℤ) = orderAt P x := by
   unfold orderAtInt
@@ -820,6 +862,7 @@ lemma orderAtInt_pow (P : X) {x : MeroField X} (hx : x ≠ 0) (n : ℕ) :
       push_cast
       ring
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma orderAtInt_const_ne_zero (P : X) {c : ℂ} (hc : c ≠ 0) :
     orderAtInt P (const c) = 0 := by
   have hord : orderAt P (const c) = 0 := by
@@ -845,6 +888,7 @@ lemma orderAtInt_const_mul (P : X) {c : ℂ} (hc : c ≠ 0) (x : MeroField X) :
     ring
 
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 /-- A meromorphic function of nonnegative order at `P` has an analytic extension across the
 chart centre. -/
 lemma exists_analytic_extension (P : X) (f : MeroFun X)
@@ -875,6 +919,7 @@ noncomputable def evalAtRep (P : X) (f : MeroFun X) : ℂ :=
     (Classical.choose (exists_analytic_extension P f h)) (ctr P)
   else 0
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtRep_eq_of_analyticAt (P : X) (f : MeroFun X)
     (hG : AnalyticAt ℂ (rd f.toFun P) (ctr P)) :
     evalAtRep P f = f.toFun P := by
@@ -882,7 +927,7 @@ lemma evalAtRep_eq_of_analyticAt (P : X) (f : MeroFun X)
     unfold analyticOrd
     exact hG.meromorphicOrderAt_nonneg
   unfold evalAtRep
-  rw [dif_pos h0]
+  rw [dite_eq_left h0]
   let G := Classical.choose (exists_analytic_extension P f h0)
   have hspec := Classical.choose_spec (exists_analytic_extension P f h0)
   have hGeq : G =ᶠ[𝓝[≠] (ctr P)] rd f.toFun P := hspec.2.symm
@@ -895,6 +940,7 @@ lemma evalAtRep_eq_of_analyticAt (P : X) (f : MeroFun X)
   change f.toFun ((φ P).symm (ctr P)) = f.toFun P
   rw [extChartAt_to_inv (I := 𝓘(ℂ)) P]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtRep_congr {P : X} {f g : MeroFun X} (hfg : MeroFun.GermEq f g) :
     evalAtRep P f = evalAtRep P g := by
   have hord : analyticOrd f.toFun P = analyticOrd g.toFun P :=
@@ -902,7 +948,7 @@ lemma evalAtRep_congr {P : X} {f g : MeroFun X} (hfg : MeroFun.GermEq f g) :
   by_cases h0f : (0 : WithTop ℤ) ≤ analyticOrd f.toFun P
   · have h0g : (0 : WithTop ℤ) ≤ analyticOrd g.toFun P := by rwa [← hord]
     unfold evalAtRep
-    rw [dif_pos h0f, dif_pos h0g]
+    rw [dite_eq_left h0f, dite_eq_left h0g]
     let Gf := Classical.choose (exists_analytic_extension P f h0f)
     let Gg := Classical.choose (exists_analytic_extension P g h0g)
     have hf := Classical.choose_spec (exists_analytic_extension P f h0f)
@@ -919,33 +965,38 @@ lemma evalAtRep_congr {P : X} {f g : MeroFun X} (hfg : MeroFun.GermEq f g) :
       (hg.1.continuousAt.tendsto.mono_left nhdsWithin_le_nhds) heq
   · have h0g : ¬ (0 : WithTop ℤ) ≤ analyticOrd g.toFun P := by rwa [← hord]
     unfold evalAtRep
-    rw [dif_neg h0f, dif_neg h0g]
+    rw [dite_eq_right h0f, dite_eq_right h0g]
 
 /-- Evaluation at a point `P` of a global meromorphic function regular at `P`.  The value is
 the analytic continuation to the chart centre; it is independent of the representative. -/
 noncomputable def evalAtPoint (P : X) : MeroField X → ℂ :=
   Quotient.lift (evalAtRep P) (fun _ _ h => evalAtRep_congr h)
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 @[simp] lemma evalAtPoint_mk (P : X) (f : MeroFun X) :
     evalAtPoint P (mk X f) = evalAtRep P f := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtPoint_mk_eq_of_analyticAt (P : X) (f : MeroFun X)
     (hG : AnalyticAt ℂ (rd f.toFun P) (ctr P)) :
     evalAtPoint P (mk X f) = f.toFun P := by
   rw [evalAtPoint_mk]
   exact evalAtRep_eq_of_analyticAt P f hG
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtPoint_const (P : X) (c : ℂ) :
     evalAtPoint P (const c) = c := by
   change evalAtPoint P (mk X (MeroFun.const c)) = c
   rw [evalAtPoint_mk_eq_of_analyticAt P (MeroFun.const c) analyticAt_const]
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtPoint_eq_of_analyticAt_rep (P : X) {f : MeroFun X}
     (hG : AnalyticAt ℂ (rd f.toFun P) (ctr P)) :
     evalAtPoint P (mk X f) = f.toFun P :=
   evalAtPoint_mk_eq_of_analyticAt P f hG
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 /-- If a representative agrees off the centre with an analytic function `G`, its value is
 `G` at the centre. -/
 lemma evalAtRep_eq_of_eventuallyEq_analytic (P : X) (f : MeroFun X)
@@ -956,7 +1007,7 @@ lemma evalAtRep_eq_of_eventuallyEq_analytic (P : X) (f : MeroFun X)
     rw [meromorphicOrderAt_congr h]
     exact hG.meromorphicOrderAt_nonneg
   unfold evalAtRep
-  rw [dif_pos h0]
+  rw [dite_eq_left h0]
   let H := Classical.choose (exists_analytic_extension P f h0)
   have hspec := Classical.choose_spec (exists_analytic_extension P f h0)
   have hH : rd f.toFun P =ᶠ[𝓝[≠] (ctr P)] H := hspec.2
@@ -974,6 +1025,7 @@ section LocalOrder
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X]
 
+omit [T2Space X] [ConnectedSpace X] in
 /-- Analyticity of the transition between two canonical charts. -/
 private lemma analyticAt_transition (P Q : X) {w : ℂ}
     (hw : w ∈ (φ Q).target)
@@ -987,6 +1039,7 @@ private lemma analyticAt_transition (P Q : X) {w : ℂ}
       (extChartAt_source_mem_nhds' hx)
   exact (hcd.contDiffAt hsrc).analyticAt
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 private lemma analyticOrd_nonneg_of_eventuallyEq_analytic {P : X} {f0 : MeroFun X}
     {H : ℂ → ℂ} (hH : AnalyticAt ℂ H (ctr P))
     (hev : rd f0.toFun P =ᶠ[𝓝[≠] (ctr P)] H) :
@@ -995,6 +1048,7 @@ private lemma analyticOrd_nonneg_of_eventuallyEq_analytic {P : X} {f0 : MeroFun 
   rw [meromorphicOrderAt_congr hev]
   exact hH.meromorphicOrderAt_nonneg
 
+omit [T2Space X] [ConnectedSpace X] in
 /-- Near a point where a meromorphic function has nonnegative order, it has nonnegative
 order on a neighbourhood. -/
 lemma exists_open_orderAt_nonneg (P : X) (x : MeroField X)
@@ -1251,6 +1305,7 @@ noncomputable def sectionClass (D : AnalyticDivisor X)
     (s : ODSection D (⊤ : Opens X)) : MeroField X :=
   mk X (sectionMeroFun D s)
 
+omit [ConnectedSpace X] [CompactSpace X] in
 lemma orderAt_sectionClass_of_not_mem_support {D : AnalyticDivisor X}
     {s : ODSection D (⊤ : Opens X)} {P : X} (hP : P ∉ D.support) :
     (0 : WithTop ℤ) ≤ orderAt P (sectionClass D s) := by
@@ -1266,6 +1321,7 @@ lemma orderAt_sectionClass_of_not_mem_support {D : AnalyticDivisor X}
   rw [hfun]
   exact hAn.meromorphicOrderAt_nonneg
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A section of `O_X(E)` with a nonzero principal part at `P` (for `E(P) > 0`) has a pole at
 `P`. -/
 lemma orderAt_lt_zero_of_principalPartValueAt_ne_zero {E : AnalyticDivisor X} {P : X}
@@ -1310,6 +1366,7 @@ lemma orderAt_lt_zero_of_principalPartValueAt_ne_zero {E : AnalyticDivisor X} {P
   rw [hprod0] at hvalEq
   exact hpp (by rw [← hgc]; exact hvalEq)
 
+omit [ConnectedSpace X] [CompactSpace X] in
 /-- A section of `O_X(D)` with nonzero principal part at `P` has a pole only at `P`. -/
 lemma orderAt_sectionClass_nonneg_of_ne {E : AnalyticDivisor X} {P Q : X}
     {s : ODSection E (⊤ : Opens X)} (hE : ∀ Q ≠ P, E Q = 0) (hQP : Q ≠ P) :
@@ -1326,6 +1383,7 @@ section LinearDependence
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [CompactSpace X]
 
+omit [CompactSpace X] in
 private lemma exists_rep_sum_smul {ι : Type*} (s : Finset ι) (c : ι → ℂ)
     (g : ι → MeroFun X) :
     ∃ h : MeroFun X, mk X h = ∑ i ∈ s, c i • mk X (g i) ∧
@@ -1442,19 +1500,19 @@ private lemma dependent_over_adjoin {P₀ : X} {x : MeroField X}
     by_cases h : Q = P₀
     · subst h; simp [B]
     · have h' : P₀ ≠ Q := Ne.symm h
-      simp [B, h, h']
+      simp [B, h]
   -- the pole divisor bound for the finite family
   let Dfun : X → ℕ := fun Q =>
     ∑ i : Fin (m + 1),
       if orderAt Q (f i) < 0 then (-orderAtInt Q (f i)).toNat else 0
   have hfinUnion : (⋃ i : Fin (m + 1), {Q : X | orderAt Q (f i) < 0}).Finite := by
-    haveI : Finite (Fin (m + 1)) := inferInstance
+    have : Finite (Fin (m + 1)) := inferInstance
     exact Set.finite_iUnion (fun i => finite_poles (f i))
   have hsuppD : (Function.support Dfun).Finite := by
     apply hfinUnion.subset
     intro Q hQ
     simp only [Function.mem_support] at hQ
-    simp only [Set.mem_iUnion, Set.mem_setOf_eq]
+    simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
     by_contra hall
     apply hQ
     simp only [Dfun]
@@ -1529,9 +1587,9 @@ private lemma dependent_over_adjoin {P₀ : X} {x : MeroField X}
   have hDtot_apply : ∀ Q, Dtot Q = D Q + (if Q = P₀ then J * m else 0) := by
     intro Q
     by_cases h : Q = P₀
-    · subst h; simp [Dtot, Finsupp.add_apply]
+    · subst h; simp [Dtot, add_apply]
     · have h' : P₀ ≠ Q := Ne.symm h
-      simp [Dtot, Finsupp.add_apply, h, h']
+      simp [Dtot, add_apply, h]
   have hDtot_sum : (Dtot.sum fun _ n => n) = degD + J * m := by
     simp only [Dtot, degD]
     rw [Finsupp.sum_add_index']
@@ -1702,7 +1760,7 @@ theorem isFunctionField : AlgebraicCurve.IsFunctionField ℂ (MeroField X) := by
     · intro R hR
       have hne : pointDivisor P₀ R = 0 :=
         Finsupp.single_eq_of_ne (a := P₀) (a' := R) hR
-      simp [E, Finsupp.smul_apply, hne]
+      simp [E, smul_apply, hne]
     · exact hQ
   have htr : Transcendental ℂ x := by
     intro halg
@@ -1822,6 +1880,7 @@ lemma exists_orderAt_neg (P : X) : ∃ x : MeroField X, orderAt P x < 0 := by
   · simp [pointDivisor, hnpos]
   · exact hpp
 
+omit [CompactSpace X] in
 lemma algebraMap_mem_valuationSubringAt (P : X) (a : ℂ) :
     algebraMap ℂ (MeroField X) a ∈ valuationSubringAt P := by
   change (0 : WithTop ℤ) ≤ orderAt P (algebraMap ℂ (MeroField X) a)
@@ -1841,7 +1900,7 @@ lemma valuationSubringAt_isPrincipalIdealRing (P : X) :
     IsPrincipalIdealRing (valuationSubringAt P) := by
   obtain ⟨x, hx, hfd⟩ :=
     AlgebraicCurve.IsFunctionField.exists_transcendental (K := ℂ) (F := MeroField X)
-  haveI : FiniteDimensional
+  have : FiniteDimensional
       (IntermediateField.adjoin ℂ ({x} : Set (MeroField X))) (MeroField X) := hfd
   exact ValuationSubring.isPrincipalIdealRing_of_finiteDimensional_adjoin x
     (valuationSubringAt P) (algebraMap_mem_valuationSubringAt P)
@@ -1860,6 +1919,7 @@ noncomputable def toPlace : X → AlgebraicCurve.Place ℂ (MeroField X) := plac
 
 @[simp] lemma toPlace_apply (P : X) : toPlace P = placeAt P := rfl
 
+omit [CompactSpace X] in
 lemma orderAt_nonneg_iff_mem_valuationSubringAt (P : X) (f : MeroField X) :
     f ∈ valuationSubringAt P ↔ (0 : WithTop ℤ) ≤ orderAt P f := Iff.rfl
 
@@ -1881,7 +1941,7 @@ lemma toPlace_injective : Function.Injective (toPlace (X := X)) := by
     · intro R hR
       have hsingle : pointDivisor P R = 0 :=
         Finsupp.single_eq_of_ne (a := P) (a' := R) hR
-      simp [E, Finsupp.smul_apply, hsingle]
+      simp [E, smul_apply, hsingle]
     · intro hQP
       exact hne hQP.symm
   have hsub : valuationSubringAt P = valuationSubringAt Q := by
@@ -1895,6 +1955,7 @@ lemma toPlace_injective : Function.Injective (toPlace (X := X)) := by
   exact hmemP hmemQ
 
 
+omit [T2Space X] in
 /-- A global meromorphic function with nonnegative order at every point is constant. -/
 lemma eq_const_of_forall_orderAt_nonneg (t : MeroField X)
     (ht : ∀ P : X, (0 : WithTop ℤ) ≤ orderAt P t) :

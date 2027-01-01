@@ -127,7 +127,7 @@ private theorem periodic_arg_pow {r : ℝ → ℝ} (hper : Function.Periodic r (
   · have hpolar : ζ ^ e = ((‖ζ‖ ^ e : ℝ) : ℂ)
         * (Real.cos (e * Complex.arg ζ) + Real.sin (e * Complex.arg ζ) * Complex.I) := by
       conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I ζ]
-      rw [mul_pow, ← Complex.exp_nat_mul,
+      rw [mul_pow, ← Complex.exp_natCast_mul,
         show ((e : ℂ) * ((Complex.arg ζ : ℂ) * Complex.I))
           = (((e * Complex.arg ζ : ℝ) : ℂ) * Complex.I) by push_cast; ring,
         Complex.exp_mul_I]
@@ -516,7 +516,7 @@ theorem loop_pow (R : RadialRegion) (e : ℕ) (he : e ≠ 0) (ψ : ℝ) :
       * Complex.exp ((ψ : ℂ) * Complex.I)) ^ e
     = R.q + (R.r (e * ψ) : ℂ) * Complex.exp (((e * ψ : ℝ) : ℂ) * Complex.I)
   rw [zero_add, mul_pow, ← Complex.ofReal_pow, Real.rpow_inv_natCast_pow hA he,
-    ← Complex.exp_nat_mul,
+    ← Complex.exp_natCast_mul,
     show ((e : ℂ) * ((ψ : ℂ) * Complex.I)) = (((e * ψ : ℝ) : ℂ) * Complex.I) by push_cast; ring]
 
 private theorem loop_nat_add (R : RadialRegion) (n : ℕ) (t : ℝ) :

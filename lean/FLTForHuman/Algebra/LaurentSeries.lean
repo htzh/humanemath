@@ -71,7 +71,7 @@ noncomputable section
 
 open PowerSeries HahnSeries IntermediateField
 
-namespace ModularCurve
+namespace LaurentSeries
 
 section QExpand
 
@@ -570,6 +570,6 @@ theorem powerSeries_map_map {R S T : Type*} [CommRing R] [CommRing S] [CommRing 
 
 end AlgebraRat
 
-end ModularCurve
+end LaurentSeries
 
 end

@@ -42,8 +42,8 @@ The pin's `solution` only applies its `ScaleData.exists_dissectionScaleData_of_c
 same statement, so the assembly is the headline itself: the two are one proof here.
 
 Adapted to mathlib `v4.34.0` (the pin's names, gone or renamed): `Set.Infinite.diff` is
-`Set.Infinite.sdiff`, `Set.Finite.diff` is `Set.Finite.sdiff`, `if_pos` is `ite_eq_left` (in
-the root-multiplicity count of `ChartExhaustion.le_card_of_chart`) and `dif_pos` is
+`Set.Infinite.sdiff`, `Set.Finite.diff` is `Set.Finite.sdiff`, `ite_eq_left` is `ite_eq_left` (in
+the root-multiplicity count of `ChartExhaustion.le_card_of_chart`) and `dite_eq_left` is
 `dite_eq_left` (in `NormalCharts.charts_of_finset`).
 
 spec-pin: Theorems/Thm_AlgebraicCurve_exists_dissectionScaleData.lean

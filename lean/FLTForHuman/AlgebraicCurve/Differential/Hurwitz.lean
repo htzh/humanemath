@@ -297,7 +297,7 @@ variable (K : Type*) {F F' : Type*} [Field K] [Field F] [Field F']
 theorem tameDifferentDivisor_apply_of_mem {S : Finset (Place K F')} {w : Place K F'}
     (hw : w ∈ S) :
     (tameDifferentDivisor K F S) w = (w.ramificationIndex F : ℤ) - 1 := by
-  simp only [tameDifferentDivisor, Finset.sum_apply']
+  simp only [tameDifferentDivisor, sum_apply]
   refine (Finset.sum_eq_single_of_mem (f := fun v => (Finsupp.single v
       ((v.ramificationIndex F : ℤ) - 1)) w) w hw ?_).trans Finsupp.single_eq_same
   exact fun v _ hvw => Finsupp.single_eq_of_ne hvw.symm
@@ -305,7 +305,7 @@ theorem tameDifferentDivisor_apply_of_mem {S : Finset (Place K F')} {w : Place K
 theorem tameDifferentDivisor_apply_of_notMem {S : Finset (Place K F')} {w : Place K F'}
     (hw : w ∉ S) :
     (tameDifferentDivisor K F S) w = 0 := by
-  simp only [tameDifferentDivisor, Finset.sum_apply']
+  simp only [tameDifferentDivisor, sum_apply]
   exact Finset.sum_eq_zero fun v hv =>
     Finsupp.single_eq_of_ne (fun h => hw (h ▸ hv) : w ≠ v)
 
@@ -332,7 +332,7 @@ theorem canonicalDivisorOf_eq_of_localHurwitzExponent
     canonicalDivisorOf (K := K) hω₀'
       = Divisor.pullback F' (canonicalDivisorOf (K := K) hω₀) + 𝔡 := by
   refine Finsupp.ext fun w => ?_
-  rw [Finsupp.add_apply, canonicalDivisorOf_apply, Divisor.pullback_apply,
+  rw [add_apply, canonicalDivisorOf_apply, Divisor.pullback_apply,
     canonicalDivisorOf_apply, hL w]
 
 theorem localHurwitzExponent_of_canonicalDivisorOf_eq
@@ -343,7 +343,7 @@ theorem localHurwitzExponent_of_canonicalDivisorOf_eq
       = Divisor.pullback F' (canonicalDivisorOf (K := K) hω₀) + 𝔡) :
     LocalHurwitzExponent K F F' ω₀ ω₀' 𝔡 := fun w => by
   have := DFunLike.congr_fun hexact w
-  rwa [Finsupp.add_apply, canonicalDivisorOf_apply, Divisor.pullback_apply,
+  rwa [add_apply, canonicalDivisorOf_apply, Divisor.pullback_apply,
     canonicalDivisorOf_apply] at this
 
 end LocalExponent
@@ -477,7 +477,7 @@ theorem canonicalDivisorOf_smul_sub_isPrincipal
     (canonicalDivisorOf (K := K) (show c • ω ≠ 0 from smul_ne_zero hc hω)
       - canonicalDivisorOf (K := K) hω).IsPrincipal :=
   ⟨c, hc, fun v => by
-    rw [Finsupp.sub_apply, canonicalDivisorOf_apply, canonicalDivisorOf_apply,
+    rw [sub_apply, canonicalDivisorOf_apply, canonicalDivisorOf_apply,
       v.ordDifferential_smul_sub hc hω]⟩
 
 theorem canonicalDivisorVariationPrincipal_of_isCurveOver

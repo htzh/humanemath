@@ -6,7 +6,7 @@ published by
 `Theorems/Thm_AlgebraicCurve_tateChainRule.lean` as `AlgebraicCurve.tateChainRule`.
 
 This is set 3.3b's theory module.  It proves the pin's
-`ModularCurve.Tate.TateChainRule`: the Tate residue at a place `w` of `F`
+`AlgebraicCurve.Tate.TateChainRule`: the Tate residue at a place `w` of `F`
 above `v` is unchanged when the differential coefficient of the pulled-back coordinate
 is folded into the argument.  The route is the pin's:
 
@@ -38,14 +38,10 @@ public import FLTForHuman.AlgebraicCurve.Tate.Prelude
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 open LinearMap Submodule
 open AlgebraicCurve AlgebraicCurve.Place
-open ModularCurve.Tate
+open AlgebraicCurve.Tate
 
 noncomputable section
 
@@ -69,7 +65,7 @@ end CorrectedCarrier
 
 end AlgebraicCurve
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 
 section AddSnd
@@ -98,7 +94,7 @@ theorem tateCommTrace_add_snd (pA φ ψ₁ ψ₂ : V →ₗ[K] V)
     haveI : FiniteDimensional K (LinearMap.range (tateCommRestrict pA φ (ψ₁ + ψ₂))) := by
       rw [tateCommRestrict_add_snd]; exact instFinDimRangeAdd _ _
     tateCommTrace pA φ (ψ₁ + ψ₂) = tateCommTrace pA φ ψ₁ + tateCommTrace pA φ ψ₂ := by
-  haveI : FiniteDimensional K (LinearMap.range (tateCommRestrict pA φ (ψ₁ + ψ₂))) := by
+  have : FiniteDimensional K (LinearMap.range (tateCommRestrict pA φ (ψ₁ + ψ₂))) := by
     rw [tateCommRestrict_add_snd]; exact instFinDimRangeAdd _ _
   unfold tateCommTrace
   rw [← finrankTrace_add]
@@ -139,7 +135,7 @@ theorem piRestrict_apply (pA φ : V →ₗ[K] V) (a : LinearMap.range pA) :
 
 def epsRestrict (pA φ ψ : V →ₗ[K] V) : LinearMap.range pA →ₗ[K] LinearMap.range pA :=
   (pA ∘ₗ φ ∘ₗ (LinearMap.id - pA) ∘ₗ ψ).restrict
-    (fun x _ => LinearMap.mem_range_self pA _)
+    (fun _x _ => LinearMap.mem_range_self pA _)
 
 theorem epsRestrict_apply (pA φ ψ : V →ₗ[K] V) (a : LinearMap.range pA) :
     (epsRestrict pA φ ψ a : V) = pA (φ (ψ (a : V) - pA (ψ (a : V)))) := by
@@ -191,10 +187,10 @@ theorem tateCommTrace_leibniz_snd (pA f g h : V →ₗ[K] V)
   set εfg := epsRestrict pA f g
   set εfh := epsRestrict pA f h
   set CFH := F ∘ₗ H - H ∘ₗ F
-  haveI : FiniteDimensional K (LinearMap.range εgh) := hfin_gh
-  haveI : FiniteDimensional K (LinearMap.range εfg) := hfin_fg
-  haveI : FiniteDimensional K (LinearMap.range εfh) := hfin_fh'
-  haveI hCFH : FiniteDimensional K (LinearMap.range CFH) := by
+  have : FiniteDimensional K (LinearMap.range εgh) := hfin_gh
+  have : FiniteDimensional K (LinearMap.range εfg) := hfin_fg
+  have : FiniteDimensional K (LinearMap.range εfh) := hfin_fh'
+  have hCFH : FiniteDimensional K (LinearMap.range CFH) := by
     have : CFH = tateCommRestrict pA f h := (tateCommRestrict_eq_bracket pA f h).symm
     rw [this]; exact hfin_fh
 
@@ -266,7 +262,7 @@ theorem tateCommTrace_leibniz_snd (pA f g h : V →ₗ[K] V)
   set R₂ := tateCommRestrict pA (f ∘ₗ h) g
 
   set D := L - R₁ - R₂ with hDdef
-  haveI : FiniteDimensional K (LinearMap.range D) := by
+  have : FiniteDimensional K (LinearMap.range D) := by
     rw [hDdef]; exact instFinDimRangeSub _ _
   have hDtrace : finrankTrace D = 0 := by
     rw [finrankTrace_congr hDefect]
@@ -275,12 +271,12 @@ theorem tateCommTrace_leibniz_snd (pA f g h : V →ₗ[K] V)
     set T2 := F ∘ₗ εgh - εgh ∘ₗ F
     set T3 := εfg ∘ₗ H - H ∘ₗ εfg
     set T4 := εfh ∘ₗ G - G ∘ₗ εfh
-    haveI : FiniteDimensional K (LinearMap.range T1) := instFinDimRangeSub _ _
-    haveI : FiniteDimensional K (LinearMap.range T2) := instFinDimRangeSub _ _
-    haveI : FiniteDimensional K (LinearMap.range T3) := instFinDimRangeSub _ _
-    haveI : FiniteDimensional K (LinearMap.range T4) := instFinDimRangeSub _ _
-    haveI : FiniteDimensional K (LinearMap.range (T1 + T2)) := instFinDimRangeAdd _ _
-    haveI : FiniteDimensional K (LinearMap.range (T1 + T2 - T3)) := instFinDimRangeSub _ _
+    have : FiniteDimensional K (LinearMap.range T1) := instFinDimRangeSub _ _
+    have : FiniteDimensional K (LinearMap.range T2) := instFinDimRangeSub _ _
+    have : FiniteDimensional K (LinearMap.range T3) := instFinDimRangeSub _ _
+    have : FiniteDimensional K (LinearMap.range T4) := instFinDimRangeSub _ _
+    have : FiniteDimensional K (LinearMap.range (T1 + T2)) := instFinDimRangeAdd _ _
+    have : FiniteDimensional K (LinearMap.range (T1 + T2 - T3)) := instFinDimRangeSub _ _
     calc finrankTrace (T1 + T2 - T3 - T4)
         = finrankTrace (T1 + T2 - T3) - finrankTrace T4 := (finrankTrace_sub _ _).symm
       _ = finrankTrace (T1 + T2) - finrankTrace T3 - finrankTrace T4 := by
@@ -303,7 +299,7 @@ theorem finiteDimensional_range_epsRestrict_lmulK (φ ψ : u.adicCompletion) :
     FiniteDimensional K (LinearMap.range
       (epsRestrict (tateProj u) (lmulK u φ) (lmulK u ψ))) := by
 
-  haveI hα := finiteDimensional_range_alphaMap u ψ
+  have hα := finiteDimensional_range_alphaMap u ψ
 
   set pA := tateProj u
   set β : (u.adicCompletion ⧸ LinearMap.range pA) →ₗ[K] LinearMap.range pA :=
@@ -332,10 +328,10 @@ theorem tateRes_leibniz_snd (hfin : TateCommFinite K L)
     haveI := hfin u (f * g) h
     haveI := hfin u (f * h) g
     tateRes u f (g * h) = tateRes u (f * g) h + tateRes u (f * h) g := by
-  haveI := hfin u f (g * h)
-  haveI := hfin u (f * g) h
-  haveI := hfin u (f * h) g
-  haveI := hfin u f h
+  have := hfin u f (g * h)
+  have := hfin u (f * g) h
+  have := hfin u (f * h) g
+  have := hfin u f h
 
   have hlmul : ∀ x y : u.adicCompletion, lmulK u (x * y) = lmulK u x ∘ₗ lmulK u y := by
     intro x y
@@ -343,13 +339,13 @@ theorem tateRes_leibniz_snd (hfin : TateCommFinite K L)
     show (x * y) * z = x * (y * z)
     ring
 
-  haveI hL : FiniteDimensional K (LinearMap.range
+  have hL : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u f) (lmulK u g ∘ₗ lmulK u h))) := by
     rw [← hlmul g h]; exact hfin u f (g * h)
-  haveI hR₁ : FiniteDimensional K (LinearMap.range
+  have hR₁ : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u f ∘ₗ lmulK u g) (lmulK u h))) := by
     rw [← hlmul f g]; exact hfin u (f * g) h
-  haveI hR₂ : FiniteDimensional K (LinearMap.range
+  have hR₂ : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u f ∘ₗ lmulK u h) (lmulK u g))) := by
     rw [← hlmul f h]; exact hfin u (f * h) g
 
@@ -415,6 +411,7 @@ variable [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
 variable [Algebra.IsIntegral E F]
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- The `E`/`F` dictionary: the derivation factor at the Kähler differential of the
 uniformizer is the chain rule at the pulled-back coordinate. -/
 theorem chainRule_of_derivationFactor
@@ -435,11 +432,11 @@ theorem chainRule_of_derivationFactor
       = fh * algebraMap F w.adicCompletion
         (w.differentialCoeff (KaehlerDifferential.D K F (algebraMap E F v.uniformizer))) := by
     rw [hker]
-  haveI := hfinF w fh (algebraMap F w.adicCompletion (algebraMap E F v.uniformizer))
-  haveI := hfinF w (fh * algebraMap F w.adicCompletion
+  have := hfinF w fh (algebraMap F w.adicCompletion (algebraMap E F v.uniformizer))
+  have := hfinF w (fh * algebraMap F w.adicCompletion
     (w.differentialCoeff (KaehlerDifferential.D K F (algebraMap E F v.uniformizer))))
     (algebraMap F w.adicCompletion w.uniformizer)
-  haveI := hfinF w (fh * algebraMap F w.adicCompletion
+  have := hfinF w (fh * algebraMap F w.adicCompletion
     (w.differentialCoeff (kaehlerPullback K F E v.dCoord)))
     (algebraMap F w.adicCompletion w.uniformizer)
   calc tateRes w fh (algebraMap F w.adicCompletion (algebraMap E F v.uniformizer))
@@ -514,6 +511,7 @@ section GenericFactor
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [Nontrivial Ω[F⁄K]]
 variable {M : Type*} [AddCommGroup M] [Module K M] [Module F M] [IsScalarTower K F M]
 
+omit [Nontrivial Ω[F⁄K]] in
 /-- The derivation factor: any derivation of `F` into an `F`-module is the
 differential coefficient times the value at the uniformizer. -/
 theorem derivation_apply_eq_diffCoeff_smul (w : Place K F) [w.DCoordGenerates]
@@ -548,7 +546,7 @@ theorem finrankTrace_smul {V : Type*} [AddCommGroup V] [Module K V]
     (c : K) (φ : V →ₗ[K] V) [FiniteDimensional K (LinearMap.range φ)] :
     haveI := finDimRangeSMul c φ
     finrankTrace (c • φ) = c • finrankTrace φ := by
-  haveI := finDimRangeSMul c φ
+  have := finDimRangeSMul c φ
   have hW : ∀ x ∈ LinearMap.range φ, (c • φ) x ∈ LinearMap.range φ := fun x _ =>
     range_smul_le c φ (LinearMap.mem_range_self _ x)
   rw [finrankTrace_eq_trace_on_superspace (c • φ) (LinearMap.range φ) (range_smul_le c φ) hW]
@@ -564,7 +562,7 @@ theorem tateCommRestrict_smul_snd {V : Type*} [AddCommGroup V] [Module K V]
   rw [tateCommRestrict_apply, tateCommRestrict_apply]
   unfold tateComm
   simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply, map_smul,
-    smul_sub, Submodule.coe_smul]
+    smul_sub]
 
 theorem tateCommRestrict_smul_fst {V : Type*} [AddCommGroup V] [Module K V]
     (pA φ ψ : V →ₗ[K] V) (c : K) :
@@ -574,7 +572,7 @@ theorem tateCommRestrict_smul_fst {V : Type*} [AddCommGroup V] [Module K V]
   rw [tateCommRestrict_apply, tateCommRestrict_apply]
   unfold tateComm
   simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.comp_apply, map_smul,
-    smul_sub, Submodule.coe_smul]
+    smul_sub]
 
 theorem tateRes_congr_snd (u : Place K F) {fh gh₁ gh₂ : u.adicCompletion} (heq : gh₁ = gh₂)
     [h₁ : FiniteDimensional K (LinearMap.range
@@ -588,9 +586,9 @@ theorem tateRes_add_snd (u : Place K F) (hfin : TateCommFinite K F)
     (f g h : u.adicCompletion) :
     haveI := hfin u f (g + h); haveI := hfin u f g; haveI := hfin u f h
     tateRes u f (g + h) = tateRes u f g + tateRes u f h := by
-  haveI := hfin u f (g + h); haveI := hfin u f g; haveI := hfin u f h
+  have := hfin u f (g + h); have := hfin u f g; have := hfin u f h
   have heq : lmulK u (g + h) = lmulK u g + lmulK u h := map_add _ _ _
-  haveI : FiniteDimensional K (LinearMap.range
+  have : FiniteDimensional K (LinearMap.range
       (tateCommRestrict (tateProj u) (lmulK u f) (lmulK u g + lmulK u h))) := by
     rw [← heq]; exact hfin u f (g + h)
   unfold tateRes
@@ -603,16 +601,16 @@ def tateResFstLM (w : Place K F) (hfin : TateCommFinite K F)
     (gh : w.adicCompletion) : DualDom w where
   toFun f := haveI := hfin w f gh; tateRes w f gh
   map_add' f₁ f₂ := by
-    haveI := hfin w f₁ gh; haveI := hfin w f₂ gh
+    have := hfin w f₁ gh; have := hfin w f₂ gh
     exact tateRes_add_fst w f₁ f₂ gh
   map_smul' c f := by
-    haveI := hfin w f gh; haveI := hfin w (c • f) gh
+    have := hfin w f gh; have := hfin w (c • f) gh
     show tateRes w (c • f) gh = c • tateRes w f gh
     have heq : tateCommRestrict (tateProj w) (lmulK w (c • f)) (lmulK w gh)
         = c • tateCommRestrict (tateProj w) (lmulK w f) (lmulK w gh) := by
       rw [show lmulK w (c • f) = c • lmulK w f from map_smul _ _ _,
         tateCommRestrict_smul_fst]
-    haveI := finDimRangeSMul c (tateCommRestrict (tateProj w) (lmulK w f) (lmulK w gh))
+    have := finDimRangeSMul c (tateCommRestrict (tateProj w) (lmulK w f) (lmulK w gh))
     unfold tateRes tateCommTrace
     rw [finrankTrace_congr heq, finrankTrace_smul]
 
@@ -631,8 +629,8 @@ def tateResSndDer (w : Place K F) [w.DCoordGenerates] [w.FiniteResidue]
         exact tateRes_add_snd w hfin f _ _
       map_smul' := fun c g => DualDom.ext fun f => by
         simp only [tateResFstLM_apply, RingHom.id_apply, DualDom.k_smul_apply]
-        haveI := hfin w f (algebraMap F _ (c • g))
-        haveI := hfin w f (algebraMap F _ g)
+        have := hfin w f (algebraMap F _ (c • g))
+        have := hfin w f (algebraMap F _ g)
         show tateRes w f (algebraMap F _ (c • g)) = c • tateRes w f (algebraMap F _ g)
         have heq : tateCommRestrict (tateProj w) (lmulK w f)
               (lmulK w (algebraMap F _ (c • g)))
@@ -644,19 +642,19 @@ def tateResSndDer (w : Place K F) [w.DCoordGenerates] [w.FiniteResidue]
                 Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
               exact map_smul _ _ _,
             tateCommRestrict_smul_snd]
-        haveI := finDimRangeSMul c
+        have := finDimRangeSMul c
           (tateCommRestrict (tateProj w) (lmulK w f) (lmulK w (algebraMap F _ g)))
         unfold tateRes tateCommTrace
         rw [finrankTrace_congr heq, finrankTrace_smul] }
     (fun g h => DualDom.ext fun f => by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk, tateResFstLM_apply, DualDom.smul_apply,
+      simp only [LinearMap.coe_mk, AddHom.coe_mk, tateResFstLM_apply,
         DualDom.toLM_add]
-      haveI := hfin w f (algebraMap F _ (g * h))
-      haveI := hfin w (algebraMap F _ g * f) (algebraMap F _ h)
-      haveI := hfin w (algebraMap F _ h * f) (algebraMap F _ g)
-      haveI := hfin w f (algebraMap F _ g * algebraMap F _ h)
-      haveI := hfin w (f * algebraMap F _ g) (algebraMap F _ h)
-      haveI := hfin w (f * algebraMap F _ h) (algebraMap F _ g)
+      have := hfin w f (algebraMap F _ (g * h))
+      have := hfin w (algebraMap F _ g * f) (algebraMap F _ h)
+      have := hfin w (algebraMap F _ h * f) (algebraMap F _ g)
+      have := hfin w f (algebraMap F _ g * algebraMap F _ h)
+      have := hfin w (f * algebraMap F _ g) (algebraMap F _ h)
+      have := hfin w (f * algebraMap F _ h) (algebraMap F _ g)
       show tateRes w f (algebraMap F _ (g * h))
         = tateRes w (algebraMap F _ g * f) (algebraMap F _ h)
           + tateRes w (algebraMap F _ h * f) (algebraMap F _ g)
@@ -665,6 +663,7 @@ def tateResSndDer (w : Place K F) [w.DCoordGenerates] [w.FiniteResidue]
         tateRes_congr_fst w (mul_comm f (algebraMap F _ g)),
         tateRes_congr_fst w (mul_comm f (algebraMap F _ h))])
 
+omit [HasPrincipalDivisors K F] [Nontrivial Ω[F⁄K]] in
 @[scoped simp] theorem tateResSndDer_apply (w : Place K F) [w.DCoordGenerates] [w.FiniteResidue]
     (hfin : TateCommFinite K F) (g : F) (f : w.adicCompletion) :
     ((tateResSndDer w hfin) g).toLM f
@@ -682,12 +681,12 @@ theorem derivationFactorSnd [∀ w : Place K F, w.FiniteResidue]
     (hfinF : TateCommFinite K F) :
     TateDerivationFactorSnd K F hfinF := by
   intro w _ f g
-  haveI := hfinF w f (algebraMap F _ g)
-  haveI := hfinF w (f * algebraMap F _ (w.differentialCoeff (KaehlerDifferential.D K F g)))
+  have := hfinF w f (algebraMap F _ g)
+  have := hfinF w (f * algebraMap F _ (w.differentialCoeff (KaehlerDifferential.D K F g)))
     (algebraMap F _ w.uniformizer)
 
   have hδ := derivation_apply_eq_diffCoeff_smul (M := DualDom w) w (tateResSndDer w hfinF) g
-  haveI := hfinF w (algebraMap F _ (w.differentialCoeff (KaehlerDifferential.D K F g)) * f)
+  have := hfinF w (algebraMap F _ (w.differentialCoeff (KaehlerDifferential.D K F g)) * f)
     (algebraMap F _ w.uniformizer)
   calc tateRes w f (algebraMap F _ g)
       = ((tateResSndDer w hfinF) g).toLM f := (tateResSndDer_apply w hfinF g f).symm
@@ -704,7 +703,7 @@ theorem derivationFactorSnd [∀ w : Place K F, w.FiniteResidue]
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 /-- The Tate chain rule, at the pin wrapper's binders. -/
 theorem AlgebraicCurve.tateChainRule
@@ -713,7 +712,7 @@ theorem AlgebraicCurve.tateChainRule
     [Algebra.IsIntegral E F]
     [AlgebraicCurve.HasCanonicalLocalResidueKStar K F] [AlgebraicCurve.HasCanonicalLocalResidueKStar K E]
     [∀ w : AlgebraicCurve.Place K F, w.FiniteResidue]
-    (hfinF : ModularCurve.Tate.TateCommFinite K F) :
-    ModularCurve.Tate.TateChainRule K F E hfinF :=
-  ModularCurve.Tate.chainRule_of_derivationFactor hfinF
-    (fun {_ _} => ModularCurve.Tate.derivationFactorSnd hfinF)
+    (hfinF : AlgebraicCurve.Tate.TateCommFinite K F) :
+    AlgebraicCurve.Tate.TateChainRule K F E hfinF :=
+  AlgebraicCurve.Tate.chainRule_of_derivationFactor hfinF
+    (fun {_ _} => AlgebraicCurve.Tate.derivationFactorSnd hfinF)

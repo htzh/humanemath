@@ -58,7 +58,6 @@ public import Mathlib.Topology.Connected.LocallyPathConnected
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -82,6 +81,7 @@ private abbrev ctr (v : Place ℂ F) : ℂ := extChartAt 𝓘(ℂ, ℂ) v v
 
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 /-- Reading a function in one chart and then in another: near the image of a common point of the
 two sources the two readings agree. -/
 theorem eventually_chartRead_eq (w P Q : Place ℂ F) (hw : Q ∈ (extChartAt 𝓘(ℂ, ℂ) w).source)
@@ -286,6 +286,7 @@ theorem exists_ball (hF : PrimitiveAlongProof.ChartCompatible F)
   obtain ⟨Φ, hΦ⟩ := hdiff.isExactOn_ball
   exact ⟨Φ, hΦ⟩
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The straight segment towards a point of the chart stays in the ball. -/
 theorem line_mem_ball (P : Place ℂ F) {r : ℝ} {z : ℂ}
     (hz : z ∈ Metric.ball (extChartAt 𝓘(ℂ, ℂ) P P) r) (t : unitInterval) :
@@ -320,6 +321,7 @@ def segPath (P : Place ℂ F) {r : ℝ}
     show (extChartAt 𝓘(ℂ, ℂ) P).symm (seg P z 1) = (extChartAt 𝓘(ℂ, ℂ) P).symm z
     rw [show seg P z 1 = z by simp [seg]]
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem segPath_apply (P : Place ℂ F) {r : ℝ}
     (hr : Metric.ball (extChartAt 𝓘(ℂ, ℂ) P P) r ⊆ (extChartAt 𝓘(ℂ, ℂ) P).target) {z : ℂ}
     (hz : z ∈ Metric.ball (extChartAt 𝓘(ℂ, ℂ) P P) r) (t : unitInterval) :
@@ -437,6 +439,7 @@ theorem chartRead_center (P : Place ℂ F) (f : F) :
 variable [IsCurveOver ℂ F] [T2Space (Place ℂ F)]
 variable [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Evaluation at a place is continuous in the place, for an integral element. -/
 theorem continuousAt_evalAt (hF : PrimitiveAlongProof.ChartCompatible F) (w : Place ℂ F) {u : F}
     (hu : u ∈ w.toValuationSubring) :
@@ -451,6 +454,7 @@ theorem continuousAt_evalAt (hF : PrimitiveAlongProof.ChartCompatible F) (w : Pl
     (mem_extChartAt_source (I := 𝓘(ℂ, ℂ)) w)] with w' hw'
   simp only [Function.comp_apply, Place.chartRead_apply, (extChartAt 𝓘(ℂ, ℂ) w).left_inv hw']
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 /-- The derivative of a coordinate change never vanishes. -/
 theorem deriv_coordChange_ne_zero (v w : Place ℂ F) (hw : w ∈ (extChartAt 𝓘(ℂ, ℂ) v).source) :
     deriv (extChartAt 𝓘(ℂ, ℂ) v ∘ (extChartAt 𝓘(ℂ, ℂ) w).symm) (extChartAt 𝓘(ℂ, ℂ) w w) ≠ 0 := by
@@ -495,6 +499,7 @@ theorem enat_map_eq_coe {o : ℕ∞} {k : ℤ} (h : o.map (fun n : ℕ => (n : �
     simp only [ENat.map_natCast, WithTop.coe_eq_coe] at h
     exact ⟨ENat.natCast_ne_top m, by simpa using h⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The chart reading of `f - t` has order the order of `f - t` at the place. -/
 theorem analyticOrderAt_chartRead_sub (hF : PrimitiveAlongProof.ChartCompatible F)
     (w : Place ℂ F) {f : F} (hf : f ∈ w.toValuationSubring) (t : ℂ)
@@ -521,6 +526,7 @@ theorem analyticOrderAt_chartRead_sub (hF : PrimitiveAlongProof.ChartCompatible 
   rw [hA.meromorphicOrderAt_eq] at hord
   exact hord
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The derivative of a chart reading is not eventually zero, unless the function is constant. -/
 theorem not_eventually_deriv_chartRead_eq_zero (hF : PrimitiveAlongProof.ChartCompatible F)
     (w : Place ℂ F) {f : F} (hf : f ∈ w.toValuationSubring) (hfc : ∀ a : ℂ, f ≠ algebraMap ℂ F a) :
@@ -560,6 +566,7 @@ theorem not_eventually_deriv_chartRead_eq_zero (hF : PrimitiveAlongProof.ChartCo
   rw [htop] at hfin
   simp at hfin
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The differential of a non-constant function is a nonzero form. -/
 theorem D_ne_zero (hF : PrimitiveAlongProof.ChartCompatible F)
     (hgen : ∀ v : Place ℂ F, v.DCoordGenerates)
@@ -609,6 +616,7 @@ theorem ord_eq_analyticOrderNatAt (hF : PrimitiveAlongProof.ChartCompatible F)
   obtain ⟨htop, hk⟩ := enat_map_eq_coe h1
   exact ⟨htop, by rw [← hk]; rfl⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **A neighbourhood of `t₀` keeps the fibre inside prescribed neighbourhoods.**  If every place
 where `f - t₀` vanishes has an open neighbourhood `D v`, then for `t` close enough to `t₀` every
 place where `f - t` vanishes lies in one of them. -/
@@ -739,7 +747,7 @@ theorem circleIntegral_div_sub_eq_sum {R Ψ : ℂ → ℂ} {c t : ℂ} {r : ℝ}
     set p : ℂ → ℂ := fun z => Ψ z / q z with hp
     have hpa : AnalyticAt ℂ p a := hΨan.div hqa hq0
     obtain ⟨pp, hpp⟩ := hpa
-    have hds : AnalyticAt ℂ (dslope p a) a := ⟨_, hpp.has_fpower_series_dslope_fslope⟩
+    have hds : AnalyticAt ℂ (dslope p a) a := ⟨_, hpp.dslope_fslope⟩
     refine ⟨dslope p a, hds, ?_⟩
     have hq_ne : ∀ᶠ z in 𝓝 a, q z ≠ 0 := hqa.continuousAt.eventually_ne hq0
     have hall : ∀ᶠ z in 𝓝[≠] a, q z ≠ 0 ∧ (R z - t = (z - a) * q z) ∧ z ≠ a := by

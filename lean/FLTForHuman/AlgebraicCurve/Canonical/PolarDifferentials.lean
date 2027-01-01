@@ -106,7 +106,7 @@ theorem smul_mem_polarDifferentials_iff (S : Finset (Place K F)) {ω₀ : Ω[F�
   · simp only [zero_smul, Submodule.zero_mem]
   rw [mem_polarDifferentials_iff, mem_lSpace_iff_ord, or_iff_right hh]
   refine forall_congr' fun v => ?_
-  rw [Finsupp.add_apply, polarDivisor_apply, Finset.mem_coe]
+  rw [add_apply, polarDivisor_apply, Finset.mem_coe]
   by_cases hv : v ∈ S
   · rw [ite_eq_left hv, hasSimplePoleAt_smul_iff hω₀ hh]
     constructor
@@ -146,7 +146,7 @@ theorem toPolar_bijective (S : Finset (Place K F)) {ω₀ : Ω[F⁄K]} (hω₀ :
     · exact absurd h0 hω₀
   · rintro ⟨ω, hω⟩
     obtain ⟨h, rfl⟩ :=
-      (finrank_eq_one_iff_of_nonzero' ω₀ hω₀).mp IsCurveOver.finrank_kaehler ω
+      (finrank_eq_one_iff_of_ne_zero' ω₀ hω₀).mp IsCurveOver.finrank_kaehler ω
     exact ⟨⟨h, (smul_mem_polarDifferentials_iff S hω₀ h).mp hω⟩, rfl⟩
 
 def lSpaceEquivPolar (S : Finset (Place K F)) {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
@@ -179,15 +179,15 @@ theorem ord_algebraMap_eq_zero (v : Place K F) {c : K} (hc : c ≠ 0) :
 omit [HasCanonicalDivisor (K := K) (F := F)] [∀ v : Place K F, v.DCoordGenerates] in
 -- The pin's `omit` here drops only those two, so the declaration keeps the unused
 -- `[IsCurveOver K F]` section binder: the binder list is part of the verbatim signature.
-set_option linter.unusedSectionVars false in
 
+omit [IsCurveOver K F] in
 theorem lSpace_neg_polarDivisor_eq_bot (hC : ConstantsAreBase K F) (S : Finset (Place K F))
     (hS : S.Nonempty) : LSpace (-polarDivisor S) = ⊥ := by
   rw [eq_bot_iff]
   intro f hf
   have hle : -polarDivisor S ≤ (0 : Divisor K F) := by
     intro v
-    rw [Finsupp.neg_apply, polarDivisor_apply, Finsupp.coe_zero, Pi.zero_apply]
+    rw [neg_apply, polarDivisor_apply, FunLike.coe_zero, Pi.zero_apply]
     split_ifs <;> norm_num
   have hf0 : f ∈ LSpace (0 : Divisor K F) := lSpace_mono hle hf
   rw [show LSpace (0 : Divisor K F) = _ from hC] at hf0
@@ -197,7 +197,7 @@ theorem lSpace_neg_polarDivisor_eq_bot (hC : ConstantsAreBase K F) (S : Finset (
   have hc : c ≠ 0 := fun h => hne (by rw [h]; simp)
   obtain ⟨v₀, hv₀⟩ := hS
   have h := (mem_lSpace_iff_ord.mp hf).resolve_left hne v₀
-  rw [Finsupp.neg_apply, neg_neg, polarDivisor_apply, ite_eq_left hv₀] at h
+  rw [neg_apply, neg_neg, polarDivisor_apply, ite_eq_left hv₀] at h
   have h0 : v₀.ord (Algebra.linearMap K F c) = 0 := ord_algebraMap_eq_zero v₀ hc
   rw [h0] at h
   exact absurd h (by norm_num)

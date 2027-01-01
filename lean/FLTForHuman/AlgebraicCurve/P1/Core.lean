@@ -48,7 +48,7 @@ section LemmaAPerfect
 
 variable {K : Type*} [Field K] [PerfectField K]
 
-theorem ag9b13e_ratFuncDXCoeff_uniformizer_ne_zero_and_ord_le_of_perfectField
+theorem ratFuncDXCoeff_uniformizer_ne_zero_and_ord_le_of_perfectField
     (v : Place K (RatFunc K)) {g : RatFunc K} (hg : g ∈ v.toValuationSubring) :
     ratFuncDXCoeff K v.uniformizer ≠ 0 ∧
       (ratFuncDXCoeff K g = 0 ∨
@@ -85,7 +85,7 @@ theorem ag9b13e_ratFuncDXCoeff_uniformizer_ne_zero_and_ord_le_of_perfectField
       · exact Or.inl h0
       · exact Or.inr (by rw [hπord]; exact hge)
 
-theorem ag9b13e_differentialCoeff_D_eq_ratFuncDXCoeff_div_of_perfectField
+theorem differentialCoeff_D_eq_ratFuncDXCoeff_div_of_perfectField
     (v : Place K (RatFunc K)) (f : RatFunc K)
     (hπ : ratFuncDXCoeff K v.uniformizer ≠ 0) :
     v.differentialCoeff (KaehlerDifferential.D K (RatFunc K) f)
@@ -95,12 +95,12 @@ theorem ag9b13e_differentialCoeff_D_eq_ratFuncDXCoeff_div_of_perfectField
       D_eq_ratFuncDXCoeff_smul_dX K v.uniformizer, D_eq_ratFuncDXCoeff_smul_dX K f,
       smul_smul, div_mul_cancel₀ _ hπ])
 
-theorem ag9b13e_differentialCoeff_D_mem_of_mem_of_perfectField (v : Place K (RatFunc K))
+theorem differentialCoeff_D_mem_of_mem_of_perfectField (v : Place K (RatFunc K))
     {g : RatFunc K} (hg : g ∈ v.toValuationSubring) :
     v.differentialCoeff (KaehlerDifferential.D K (RatFunc K) g) ∈ v.toValuationSubring := by
   obtain ⟨hπne, hcase⟩ :=
-    ag9b13e_ratFuncDXCoeff_uniformizer_ne_zero_and_ord_le_of_perfectField v hg
-  rw [ag9b13e_differentialCoeff_D_eq_ratFuncDXCoeff_div_of_perfectField v g hπne]
+    ratFuncDXCoeff_uniformizer_ne_zero_and_ord_le_of_perfectField v hg
+  rw [differentialCoeff_D_eq_ratFuncDXCoeff_div_of_perfectField v g hπne]
   rcases hcase with h0 | hle
   · rw [h0, zero_div]; exact zero_mem _
   · rcases eq_or_ne (ratFuncDXCoeff K g) 0 with h0 | hgne'
@@ -115,11 +115,11 @@ section SimplePoleRowPerfect
 
 variable (K : Type*) [Field K] [PerfectField K]
 
-theorem ag9b13e_canonicalLocalResidueKSimplePoleCoordIndep_ratFunc_of_perfectField :
+theorem canonicalLocalResidueKSimplePoleCoordIndep_ratFunc_of_perfectField :
     CanonicalLocalResidueKSimplePoleCoordIndep K (RatFunc K) :=
   fun v _ hπ' R =>
     Place.CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_inv_of_integral v
-      (fun _ hh => ag9b13e_differentialCoeff_D_mem_of_mem_of_perfectField v hh) R hπ'
+      (fun _ hh => differentialCoeff_D_mem_of_mem_of_perfectField v hh) R hπ'
 
 end SimplePoleRowPerfect
 
@@ -127,41 +127,41 @@ section ChainPerfect
 
 variable (K : Type*) [Field K] [PerfectField K] [DecidableEq (RatFunc K)]
 
-theorem ag9b13e_p1PlaceInftySimplePoleResidueEulerValueX_of_perfectField :
+theorem p1PlaceInftySimplePoleResidueEulerValueX_of_perfectField :
     P1PlaceInftySimplePoleResidueEulerValueX K :=
   p1PlaceInftySimplePoleResidueEulerValueX_of_simplePoleCoordIndep K
-    (ag9b13e_canonicalLocalResidueKSimplePoleCoordIndep_ratFunc_of_perfectField K)
+    (canonicalLocalResidueKSimplePoleCoordIndep_ratFunc_of_perfectField K)
 
-theorem ag9b13e_p1PlaceInftySimplePoleResidueEulerValueMonomial_of_perfectField :
+theorem p1PlaceInftySimplePoleResidueEulerValueMonomial_of_perfectField :
     P1PlaceInftySimplePoleResidueEulerValueMonomial K :=
   p1PlaceInftySimplePoleResidueEulerValueMonomial_of_X K
     (ordDifferential_dX_placeInfty_of_perfectField K)
-    (ag9b13e_p1PlaceInftySimplePoleResidueEulerValueX_of_perfectField K)
+    (p1PlaceInftySimplePoleResidueEulerValueX_of_perfectField K)
 
-theorem ag9b13e_p1PlaceInftySimplePoleResidueEulerValue_of_perfectField :
+theorem p1PlaceInftySimplePoleResidueEulerValue_of_perfectField :
     P1PlaceInftySimplePoleResidueEulerValue K :=
   p1PlaceInftySimplePoleResidueEulerValue_of_monomial K
     (ordDifferential_dX_placeInfty_of_perfectField K)
-    (ag9b13e_p1PlaceInftySimplePoleResidueEulerValueMonomial_of_perfectField K)
+    (p1PlaceInftySimplePoleResidueEulerValueMonomial_of_perfectField K)
 
 end ChainPerfect
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
-namespace MilneAvAg9bRd13X113FourRowUpgrade
+namespace FourRowUpgrade
 
 
 set_option synthInstance.maxSize 4096
 set_option synthInstance.maxHeartbeats 1600000
 set_option maxHeartbeats 1600000
 
-end MilneAvAg9bRd13X113FourRowUpgrade
+end FourRowUpgrade
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 
@@ -172,7 +172,6 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -193,11 +192,13 @@ def kaehlerResidueFunctionalK (Rfam : ∀ v : Place K F, v.CanonicalLocalResidue
     {ω : Ω[F⁄K]} (hω : ω ≠ 0) : F →ₗ[K] K :=
   (weilOfKaehlerK Rfam hω).comp (principalAdele K F)
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueFunctionalK_eq_finsum
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) {ω : Ω[F⁄K]} (hω : ω ≠ 0) (f : F) :
     kaehlerResidueFunctionalK Rfam hω f
       = ∑ᶠ v, kaehlerResidueTermKFam Rfam ω (diagonalHom K F f) v := rfl
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueFunctionalK_eq_zero_of_term_zero_compl
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) {ω : Ω[F⁄K]} (hω : ω ≠ 0) {f : F}
     {T : Finset (Place K F)}
@@ -209,6 +210,7 @@ theorem kaehlerResidueFunctionalK_eq_zero_of_term_zero_compl
       (fun v hv => by_contra fun hT => hv (hcompl v hT))]
   exact hsum
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueFunctionalK_eq_zero_of_singleton
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) {ω : Ω[F⁄K]} (hω : ω ≠ 0) {f : F}
     {v₀ : Place K F}
@@ -221,6 +223,7 @@ theorem kaehlerResidueFunctionalK_eq_zero_of_singleton
     exact hcompl v (by simpa using hv)
   · simpa using hv₀
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueFunctionalK_eq_zero_of_pair
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) {ω : Ω[F⁄K]} (hω : ω ≠ 0) {f : F}
     {v₀ v₁ : Place K F} (hne : v₀ ≠ v₁)
@@ -242,6 +245,7 @@ section SimplePoleSeam
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueTermKFam_eq_of_mem_simplePoleSubmodule
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
     {ω : Ω[F⁄K]} {f : F} {v : Place K F}
@@ -260,6 +264,7 @@ section SmulReduction
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [∀ v : Place K F, v.DCoordGenerates] [Nontrivial Ω[F⁄K]]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem kaehlerResidueTermKFam_smul_diagonal
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
     (g : F) (ω : Ω[F⁄K]) (f : F) (v : Place K F) :
@@ -271,6 +276,7 @@ theorem kaehlerResidueTermKFam_smul_diagonal
 
 variable [HasCanonicalDivisor (K := K) (F := F)]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem weilOfKaehlerK_smul_diagonal [HasPrincipalDivisors K F]
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) {g : F} {ω : Ω[F⁄K]}
     (hω : ω ≠ 0) (hgω : g • ω ≠ 0) (f : F) :
@@ -301,6 +307,7 @@ theorem kaehlerResidueFunctionalK_dX_X_pow
   ·
     exact residueTheoremK_placeInfty_clause_X_pow Rfam n
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem kaehlerResidueTermKFam_atom_eq_zero_of_ne_of_ne
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     {p : K[X]} (hpirr : Irreducible p) (c : K[X]) (m : ℕ) {v : Place K (RatFunc K)}
@@ -313,6 +320,7 @@ theorem kaehlerResidueTermKFam_atom_eq_zero_of_ne_of_ne
     (mul_mem (p1PrincipalPartAtom_mem_of_ne_finitePlace K hpirr c m hvp hvinf)
       (p1DifferentialCoeffRegularFinite_dX K v hvinf)))
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem kaehlerResidueTermKFam_atom_placeInfty_eq_zero_of_two_le
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
@@ -339,6 +347,7 @@ theorem kaehlerResidueTermKFam_atom_placeInfty_eq_zero_of_two_le
       ordDifferential_placeInfty_D_ratFuncX K hwd
     omega
 
+omit [HasPrincipalDivisors K (RatFunc K)] [CharZero K] [DecidableEq (RatFunc K)] in
 theorem kaehlerResidueTermKFam_atom_finitePlace_eq_zero_of_two_le
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hcoord : CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K))
@@ -351,6 +360,7 @@ theorem kaehlerResidueTermKFam_atom_finitePlace_eq_zero_of_two_le
   exact p1FinitePlaceCanonicalResidueAtomMGeTwoTrace_of_coordIndep_higherDeg K hcoord hHigh5
     p c m hpmon hpirr hdeg hm (Rfam (finitePlace K hpirr))
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem kaehlerResidueTermKFam_atom_mOne_two_place_sum
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
@@ -479,7 +489,6 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 set_option maxHeartbeats 3200000
 set_option synthInstance.maxHeartbeats 1600000
 set_option synthInstance.maxSize 4096
@@ -499,8 +508,8 @@ section MOnePerfect
 theorem rtk_p1MOneSimplePoleCancel_dX_of_perfectField
     (K : Type*) [Field K] [PerfectField K] [DecidableEq (RatFunc K)] :
     P1PrincipalPartMOneSimplePoleCancel K (dX_ne_zero K) :=
-  ag9b12c_p1MOneSimplePoleCancel_dX_of_inftyEulerValue_of_perfectField K
-    (ag9b13e_p1PlaceInftySimplePoleResidueEulerValue_of_perfectField K)
+  perfectResidue_p1MOneSimplePoleCancel_dX_of_inftyEulerValue_of_perfectField K
+    (p1PlaceInftySimplePoleResidueEulerValue_of_perfectField K)
 
 end MOnePerfect
 
@@ -528,6 +537,7 @@ theorem rtk_kaehlerResidueFunctionalK_dX_X_pow
     exact canonicalLocalResidueDataK_kaehlerResidueTerm_X_pow_of_coordIndep K hwd hcoord
       (Rfam (p1PlaceInfty K)) n
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem rtk_kaehlerResidueTermKFam_atom_eq_zero_of_ne_of_ne
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     {p : K[X]} (hpirr : Irreducible p) (c : K[X]) (m : ℕ) {v : Place K (RatFunc K)}
@@ -540,6 +550,7 @@ theorem rtk_kaehlerResidueTermKFam_atom_eq_zero_of_ne_of_ne
     (mul_mem (p1PrincipalPartAtom_mem_of_ne_finitePlace K hpirr c m hvp hvinf)
       (p1DifferentialCoeffRegularFinite_dX_of_perfectField K v hvinf)))
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem rtk_kaehlerResidueTermKFam_atom_placeInfty_eq_zero_of_two_le
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
@@ -566,6 +577,7 @@ theorem rtk_kaehlerResidueTermKFam_atom_placeInfty_eq_zero_of_two_le
       ordDifferential_placeInfty_D_ratFuncX K hwd
     omega
 
+omit [HasPrincipalDivisors K (RatFunc K)] [PerfectField K] [DecidableEq (RatFunc K)] in
 theorem rtk_kaehlerResidueTermKFam_atom_finitePlace_eq_zero_of_two_le
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hcoord : CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K))
@@ -578,6 +590,7 @@ theorem rtk_kaehlerResidueTermKFam_atom_finitePlace_eq_zero_of_two_le
   exact p1FinitePlaceCanonicalResidueAtomMGeTwoTrace_of_coordIndep_higherDeg K hcoord hHigh5
     p c m hpmon hpirr hdeg hm (Rfam (finitePlace K hpirr))
 
+omit [HasPrincipalDivisors K (RatFunc K)] in
 theorem rtk_kaehlerResidueTermKFam_atom_mOne_two_place_sum
     (Rfam : ∀ v : Place K (RatFunc K), v.CanonicalLocalResidueDataK)
     (hwd : OrdDifferentialWellDefined K (RatFunc K))
@@ -691,7 +704,7 @@ theorem rtk_surjective_algebraMap_residueField_of_deg_eq_one
     (v : Place K F) (hdeg : v.deg = 1) :
     Function.Surjective (algebraMap K v.ResidueField) := by
   intro z
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : v.ResidueField) one_ne_zero).mp
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : v.ResidueField) one_ne_zero).mp
     (show Module.finrank K v.ResidueField = 1 from hdeg) z
   exact ⟨c, by rw [Algebra.algebraMap_eq_smul_one]; exact hc⟩
 
@@ -721,7 +734,6 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 set_option maxHeartbeats 3200000
 set_option synthInstance.maxHeartbeats 1600000
 set_option synthInstance.maxSize 4096
@@ -751,7 +763,7 @@ theorem cpf_canonicalLocalResidueKDifferentialCoordIndep_ratFunc_of_isAlgClosed
     CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K) :=
   fun v π' hπ' R _ hn =>
     cpf_res_differentialCoeff_D_mul_pow_inv_of_surj (p := p) v
-      (fun _ hh => ag9b13e_differentialCoeff_D_mem_of_mem_of_perfectField v hh)
+      (fun _ hh => differentialCoeff_D_mem_of_mem_of_perfectField v hh)
       (rtk_surjective_algebraMap_residueField_ratFunc_of_isAlgClosed K v)
       π' hπ' R hn
 
@@ -817,7 +829,7 @@ theorem trace_localResidue_placeInfty_X_pow_eq_zero
     rw [X_pow_mul_differentialCoeff_D_X_eq_neg K n, _root_.map_neg, neg_eq_zero]
     exact AlgebraicCurve.Place.CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_pow_inv_eq_zero_of_surjective_algebraMap
       (RationalFunctionField.p1PlaceInfty K) (surjective_algebraMap_residueField_placeInfty K)
-      (fun h hh => ag9b13e_differentialCoeff_D_mem_of_mem_of_perfectField (RationalFunctionField.p1PlaceInfty K) hh)
+      (fun h hh => differentialCoeff_D_mem_of_mem_of_perfectField (RationalFunctionField.p1PlaceInfty K) hh)
       (HasCanonicalLocalResidueKStar.dataKStar (RationalFunctionField.p1PlaceInfty K))
       (ord_placeInfty_X_inv K) (Nat.le_add_left 1 n)
   rw [hres, _root_.map_zero]

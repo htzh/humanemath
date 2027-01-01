@@ -60,7 +60,6 @@ public import Mathlib.FieldTheory.Galois.Basic
 set_option autoImplicit false
 
 -- The pin's `haveI`/`letI` walls are kept literal.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -259,15 +258,15 @@ variable [FiniteDimensional F M] [IsGalois F M] [IsAlgClosed E]
 
 theorem theta_surjective (ι : M →ₐ[F] E) : Function.Surjective (theta (F' := F') ι) := by
   intro τ
-  haveI : Algebra.IsAlgebraic F M := Algebra.IsAlgebraic.of_finite F M
-  letI : Algebra F' E := τ.toRingHom.toAlgebra
-  haveI : IsScalarTower F F' E := IsScalarTower.of_algebraMap_eq fun x => (τ.commutes x).symm
-  haveI : Algebra.IsAlgebraic F' M :=
+  have : Algebra.IsAlgebraic F M := Algebra.IsAlgebraic.of_finite F M
+  let : Algebra F' E := τ.toRingHom.toAlgebra
+  have : IsScalarTower F F' E := IsScalarTower.of_algebraMap_eq fun x => (τ.commutes x).symm
+  have : Algebra.IsAlgebraic F' M :=
     Algebra.IsAlgebraic.tower_top (K := F) F'
   let σ' : M →ₐ[F'] E := IsAlgClosed.lift
   let σ : M →ₐ[F] E := σ'.restrictScalars F
-  letI : Algebra M E := ι.toRingHom.toAlgebra
-  haveI : IsScalarTower F M E := IsScalarTower.of_algebraMap_eq fun x => (ι.commutes x).symm
+  let : Algebra M E := ι.toRingHom.toAlgebra
+  have : IsScalarTower F M E := IsScalarTower.of_algebraMap_eq fun x => (ι.commutes x).symm
   refine ⟨σ.restrictNormal' M, ?_⟩
   ext y
   rw [theta_apply]
@@ -311,8 +310,8 @@ theorem ncard_setOf_forall_mem_iff [IsAlgClosed K] [IsCurveOver K F] [IsCurveOve
     Set.ncard {τ : F' →ₐ[F] E | ∀ y : F', y ∈ q.toValuationSubring ↔ τ y ∈ A} =
       q.ramificationIndex F := by
   classical
-  haveI : FiniteDimensional F' M := Module.Finite.of_restrictScalars_finite F F' M
-  haveI : IsGalois F' M := IsGalois.tower_top_of_isGalois F F' M
+  have : FiniteDimensional F' M := Module.Finite.of_restrictScalars_finite F F' M
+  have : IsGalois F' M := IsGalois.tower_top_of_isGalois F F' M
   set p : Set (F' →ₐ[F] E) := {τ | ∀ y : F', y ∈ q.toValuationSubring ↔ τ y ∈ A} with hp
 
   have h1 : Set.ncard {g : M ≃ₐ[F] M | theta ι g ∈ p} = Nat.card (M ≃ₐ[F'] M) * p.ncard :=
@@ -384,18 +383,18 @@ theorem fg_of_finite {K F M : Type*} [Field K] [Field F] [Field M] [Algebra K F]
   have hinj : Function.Injective χ := χ.toRingHom.injective
   refine ⟨fun h => hx ((isAlgebraic_algHom_iff χ hinj).mp h), ?_⟩
   let Kx : IntermediateField K F := IntermediateField.adjoin K ({x} : Set F)
-  haveI : FiniteDimensional Kx F := hfinx
-  haveI : IsScalarTower Kx F M := inferInstance
-  haveI : Module.Finite Kx M := Module.Finite.trans F M
+  have : FiniteDimensional Kx F := hfinx
+  have : IsScalarTower Kx F M := inferInstance
+  have : Module.Finite Kx M := Module.Finite.trans F M
   let L : IntermediateField K M := IntermediateField.adjoin K ({algebraMap F M x} : Set M)
   have hmap : ∀ y ∈ IntermediateField.adjoin K ({x} : Set F), χ y ∈ L := by
     intro y hy
     have h1 : χ y ∈ (IntermediateField.adjoin K ({x} : Set F)).map χ := ⟨y, hy, rfl⟩
     rwa [IntermediateField.adjoin_map, Set.image_singleton] at h1
   have hmem : ∀ c : Kx, χ (c : F) ∈ L := fun c => hmap c c.2
-  letI : Algebra Kx L :=
+  let : Algebra Kx L :=
     (((χ : F →+* M).comp (algebraMap Kx F)).codRestrict L fun c => hmem c).toAlgebra
-  haveI : IsScalarTower Kx L M := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower Kx L M := IsScalarTower.of_algebraMap_eq fun _ => rfl
   exact Module.Finite.of_restrictScalars_finite Kx L M
 
 end SpecialisationCount
@@ -420,12 +419,12 @@ theorem ncard_algHom_comp_eq_preimage_eq_ramificationIndexAlong
         ∀ g : F', g ∈ q.toValuationSubring ↔ σ g ∈ A} =
       q.ramificationIndexAlong φ := by
 
-  letI : Algebra F F' := algebraAlong φ
-  haveI : IsScalarTower K F F' := isScalarTower_along φ
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsIntegral F F' := isIntegral_along φ hφ
-  letI : Algebra F E := e.toRingHom.toAlgebra
-  haveI : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq fun k => (e.commutes k).symm
+  let : Algebra F F' := algebraAlong φ
+  have : IsScalarTower K F F' := isScalarTower_along φ
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsIntegral F F' := isIntegral_along φ hφ
+  let : Algebra F E := e.toRingHom.toAlgebra
+  have : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq fun k => (e.commutes k).symm
   have hq' : q.restrict F = v₀ := hq
   change _ = q.ramificationIndex F
 
@@ -449,40 +448,40 @@ theorem ncard_algHom_comp_eq_preimage_eq_ramificationIndexAlong
       exact τ.commutes x
   rw [hset, Set.ncard_image_of_injective _ (AlgHom.restrictScalars_injective K)]
 
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   let L := AlgebraicClosure F'
-  letI : Algebra F L := inferInstance
-  haveI : IsScalarTower F F' L := inferInstance
-  haveI : IsScalarTower K F' L := inferInstance
-  haveI : IsScalarTower K F L := IsScalarTower.of_algebraMap_eq fun x => by
+  let : Algebra F L := inferInstance
+  have : IsScalarTower F F' L := inferInstance
+  have : IsScalarTower K F' L := inferInstance
+  have : IsScalarTower K F L := IsScalarTower.of_algebraMap_eq fun x => by
     rw [IsScalarTower.algebraMap_apply K F' L, IsScalarTower.algebraMap_apply F F' L,
       ← IsScalarTower.algebraMap_apply K F F']
   let M := IntermediateField.normalClosure F F' L
-  letI : Algebra F' M := inferInstance
-  haveI : IsScalarTower F F' M := inferInstance
-  haveI : FiniteDimensional F M := inferInstance
-  letI : Algebra K M := inferInstance
-  haveI : IsScalarTower K F M := inferInstance
-  haveI : Algebra.IsAlgebraic F L := Algebra.IsAlgebraic.trans F F' L
-  haveI : IsAlgClosure F L := ⟨inferInstance, inferInstance⟩
-  haveI : Normal F M := inferInstance
-  haveI : IsGalois F M := IsGalois.mk
-  haveI : IsScalarTower K F' M := IsScalarTower.of_algebraMap_eq fun x => by
+  let : Algebra F' M := inferInstance
+  have : IsScalarTower F F' M := inferInstance
+  have : FiniteDimensional F M := inferInstance
+  let : Algebra K M := inferInstance
+  have : IsScalarTower K F M := inferInstance
+  have : Algebra.IsAlgebraic F L := Algebra.IsAlgebraic.trans F F' L
+  have : IsAlgClosure F L := ⟨inferInstance, inferInstance⟩
+  have : Normal F M := inferInstance
+  have : IsGalois F M := IsGalois.mk
+  have : IsScalarTower K F' M := IsScalarTower.of_algebraMap_eq fun x => by
     apply Subtype.ext
     change algebraMap K L x = algebraMap F' L (algebraMap K F' x)
     exact IsScalarTower.algebraMap_apply K F' L x
 
   obtain ⟨x, hx, hfinx⟩ := hfg
   obtain ⟨hy, hfiny⟩ := SpecialisationCount.fg_of_finite (M := M) hx hfinx
-  haveI := hfiny
-  haveI : CharZero M := charZero_of_injective_algebraMap (algebraMap K M).injective
-  haveI : IsCurveOver K M := by
-    haveI : Algebra.IsSeparable
+  have := hfiny
+  have : CharZero M := charZero_of_injective_algebraMap (algebraMap K M).injective
+  have : IsCurveOver K M := by
+    have : Algebra.IsSeparable
         (IntermediateField.adjoin K ({algebraMap F M x} : Set M)) M :=
       Algebra.IsSeparable.of_integral _ _
     exact isCurveOver_of_transcendental_of_isSeparable K M _ hy hfiny inferInstance
 
-  haveI : Algebra.IsAlgebraic F M := Algebra.IsAlgebraic.of_finite F M
+  have : Algebra.IsAlgebraic F M := Algebra.IsAlgebraic.of_finite F M
   let ι : M →ₐ[F] E := IsAlgClosed.lift
   have hwK : ∀ a : K, ι.toRingHom (algebraMap K M a) ∈ A := by
     intro a
@@ -516,7 +515,7 @@ every residue of the valuation subring lift to the constants.** Pin
 theorem exists_digit [IsAlgClosed K] (v : Place K F) [Module.Finite K v.ResidueField]
     {π : v.toValuationSubring} (hπ : Irreducible π) (o : v.toValuationSubring) :
     ∃ a : K, ∃ o' : v.toValuationSubring, o = algebraMap K v.toValuationSubring a + π * o' := by
-  haveI : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K _
+  have : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K _
   have hbij : Function.Bijective (algebraMap K v.ResidueField) :=
     IsAlgClosed.algebraMap_bijective_of_isIntegral
   obtain ⟨a, ha⟩ := hbij.2 (IsLocalRing.residue v.toValuationSubring o)
@@ -531,7 +530,6 @@ theorem exists_digit [IsAlgClosed K] (v : Place K F) [Module.Finite K v.ResidueF
 
 end Digit
 
-set_option linter.unusedVariables false in
 /-- **Non-cancellation of `K'`-weighted `F`-sums at a lifted place.** Statement from
 `Theorems/Thm_AlgebraicCurve_Place_ord_sum_algebraMap_mul_le_ord_of_linearIndependent_of_constantFieldExtension.lean`;
 proof after the pin's `S_` file. -/
@@ -540,11 +538,11 @@ theorem ord_sum_algebraMap_mul_le_ord_of_linearIndependent_of_constantFieldExten
     [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
     [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
     [IsAlgClosed K] [IsAlgClosed K'] [IsCurveOver K F] [IsCurveOver K' F']
-    (hfg : ∃ x : F, Transcendental K x ∧
+    (_hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
-    (hfg' : ∃ x : F', Transcendental K' x ∧
+    (_hfg' : ∃ x : F', Transcendental K' x ∧
       FiniteDimensional (IntermediateField.adjoin K' ({x} : Set F')) F')
-    (hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤)
+    (_hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤)
     (lift : Place K F → Place K' F')
     (hlift_ord : ∀ (P : Place K F) (f : F), (lift P).ord (algebraMap F F' f) = P.ord f)
     (v : Place K F) {ι : Type*} (B : ι → K') (hB : LinearIndependent K B)
@@ -556,7 +554,7 @@ theorem ord_sum_algebraMap_mul_le_ord_of_linearIndependent_of_constantFieldExten
   classical
   set Tot := ∑ j ∈ g.support, algebraMap K' F' (B j) * algebraMap F F' (g j) with hTot
   have hsne : g.support.Nonempty := Finsupp.support_nonempty_iff.mpr hg
-  haveI : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
+  have : Module.Finite K v.ResidueField := IsCurveOver.finiteResidue v
   obtain ⟨j₁, hj₁, hj₁m⟩ := g.support.exists_mem_eq_inf' hsne (fun j => v.ord (g j))
   set m := g.support.inf' hsne (fun j => v.ord (g j)) with hm
   have hmle : ∀ j ∈ g.support, m ≤ v.ord (g j) := fun j hj => Finset.inf'_le _ hj

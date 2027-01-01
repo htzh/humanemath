@@ -45,7 +45,7 @@ carry the whole scale-data package and cannot be built from a bare `Fin m → Ce
 pin's own layout — two standalone `S_` files re-state the same prelude — and the two copies
 differ in their carrier type only.
 
-**Deviations, all forced.**  `dif_pos`/`dif_neg` are the new `dite_eq_left`/`dite_eq_right`; four
+**Deviations, all forced.**  `dite_eq_left`/`dite_eq_right` are the new `dite_eq_left`/`dite_eq_right`; four
 of the pin's proofs (`sideOf_bij`, `arc_rev'`, `sideOf_fst_eq_of_pair`, and
 `exists_cellDissection_of_data`'s last clause) hit the 4.34 change in `rw`'s keyed occurrence
 search, which no longer sees a pattern under the `def`s `A.ArcIdx`/`A.eqV`: the same rewrites are

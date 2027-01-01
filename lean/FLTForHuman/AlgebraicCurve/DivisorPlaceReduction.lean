@@ -78,7 +78,7 @@ PORT NOTES (SET-AF106C, order C).
 * **Textual, not statement-level, deviations from the pin** (the checker's `nhash` still reads every
   declaration `ok`): the pin's tactic-mode `haveI`/`letI` are `have`/`let` (Lean 4 registers local
   instances for both; `linter.style.haveILetI` otherwise fires — 21 sites, cap never raised); the
-  v4.33→v4.34 renames `if_pos`/`if_neg`/`dif_pos` → `ite_eq_left`/`ite_eq_right`/`dite_eq_left`,
+  v4.33→v4.34 renames `ite_eq_left`/`ite_eq_right`/`dite_eq_left` → `ite_eq_left`/`ite_eq_right`/`dite_eq_left`,
   `AlgEquiv.coe_algHom` → `AlgEquiv.coe_toAlgHom`, and the now-explicit `K` of
   `IsAlgClosed.degree_eq_one_of_irreducible K _` and `minpoly.mem_range_of_degree_eq_one K x _`. The
   pin's `attribute [-instance]` / `attribute [-simp]` walls are not transcribed.

@@ -206,7 +206,6 @@ theorem n_t_sub_inv : D.n z (D.t - algebraMap ℂ F z)⁻¹ = (-1 : ℤ) := by
   congr 1
   omega
 
-set_option linter.style.haveILetI false in
 def place : Place ℂ F where
   toValuationSubring := (D.val hz).valuationSubring
   algebraMap_mem' c := by
@@ -219,7 +218,7 @@ def place : Place ℂ F where
     rw [Valuation.mem_valuationSubring_iff, val_le_one_iff, D.n_t_sub_inv hz] at hmem
     exact absurd (WithTop.coe_nonneg.mp hmem) (by decide)
   isPrincipalIdealRing' := by
-    haveI : (D.val hz).IsNontrivial := D.isNontrivial_val hz
+    have : (D.val hz).IsNontrivial := D.isNontrivial_val hz
     exact Valuation.valuationSubring_isPrincipalIdealRing _
 
 theorem mem_place_iff (f : F) : f ∈ (D.place hz).toValuationSubring ↔ 0 ≤ D.n z f := by

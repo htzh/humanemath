@@ -29,8 +29,6 @@ public import FLTForHuman.AlgebraicCurve.Genus.Index
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -139,7 +137,7 @@ lemma orderAtInt_unit_eq_zero (P : X)
     intro h0
     have hu0 : (u : (placeAt P).toValuationSubring) = 0 := by
       apply Subtype.ext
-      simpa [a] using h0
+      simp [a] at h0
     exact u.ne_zero hu0
   have h1 : 0 ≤ orderAtInt P a := by
     apply WithTop.coe_le_coe.mp
@@ -155,6 +153,7 @@ lemma orderAtInt_unit_eq_zero (P : X)
   show orderAtInt P a = 0
   omega
 
+omit [CompactSpace X] in
 /-- Integer orders of integer powers of a nonzero element. -/
 lemma orderAtInt_zpow (P : X) {x : MeroField X} (hx : x ≠ 0) (k : ℤ) :
     orderAtInt P (x ^ k) = k * orderAtInt P x := by
@@ -190,7 +189,7 @@ lemma orderAtInt_eq_ramificationIndex_mul_ord (P : X) {f : MeroField X} (hf : f 
     have hu_ne : (u : v.toValuationSubring) ≠ 0 := u.ne_zero
     apply hu_ne
     apply Subtype.ext
-    simpa [uF] using h0
+    simp [uF] at h0
   have hπpow_ne : (((π : v.toValuationSubring) : MeroField X) ^ (v.ord f)) ≠ 0 :=
     zpow_ne_zero _ hπ0
   let πF : MeroField X := ((π : v.toValuationSubring) : MeroField X)
@@ -220,6 +219,7 @@ lemma orderAt_eq_ramificationIndex_mul_ord (P : X) {f : MeroField X} (hf : f ≠
   rw [orderAtInt_eq_ramificationIndex_mul_ord P hf]
 
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] [CompactSpace X] in
 /-- A meromorphic function of nonnegative analytic order has an analytic extension across
 the chart centre (local copy of the helper in `MeroField.lean`). -/
 private lemma exists_analytic_extension_bridge (P : X) (f : MeroFun X)
@@ -244,10 +244,12 @@ private lemma exists_analytic_extension_bridge (P : X) (f : MeroFun X)
     refine ⟨fun z => (z - c) ^ (k : ℤ) • G z, h1.smul hG, ?_⟩
     exact hev
 
+omit [CompactSpace X] [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] in
 lemma evalAtPoint_zero (P : X) : evalAtPoint P (0 : MeroField X) = 0 := by
   have h := evalAtPoint_const (X := X) P 0
   simpa [const_zero] using h
 
+omit [CompactSpace X] in
 /-- If `f` is regular at `P`, then `f - f(P)` has strictly positive analytic order at `P`;
 the zero function is included (`orderAt P 0 = ⊤`). -/
 lemma orderAt_sub_const_pos (P : X) {f : MeroField X}
@@ -290,8 +292,7 @@ lemma orderAt_sub_const_pos (P : X) {f : MeroField X}
     exact h
   have hev : rd hM.toFun P =ᶠ[𝓝[≠] (ctr P)] H := by
     filter_upwards [hGev] with z hz
-    simp only [rd, hM, MeroFun.addFun, MeroFun.negFun, cst, MeroFun.const, Pi.add_apply,
-      Pi.neg_apply, hz, H]
+    simp only [rd, hM, MeroFun.addFun, MeroFun.negFun, cst, MeroFun.const, hz, H]
     ring
   have hord : orderAt P (mk X hM) = meromorphicOrderAt H (ctr P) := by
     rw [orderAt_mk P hM]
@@ -402,7 +403,7 @@ private lemma finrank_ODSection_nsmul_pointDivisor_ge (P : X) :
       exact hneS (by simp [Sset, hQP])
     rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
     apply hQ
-    rw [Finsupp.add_apply, Finsupp.smul_apply, pointDivisor_apply_of_ne hne,
+    rw [add_apply, smul_apply, pointDivisor_apply_of_ne hne,
       smul_zero]
     simp
   have hfin : ∀ k : ℕ,
@@ -417,11 +418,11 @@ private lemma finrank_ODSection_nsmul_pointDivisor_ge (P : X) :
         exact finiteDimensional_cechH1_ODZero (X := X) 𝒟
       · have hzero : (0 : ℕ) • pointDivisor P = (0 : AnalyticDivisor X) := by simp
         rw [hzero]
-        haveI := finiteDimensional_ODSection_top_zero (X := X)
+        have := finiteDimensional_ODSection_top_zero (X := X)
         exact finiteDimensional_cechH0_of_ODSection_top (X := X) 0 𝒰
     | succ k ih =>
       constructor
-      · haveI hH1k := ih.1
+      · have hH1k := ih.1
         have h := finiteDimensional_cechH1_add_point (X := X)
           (k • pointDivisor P) P 𝒰 (hSes_k k) hZero
         have hsucc : (k + 1) • pointDivisor P =
@@ -429,8 +430,8 @@ private lemma finrank_ODSection_nsmul_pointDivisor_ge (P : X) :
           AddMonoid.nsmul_succ k (pointDivisor P)
         rw [hsucc]
         exact h
-      · haveI hH0k := ih.2
-        haveI hH0topk : FiniteDimensional ℂ
+      · have hH0k := ih.2
+        have hH0topk : FiniteDimensional ℂ
             (ODSection (k • pointDivisor P) (⊤ : Opens X)) :=
           finiteDimensional_ODSection_top_of_cechH0 (X := X)
             (k • pointDivisor P) 𝒰
@@ -440,7 +441,7 @@ private lemma finrank_ODSection_nsmul_pointDivisor_ge (P : X) :
             k • pointDivisor P + pointDivisor P :=
           AddMonoid.nsmul_succ k (pointDivisor P)
         rw [hsucc]
-        haveI := htop
+        have := htop
         exact finiteDimensional_cechH0_of_ODSection_top (X := X)
           (k • pointDivisor P + pointDivisor P) 𝒰
   let l : ℕ → ℕ := fun k =>
@@ -458,21 +459,21 @@ private lemma finrank_ODSection_nsmul_pointDivisor_ge (P : X) :
     induction n with
     | zero => rw [hl0]; ring
     | succ n ih =>
-      haveI hH0source : FiniteDimensional ℂ
+      have hH0source : FiniteDimensional ℂ
           (CechH0 (analyticODSheaf (n • pointDivisor P)) 𝒰) := (hfin n).2
-      haveI hH1source : FiniteDimensional ℂ
+      have hH1source : FiniteDimensional ℂ
           (CechH1 (analyticODSheaf (n • pointDivisor P)) 𝒰) := (hfin n).1
-      haveI hH0target : FiniteDimensional ℂ
+      have hH0target : FiniteDimensional ℂ
           (CechH0 (skyscraperSheaf (X := X) P) 𝒰) :=
         finiteDimensional_cechH0_skyscraper (X := X) (𝒰 := 𝒰) P
-      haveI hH0middle : FiniteDimensional ℂ
+      have hH0middle : FiniteDimensional ℂ
           (CechH0 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) := by
         have hsucc : (n + 1) • pointDivisor P =
             n • pointDivisor P + pointDivisor P :=
           AddMonoid.nsmul_succ n (pointDivisor P)
         rw [← hsucc]
         exact (hfin (n + 1)).2
-      haveI hH1middle : FiniteDimensional ℂ
+      have hH1middle : FiniteDimensional ℂ
           (CechH1 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) := by
         have hsucc : (n + 1) • pointDivisor P =
             n • pointDivisor P + pointDivisor P :=
@@ -521,6 +522,7 @@ open RiemannSurface.Sheaf
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [CompactSpace X]
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- `sectionClass` is additive. -/
 lemma sectionClass_add (D : AnalyticDivisor X) (s t : ODSection D (⊤ : Opens X)) :
     sectionClass D (s + t) = sectionClass D s + sectionClass D t := by
@@ -531,6 +533,7 @@ lemma sectionClass_add (D : AnalyticDivisor X) (s t : ODSection D (⊤ : Opens X
     s.total ((φ P).symm z) + t.total ((φ P).symm z)
   rw [ODSection.total_add]
 
+omit [CompactSpace X] in
 /-- `sectionClass` is complex-linear in the scalar. -/
 lemma sectionClass_smul (D : AnalyticDivisor X) (c : ℂ) (s : ODSection D (⊤ : Opens X)) :
     sectionClass D (c • s) = c • sectionClass D s := by
@@ -540,6 +543,7 @@ lemma sectionClass_smul (D : AnalyticDivisor X) (c : ℂ) (s : ODSection D (⊤ 
   change (c • s).total ((φ P).symm z) = c * s.total ((φ P).symm z)
   rw [ODSection.total_smul]
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma sectionClass_zero (D : AnalyticDivisor X) :
     sectionClass D (0 : ODSection D (⊤ : Opens X)) = 0 := by
   apply mk_eq_of_germEq
@@ -549,6 +553,7 @@ lemma sectionClass_zero (D : AnalyticDivisor X) :
   rw [ODSection.total_zero]
   rfl
 
+omit [CompactSpace X] [ConnectedSpace X] in
 lemma sectionClass_eq_zero_iff (D : AnalyticDivisor X) (s : ODSection D (⊤ : Opens X)) :
     sectionClass D s = 0 ↔ s = 0 := by
   constructor
@@ -602,7 +607,7 @@ lemma finiteDimensional_ODSection_top_nsmul_pointDivisor (P : X) (k : ℕ) :
       rw [hzero]
       exact finiteDimensional_ODSection_top_zero
   | succ k ih =>
-      haveI := ih
+      have := ih
       have hsucc : (k + 1) • pointDivisor P =
           k • pointDivisor P + pointDivisor P :=
         AddMonoid.nsmul_succ k (pointDivisor P)
@@ -667,7 +672,7 @@ lemma sectionClass_mem_riemannRochSpace (P : X) (n : ℕ)
   · subst Q
     change -Da (placeAt P) ≤ (placeAt P).ord f
     have hDval : D P = ((ramificationIndex P * n : ℕ) : ℤ) := by
-      simp [D, Finsupp.smul_apply, pointDivisor_self]
+      simp [D, smul_apply, pointDivisor_self]
     have hboundP := hord_bound P
     rw [hDval] at hboundP
     have hrel := orderAtInt_eq_ramificationIndex_mul_ord P hf0
@@ -685,7 +690,7 @@ lemma sectionClass_mem_riemannRochSpace (P : X) (n : ℕ)
     have htarget : -(n : ℤ) ≤ (placeAt P).ord f :=
       le_of_mul_le_mul_left hmul hmpos
     have hDa : Da (placeAt P) = (n : ℤ) := by
-      simp [Da, Finsupp.smul_apply, Finsupp.single_eq_same]
+      simp [Da, Finsupp.single_eq_same]
     rw [hDa]
     exact htarget
   · change -Da (placeAt Q) ≤ (placeAt Q).ord f
@@ -693,7 +698,7 @@ lemma sectionClass_mem_riemannRochSpace (P : X) (n : ℕ)
       intro h
       exact hQP (toPlace_injective (X := X) h)
     have hDval : D Q = 0 := by
-      simp [D, Finsupp.smul_apply, pointDivisor_apply_of_ne hQP]
+      simp [D, smul_apply, pointDivisor_apply_of_ne hQP]
     have hboundQ := hord_bound Q
     rw [hDval] at hboundQ
     have hnonneg : (0 : ℤ) ≤ orderAtInt Q f := by simpa using hboundQ
@@ -709,7 +714,7 @@ lemma sectionClass_mem_riemannRochSpace (P : X) (n : ℕ)
     have htarget : (0 : ℤ) ≤ (placeAt Q).ord f :=
       le_of_mul_le_mul_left hzero hmpos
     have hDa : Da (placeAt Q) = 0 := by
-      simp [Da, Finsupp.smul_apply, hwne]
+      simp [Da, hwne]
     rw [hDa]
     exact htarget
 
@@ -743,10 +748,10 @@ lemma finrank_ODSection_ramification_mul_le (P : X) (n : ℕ) :
         (ODSection ((ramificationIndex P * n) • pointDivisor P) (⊤ : Opens X)) ≤ n + 1 := by
   classical
   let Da : Divisor ℂ (MeroField X) := n • Finsupp.single (placeAt P) (1 : ℤ)
-  haveI hfinDom : FiniteDimensional ℂ
+  have hfinDom : FiniteDimensional ℂ
       (ODSection ((ramificationIndex P * n) • pointDivisor P) (⊤ : Opens X)) :=
     finiteDimensional_ODSection_top_nsmul_pointDivisor P (ramificationIndex P * n)
-  haveI hfinCod : FiniteDimensional ℂ (riemannRochSpace Da) := inferInstance
+  have hfinCod : FiniteDimensional ℂ (riemannRochSpace Da) := inferInstance
   have hinj := sectionClassLinearMap_injective P n
   have hle_fin : Module.finrank ℂ
         (ODSection ((ramificationIndex P * n) • pointDivisor P) (⊤ : Opens X)) ≤
@@ -755,18 +760,18 @@ lemma finrank_ODSection_ramification_mul_le (P : X) (n : ℕ) :
   have hC : ConstantsAreBase ℂ (MeroField X) := by
     obtain ⟨x, hx, hfd⟩ :=
       IsFunctionField.exists_transcendental (K := ℂ) (F := MeroField X)
-    haveI := hfd
+    have := hfd
     exact AlgebraicCurve.DivisibilityDescent.constantsAreBase_of_isAlgClosed
       (K := ℂ) (F := MeroField X) x hx
   have heff : ∀ w, (0 : ℤ) ≤ Da w := by
     intro w
-    simp only [Da, Finsupp.smul_apply]
+    simp only [Da, smul_apply]
     exact smul_nonneg (Nat.cast_nonneg n) (by
       by_cases hw : w = placeAt P
       · subst hw; simp
       · simp [Finsupp.single_eq_of_ne hw])
   have hdeg : Divisor.degree Da = (n : ℤ) := by
-    simp [Da, Divisor.degree, Finsupp.smul_apply]
+    simp [Da, Divisor.degree]
     rw [IsCurveOver.deg_eq_one_of_isAlgClosed]
     simp
   have hell_ub := ell_le_degree_add_one_of_effective (K := ℂ) (F := MeroField X) hC heff
@@ -826,6 +831,7 @@ open RiemannSurface.Sheaf
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [CompactSpace X]
 
+omit [T2Space X] [ConnectedSpace X] [CompactSpace X] in
 /-- Analyticity of the transition between two canonical charts of `X`. -/
 private lemma analyticAt_transition_bridge (P Q : X) {w : ℂ}
     (hw : w ∈ (φ Q).target)
@@ -839,6 +845,7 @@ private lemma analyticAt_transition_bridge (P Q : X) {w : ℂ}
       (extChartAt_source_mem_nhds' hx)
   exact (hcd.contDiffAt hsrc).analyticAt
 
+omit [CompactSpace X] [ConnectedSpace X] in
 /-- **Continuity of the analytic value.**  If `f` is regular at `R`, then
 `Q ↦ evalAtPoint Q f` is continuous at `R`. -/
 lemma continuousAt_evalAtPoint_of_orderAt_nonneg (R : X) {f : MeroField X}
@@ -894,26 +901,26 @@ lemma continuousAt_evalAtPoint_of_orderAt_nonneg (R : X) {f : MeroField X}
     have hVopen : IsOpen V := by
       by_cases hQR : Q = R
       · dsimp only [V]
-        rw [if_pos hQR]
+        rw [ite_eq_left hQR]
         exact hWopen
       · dsimp only [V]
-        rw [if_neg hQR]
+        rw [ite_eq_right hQR]
         exact hWopen.inter isOpen_compl_singleton
     have hQV : Q ∈ V := by
       by_cases hQR : Q = R
       · dsimp only [V]
-        rw [if_pos hQR]
+        rw [ite_eq_left hQR]
         exact hQW
       · dsimp only [V]
-        rw [if_neg hQR]
+        rw [ite_eq_right hQR]
         exact ⟨hQW, by simpa using hQR⟩
     have hVsubW : V ⊆ W := by
       intro x hx
       by_cases hQR : Q = R
       · dsimp only [V] at hx
-        rwa [if_pos hQR] at hx
+        rwa [ite_eq_left hQR] at hx
       · dsimp only [V] at hx
-        rw [if_neg hQR] at hx
+        rw [ite_eq_right hQR] at hx
         exact hx.1
     have hQ'_ne_R : ∀ᶠ w in 𝓝[≠] (ctr Q), (φ Q).symm w ≠ R := by
       by_cases hQR : Q = R
@@ -971,6 +978,7 @@ lemma continuousAt_evalAtPoint_of_orderAt_nonneg (R : X) {f : MeroField X}
   exact hcont_comp.congr hEq_nhds
 
 
+omit [CompactSpace X] [ConnectedSpace X] in
 /-- **Analytic readings of a regular meromorphic function.**  If `f` is regular at `R`,
 then on an open neighborhood of `R` the analytic value `evalAtPoint Q f` is given by an
 analytic function of the chart coordinate at `R`; in particular it is holomorphic there. -/
@@ -1036,19 +1044,19 @@ lemma exists_open_evalAtPoint_eq_analytic (R : X) {f : MeroField X}
   let V : Set X := if Q = R then W else W ∩ ({R}ᶜ : Set X)
   have hVopen : IsOpen V := by
     by_cases hQR : Q = R
-    · dsimp only [V]; rw [if_pos hQR]; exact hWopen
-    · dsimp only [V]; rw [if_neg hQR]
+    · dsimp only [V]; rw [ite_eq_left hQR]; exact hWopen
+    · dsimp only [V]; rw [ite_eq_right hQR]
       exact hWopen.inter isOpen_compl_singleton
   have hQV : Q ∈ V := by
     by_cases hQR : Q = R
-    · dsimp only [V]; rw [if_pos hQR]; exact hQ_W
-    · dsimp only [V]; rw [if_neg hQR]
+    · dsimp only [V]; rw [ite_eq_left hQR]; exact hQ_W
+    · dsimp only [V]; rw [ite_eq_right hQR]
       exact ⟨hQ_W, by simpa using hQR⟩
   have hVsubW : V ⊆ W := by
     intro x hx
     by_cases hQR : Q = R
-    · dsimp only [V] at hx; rwa [if_pos hQR] at hx
-    · dsimp only [V] at hx; rw [if_neg hQR] at hx; exact hx.1
+    · dsimp only [V] at hx; rwa [ite_eq_left hQR] at hx
+    · dsimp only [V] at hx; rw [ite_eq_right hQR] at hx; exact hx.1
   have hQ'_ne_R : ∀ᶠ w in 𝓝[≠] (ctr Q), (φ Q).symm w ≠ R := by
     by_cases hQR : Q = R
     · subst hQR
@@ -1146,7 +1154,7 @@ theorem continuous_toPlaceEquiv_symm :
         intro Q hQ
         have hsingle : pointDivisor P Q = 0 :=
           Finsupp.single_eq_of_ne (a := P) (a' := Q) hQ
-        simp [E, Finsupp.smul_apply, hsingle]
+        simp [E, smul_apply, hsingle]
       have hRnonneg : (0 : WithTop ℤ) ≤ orderAt R h :=
         orderAt_sectionClass_nonneg_of_ne (E := E) hE_zero hRP
       have hne : h ≠ 0 := by

@@ -30,9 +30,7 @@ set_option autoImplicit false
 
 -- Statements stay the pin's: `Ideal.inertiaDeg'` is deprecated in v4.34 in favour
 -- of `Ideal.inertiaDeg` (new argument shape), but the checker is a textual diff.
-set_option linter.deprecated false
 
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -196,9 +194,7 @@ theorem le_ord_iff_mem_pow_fiberCenter (hw : w.restrict F = v)
 
 theorem ramificationIndex_eq_ramificationIdx_fiberCenter (hw : w.restrict F = v) :
     w.ramificationIndex F =
-      (IsLocalRing.maximalIdeal v.toValuationSubring).ramificationIdx'
-        (fiberCenter F' v hw).asIdeal := by
-
+      (fiberCenter F' v hw).asIdeal.ramificationIdx v.toValuationSubring := by
   obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible v.toValuationSubring
   have hπ0 : π ≠ 0 := hπ.ne_zero
   have hπC : algebraMap v.toValuationSubring (integralClosureAt F' v) π ≠ 0 :=
@@ -215,21 +211,34 @@ theorem ramificationIndex_eq_ramificationIdx_fiberCenter (hw : w.restrict F = v)
     rw [ord_algebraMap_integralClosureAt hw, ValuationSubring.algebraMap_apply,
       v.ord_coe_irreducible hπ, mul_one]
 
-  refine (Ideal.ramificationIdx'_spec ?_ ?_).symm
-  · rw [hmap, Ideal.span_singleton_le_iff_mem,
+  have hmap_ne : (IsLocalRing.maximalIdeal v.toValuationSubring).map
+      (algebraMap v.toValuationSubring (integralClosureAt F' v)) ≠ ⊥ := by
+    rw [hmap]
+    exact fun h => hπC (Ideal.span_singleton_eq_bot.mp h)
+
+  have hpow (n : ℕ) :
+      (IsLocalRing.maximalIdeal v.toValuationSubring).map
+          (algebraMap v.toValuationSubring (integralClosureAt F' v))
+          ≤ (fiberCenter F' v hw).asIdeal ^ n ↔
+        (n : ℤ) ≤ w.ramificationIndex F := by
+    rw [hmap, Ideal.span_singleton_le_iff_mem,
       ← le_ord_iff_mem_pow_fiberCenter hw hπC, hord]
-  · rw [hmap, Ideal.span_singleton_le_iff_mem,
-      ← le_ord_iff_mem_pow_fiberCenter hw hπC, hord]
-    have : 0 < w.ramificationIndex F := w.ramificationIndex_pos
-    push_cast
-    omega
+
+  have : (fiberCenter F' v hw).asIdeal.LiesOver
+      (IsLocalRing.maximalIdeal v.toValuationSubring) := fiberCenter_liesOver hw
+  have : (fiberCenter F' v hw).asIdeal.IsPrime := (fiberCenter F' v hw).isPrime
+  rw [Ideal.IsDedekindDomain.ramificationIdx_eq_normalizedFactors_count _ _ hmap_ne]
+  exact (Ideal.count_normalizedFactors_eq (p := (fiberCenter F' v hw).asIdeal)
+    (x := Ideal.map (algebraMap v.toValuationSubring (integralClosureAt F' v))
+      (IsLocalRing.maximalIdeal v.toValuationSubring))
+    (n := w.ramificationIndex F) ((hpow _).mpr le_rfl) (by
+      rw [hpow]
+      omega)).symm
 
 theorem ramificationIndex_eq_ramificationIdx_fiberCenter' (hw : w.restrict F = v) :
     w.ramificationIndex F =
-      (fiberCenter F' v hw).asIdeal.ramificationIdx v.toValuationSubring := by
-  haveI := fiberCenter_liesOver hw
-  rw [ramificationIndex_eq_ramificationIdx_fiberCenter hw]
-  exact Ideal.ramificationIdx'_eq_ramificationIdx _ _ (maximalIdeal_ne_bot v)
+      (fiberCenter F' v hw).asIdeal.ramificationIdx v.toValuationSubring :=
+  ramificationIndex_eq_ramificationIdx_fiberCenter hw
 
 end ValuationDictionary
 
@@ -287,7 +296,7 @@ theorem surjective_residueOfCenter (hw : w.restrict F = v) :
       w.ord_nonneg_of_mem (forall_mem_of_restrict_eq hw s)
     omega
 
-  haveI hmax : (fiberCenter F' v hw).asIdeal.IsMaximal :=
+  have hmax : (fiberCenter F' v hw).asIdeal.IsMaximal :=
     (fiberCenter F' v hw).isPrime.isMaximal (fiberCenter F' v hw).ne_bot
   obtain ⟨t, i, hi, hti⟩ := hmax.exists_inv hsP
   have hst : s * t - 1 ∈ (fiberCenter F' v hw).asIdeal := by
@@ -375,10 +384,13 @@ theorem restrictResidueFieldEquiv_residue (hw : w.restrict F = v)
 
 theorem inertiaDeg_eq_inertiaDeg_fiberCenter (hw : w.restrict F = v) :
     w.inertiaDeg F =
-      (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg'
-        (fiberCenter F' v hw).asIdeal := by
-  haveI := fiberCenter_liesOver hw
-  rw [Ideal.inertiaDeg'_algebraMap]
+      (fiberCenter F' v hw).asIdeal.inertiaDeg v.toValuationSubring := by
+  have : (fiberCenter F' v hw).asIdeal.LiesOver
+      (IsLocalRing.maximalIdeal v.toValuationSubring) := fiberCenter_liesOver hw
+  have : (fiberCenter F' v hw).asIdeal.IsMaximal :=
+    (fiberCenter F' v hw).isPrime.isMaximal (fiberCenter F' v hw).ne_bot
+  rw [Ideal.inertiaDeg_eq_of_isMaximal
+    (IsLocalRing.maximalIdeal v.toValuationSubring) (fiberCenter F' v hw).asIdeal]
   show Module.finrank (w.restrict F).ResidueField w.ResidueField = _
   refine Algebra.finrank_eq_of_equiv_equiv (restrictResidueFieldEquiv hw)
     (residueFieldEquivQuotientCenter hw).symm ?_
@@ -406,10 +418,8 @@ theorem inertiaDeg_eq_inertiaDeg_fiberCenter (hw : w.restrict F = v) :
 
 theorem inertiaDeg_eq_inertiaDeg_fiberCenter' (hw : w.restrict F = v) :
     w.inertiaDeg F =
-      (fiberCenter F' v hw).asIdeal.inertiaDeg v.toValuationSubring := by
-  haveI := fiberCenter_liesOver hw
-  rw [inertiaDeg_eq_inertiaDeg_fiberCenter hw]
-  exact Ideal.inertiaDeg'_eq_inertiaDeg _ _
+      (fiberCenter F' v hw).asIdeal.inertiaDeg v.toValuationSubring :=
+  inertiaDeg_eq_inertiaDeg_fiberCenter hw
 
 end ResidueDictionary
 

@@ -47,7 +47,6 @@ set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` instance walls are transcribed literally; they carry
 -- instances typeclass search needs.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -153,10 +152,10 @@ theorem exists_constantFieldDescent_core (K : Type u) (F : Type v) [Field K] [Fi
       IntermediateField.adjoin K (Set.range (algebraMap F₀ F)) = ⊤ := by
   classical
 
-  haveI := hfin
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  haveI : PerfectField K⟮x⟯ := PerfectField.ofCharZero
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have := hfin
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : PerfectField K⟮x⟯ := PerfectField.ofCharZero
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨y, hy⟩ := Field.exists_primitive_element K⟮x⟯ F
   have hxy : K⟮x, y⟯ = ⊤ := by
     rw [← adjoin_simple_adjoin_simple, hy, restrictScalars_top]
@@ -180,12 +179,12 @@ theorem exists_constantFieldDescent_core (K : Type u) (F : Type v) [Field K] [Fi
   have hCfin : C.Finite := Set.Finite.biUnion J.finite_toSet fun j _ => Finset.finite_toSet _
   let L : Subfield K := Subfield.closure C
   let K₀ : IntermediateField L K := algebraicClosure L K
-  haveI : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
-  haveI : Countable L := by
-    haveI : Countable C := hCfin.countable.to_subtype
+  have : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
+  have : Countable L := by
+    have : Countable C := hCfin.countable.to_subtype
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Subfield.cardinalMk_closure_le_max C).trans (max_le Cardinal.mk_le_aleph0 le_rfl)
-  haveI : Countable K₀ := by
+  have : Countable K₀ := by
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Algebra.IsAlgebraic.cardinalMk_le_max L K₀).trans
       (max_le Cardinal.mk_le_aleph0 le_rfl)
@@ -270,10 +269,10 @@ theorem core (K : Type u) (F : Type v) [Field K] [Field F]
       (↑t : Set F) ⊆ Set.range (algebraMap F₀ F) := by
   classical
 
-  haveI := hfin
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  haveI : PerfectField K⟮x⟯ := PerfectField.ofCharZero
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have := hfin
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : PerfectField K⟮x⟯ := PerfectField.ofCharZero
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨y, hy⟩ := Field.exists_primitive_element K⟮x⟯ F
   have hxy : K⟮x, y⟯ = ⊤ := by
     rw [← adjoin_simple_adjoin_simple, hy, restrictScalars_top]
@@ -315,12 +314,12 @@ theorem core (K : Type u) (F : Type v) [Field K] [Field F]
         Set.Finite.biUnion (Finset.finite_toSet _) fun i _ => Finset.finite_toSet _
   let L : Subfield K := Subfield.closure C
   let K₀ : IntermediateField L K := algebraicClosure L K
-  haveI : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
-  haveI : Countable L := by
-    haveI : Countable C := hCfin.countable.to_subtype
+  have : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
+  have : Countable L := by
+    have : Countable C := hCfin.countable.to_subtype
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Subfield.cardinalMk_closure_le_max C).trans (max_le Cardinal.mk_le_aleph0 le_rfl)
-  haveI : Countable K₀ := by
+  have : Countable K₀ := by
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Algebra.IsAlgebraic.cardinalMk_le_max L K₀).trans
       (max_le Cardinal.mk_le_aleph0 le_rfl)
@@ -399,10 +398,10 @@ variable {k F F' : Type*} [Field k] [Field F] [Field F'] [Algebra k F] [Algebra 
 
 theorem finiteDimensional_adjoin_map {x : F} (hfin : FiniteDimensional k⟮x⟯ F)
     (ψ : F →ₐ[k] F') (hψfin : FiniteAlong k ψ) : FiniteDimensional k⟮ψ x⟯ F' := by
-  letI : Algebra F F' := algebraAlong ψ
-  haveI := isScalarTower_along ψ
-  haveI : Module.Finite F F' := hψfin
-  haveI := hfin
+  let : Algebra F F' := algebraAlong ψ
+  have := isScalarTower_along ψ
+  have : Module.Finite F F' := hψfin
+  have := hfin
   set Kx : IntermediateField k F := k⟮x⟯ with hKx
   set Ky : IntermediateField k F' := k⟮ψ x⟯ with hKy
   have hmap : ∀ z ∈ Kx, ψ z ∈ Ky := by
@@ -412,11 +411,11 @@ theorem finiteDimensional_adjoin_map {x : F} (hfin : FiniteDimensional k⟮x⟯ 
     rw [← hKxy]
     exact ⟨z, hz, rfl⟩
   let f : Kx →+* Ky := ψ.toRingHom.restrict Kx Ky hmap
-  letI algKxF' : Algebra Kx F' := ((algebraMap F F').comp (algebraMap Kx F)).toAlgebra
-  haveI : IsScalarTower Kx F F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : Module.Finite Kx F' := Module.Finite.trans F F'
-  letI : Algebra Kx Ky := f.toAlgebra
-  haveI : IsScalarTower Kx Ky F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let algKxF' : Algebra Kx F' := ((algebraMap F F').comp (algebraMap Kx F)).toAlgebra
+  have : IsScalarTower Kx F F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : Module.Finite Kx F' := Module.Finite.trans F F'
+  let : Algebra Kx Ky := f.toAlgebra
+  have : IsScalarTower Kx Ky F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
   exact Module.Finite.of_restrictScalars_finite Kx Ky F'
 
 noncomputable def restrictHom {k₀ : Type*} [Field k₀] [Algebra k₀ k] [Algebra k₀ F] [Algebra k₀ F']
@@ -441,8 +440,8 @@ theorem finiteAlong_of_isIntegral_of_adjoin_eq_top {A B : Type*} [Field A] [Fiel
     [Algebra k A] [Algebra k B] (φ : A →ₐ[k] B)
     (hφ : φ.toRingHom.IsIntegral) (T : Finset B)
     (hT : IntermediateField.adjoin k (T : Set B) = ⊤) : FiniteAlong k φ := by
-  letI : Algebra A B := algebraAlong φ
-  haveI := isScalarTower_along φ
+  let : Algebra A B := algebraAlong φ
+  have := isScalarTower_along φ
   have hT' : IntermediateField.adjoin A (T : Set B) = ⊤ := by
     rw [eq_top_iff]
     intro y _
@@ -451,7 +450,7 @@ theorem finiteAlong_of_isIntegral_of_adjoin_eq_top {A B : Type*} [Field A] [Fiel
       IntermediateField.adjoin_le_iff.2 (IntermediateField.subset_adjoin A _)
     have hy : y ∈ IntermediateField.adjoin k (T : Set B) := by rw [hT]; trivial
     exact hle hy
-  haveI : FiniteDimensional A (IntermediateField.adjoin A (T : Set B)) :=
+  have : FiniteDimensional A (IntermediateField.adjoin A (T : Set B)) :=
     IntermediateField.finiteDimensional_adjoin (fun t _ => hφ t)
   have e : (IntermediateField.adjoin A (T : Set B)) ≃ₗ[A] B :=
     ((IntermediateField.equivOfEq hT').trans IntermediateField.topEquiv).toLinearEquiv
@@ -463,7 +462,7 @@ theorem finiteAlong_of_transcendental_image {A B : Type*} [Field A] [Field B]
     (w : B) [FiniteDimensional k⟮w⟯ B]
     (a₀ : A) (ha₀ : Transcendental k (σ₀ a₀)) : FiniteAlong k σ₀ := by
   classical
-  haveI hfd : FiniteDimensional k⟮σ₀ a₀⟯ B :=
+  have hfd : FiniteDimensional k⟮σ₀ a₀⟯ B :=
     finiteDimensional_adjoin_of_transcendental w ha₀
   refine finiteAlong_of_isIntegral_of_adjoin_eq_top σ₀ ?_ T hT
   intro z
@@ -561,12 +560,12 @@ theorem exists_constantFieldDescent (K : Type u) (F : Type v) [Field K] [Field F
   obtain ⟨x, hx, hfin⟩ := hfg
   obtain ⟨K₀, F₀, _, _, _, _, _, _, _, _, algC, _, _, _, ⟨x₀, hx₀, hfin₀⟩, htop⟩ :=
     exists_constantFieldDescent_core K F hx hfin
-  haveI : CharZero F₀ := charZero_of_injective_algebraMap (algebraMap K₀ F₀).injective
+  have : CharZero F₀ := charZero_of_injective_algebraMap (algebraMap K₀ F₀).injective
 
-  haveI : Algebra.IsSeparable (IntermediateField.adjoin K₀ ({x₀} : Set F₀)) F₀ := inferInstance
-  haveI hC : IsCurveOver K₀ F₀ :=
+  have : Algebra.IsSeparable (IntermediateField.adjoin K₀ ({x₀} : Set F₀)) F₀ := inferInstance
+  have hC : IsCurveOver K₀ F₀ :=
     isCurveOver_of_transcendental_of_isSeparable K₀ F₀ x₀ hx₀ hfin₀ inferInstance
-  haveI hK : HasCanonicalDivisor (K := K₀) (F := F₀) :=
+  have hK : HasCanonicalDivisor (K := K₀) (F := F₀) :=
     hasCanonicalDivisor_of_charZero K₀ F₀ ⟨x₀, hx₀, hfin₀⟩
   exact ⟨K₀, F₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, algC, inferInstance, inferInstance, hC, hK,
@@ -587,10 +586,10 @@ theorem exists_constantFieldDescent_finset (K : Type u) (F : Type v)
   obtain ⟨x, hx, hfin⟩ := hfg
   obtain ⟨K₀, F₀, _, _, _, _, _, _, _, _, algC, _, _, _, ⟨x₀, hx₀, hfin₀⟩, htop, ht⟩ :=
     core K F hx hfin t
-  haveI : CharZero F₀ := charZero_of_injective_algebraMap (algebraMap K₀ F₀).injective
+  have : CharZero F₀ := charZero_of_injective_algebraMap (algebraMap K₀ F₀).injective
 
-  haveI : Algebra.IsSeparable (IntermediateField.adjoin K₀ ({x₀} : Set F₀)) F₀ := inferInstance
-  haveI hC : IsCurveOver K₀ F₀ :=
+  have : Algebra.IsSeparable (IntermediateField.adjoin K₀ ({x₀} : Set F₀)) F₀ := inferInstance
+  have hC : IsCurveOver K₀ F₀ :=
     isCurveOver_of_transcendental_of_isSeparable K₀ F₀ x₀ hx₀ hfin₀ inferInstance
   exact ⟨K₀, F₀, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, inferInstance, inferInstance, algC, inferInstance, inferInstance, hC,
@@ -601,7 +600,6 @@ theorem exists_constantFieldDescent_finset (K : Type u) (F : Type v)
 -- blow-up in this elaboration or in the `IsScalarTower` searches shows up as a failure.
 -- `hφ` is one of the pin's hypotheses but is not consumed by its proof; the binder is kept
 -- (the statement is the pin's) and the unused-variable linter silenced for this declaration.
-set_option linter.unusedVariables false in
 theorem exists_constantFieldDescent_correspondence
     (K : Type u) (F : Type v) [Field K] [Field F] [Algebra K F] [IsAlgClosed K] [CharZero K]
     [IsCurveOver K F]
@@ -609,7 +607,7 @@ theorem exists_constantFieldDescent_correspondence
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     {ι : Type w} [Finite ι] (F' : ι → Type x) [∀ i, Field (F' i)] [∀ i, Algebra K (F' i)]
     (φ ψ : ∀ i, F →ₐ[K] F' i)
-    (hφ : ∀ i, (φ i).toRingHom.IsIntegral) (hfin : ∀ i, FiniteAlong K (ψ i)) :
+    (_hφ : ∀ i, (φ i).toRingHom.IsIntegral) (hfin : ∀ i, FiniteAlong K (ψ i)) :
     ∃ (K₀ : Type u) (F₀ : Type v) (F'₀ : ι → Type x)
       (_ : Field K₀) (_ : Field F₀) (_ : ∀ i, Field (F'₀ i))
       (_ : Algebra K₀ K) (_ : Algebra K₀ ℂ) (_ : IsAlgClosed K₀) (_ : Countable K₀)
@@ -629,15 +627,15 @@ theorem exists_constantFieldDescent_correspondence
       (∀ i (f : F₀), ψ i (algebraMap F₀ F f) = algebraMap (F'₀ i) (F' i) (ψ₀ i f)) ∧
       (∀ i, FiniteAlong K₀ (φ₀ i)) ∧ (∀ i, FiniteAlong K₀ (ψ₀ i)) := by
   classical
-  haveI : Fintype ι := Fintype.ofFinite ι
+  have : Fintype ι := Fintype.ofFinite ι
   obtain ⟨x, hx, hxfin⟩ := hfg
-  haveI := hxfin
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  haveI : ∀ i, CharZero (F' i) := fun i =>
+  have := hxfin
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : ∀ i, CharZero (F' i) := fun i =>
     charZero_of_injective_algebraMap (algebraMap K (F' i)).injective
 
-  haveI : PerfectField K⟮x⟯ := PerfectField.ofCharZero
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : PerfectField K⟮x⟯ := PerfectField.ofCharZero
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   obtain ⟨y, hy⟩ := Field.exists_primitive_element K⟮x⟯ F
   have hxy : K⟮x, y⟯ = ⊤ := by
     rw [← adjoin_simple_adjoin_simple, hy, restrictScalars_top]
@@ -658,10 +656,10 @@ theorem exists_constantFieldDescent_correspondence
 
   have hxi : ∀ i, Transcendental K (ψ i x) := fun i h =>
     hx ((isAlgebraic_algHom_iff (ψ i) (ψ i).toRingHom.injective).mp h)
-  haveI hfini : ∀ i, FiniteDimensional K⟮ψ i x⟯ (F' i) := fun i =>
+  have hfini : ∀ i, FiniteDimensional K⟮ψ i x⟯ (F' i) := fun i =>
     finiteDimensional_adjoin_map hxfin (ψ i) (hfin i)
-  haveI : ∀ i, PerfectField K⟮ψ i x⟯ := fun i => PerfectField.ofCharZero
-  haveI : ∀ i, Algebra.IsSeparable K⟮ψ i x⟯ (F' i) := fun i =>
+  have : ∀ i, PerfectField K⟮ψ i x⟯ := fun i => PerfectField.ofCharZero
+  have : ∀ i, Algebra.IsSeparable K⟮ψ i x⟯ (F' i) := fun i =>
     Algebra.IsAlgebraic.isSeparable_of_perfectField
   have hprim : ∀ i, ∃ u : F' i, K⟮ψ i x⟯⟮u⟯ = ⊤ := fun i =>
     Field.exists_primitive_element K⟮ψ i x⟯ (F' i)
@@ -717,16 +715,16 @@ theorem exists_constantFieldDescent_correspondence
         Set.Finite.biUnion (Finset.finite_toSet _) fun n _ => Finset.finite_toSet _
   let L : Subfield K := Subfield.closure C
   let K₀ : IntermediateField L K := algebraicClosure L K
-  haveI : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
-  haveI : Countable L := by
-    haveI : Countable C := hCfin.countable.to_subtype
+  have : IsAlgClosed K₀ := IsAlgClosure.isAlgClosed L
+  have : Countable L := by
+    have : Countable C := hCfin.countable.to_subtype
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Subfield.cardinalMk_closure_le_max C).trans (max_le Cardinal.mk_le_aleph0 le_rfl)
-  haveI : Countable K₀ := by
+  have : Countable K₀ := by
     rw [← Cardinal.mk_le_aleph0_iff]
     exact (Algebra.IsAlgebraic.cardinalMk_le_max L K₀).trans
       (max_le Cardinal.mk_le_aleph0 le_rfl)
-  haveI : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap L K₀).injective
+  have : CharZero K₀ := charZero_of_injective_algebraMap (algebraMap L K₀).injective
   have hCK₀ : C ⊆ Set.range (algebraMap K₀ K) := by
     intro c hc
     exact ⟨⟨c, K₀.algebraMap_mem ⟨c, Subfield.subset_closure hc⟩⟩, rfl⟩
@@ -876,27 +874,27 @@ theorem exists_constantFieldDescent_correspondence
       (({x₀' i, u₀' i} : Finset K₀⟮ψ i x, u i⟯) : Set K₀⟮ψ i x, u i⟯) = ⊤ := fun i => by
     rw [Finset.coe_insert, Finset.coe_singleton]
     exact htop₀' i
-  haveI : ∀ i, FiniteDimensional K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := hfin₀'
+  have : ∀ i, FiniteDimensional K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := hfin₀'
   have hfinφ₀ : ∀ i, FiniteAlong K₀ (φ₀ i) := fun i =>
     finiteAlong_of_transcendental_image (φ₀ i) _ (hgen₀' i) (x₀' i) xF (hxFtr i)
   have hfinψ₀ : ∀ i, FiniteAlong K₀ (ψ₀ i) := fun i =>
     finiteAlong_of_transcendental_image (ψ₀ i) _ (hgen₀' i) (x₀' i) xF (hxFtrψ i)
 
-  haveI : CharZero K₀⟮x, y⟯ := charZero_of_injective_algebraMap (algebraMap K₀ K₀⟮x, y⟯).injective
+  have : CharZero K₀⟮x, y⟯ := charZero_of_injective_algebraMap (algebraMap K₀ K₀⟮x, y⟯).injective
   -- `hfin₀`/`hfin₀'` are ordinary hypotheses; registering them keeps the
   -- `Algebra.IsAlgebraic` search below from wandering (the pin raised
   -- `synthInstance.maxHeartbeats` instead).
-  haveI hfd₀ : FiniteDimensional K₀⟮x₀⟯ K₀⟮x, y⟯ := hfin₀
-  haveI : Algebra.IsAlgebraic K₀⟮x₀⟯ K₀⟮x, y⟯ :=
+  have hfd₀ : FiniteDimensional K₀⟮x₀⟯ K₀⟮x, y⟯ := hfin₀
+  have : Algebra.IsAlgebraic K₀⟮x₀⟯ K₀⟮x, y⟯ :=
     Algebra.IsAlgebraic.of_finite ↥(K₀⟮x₀⟯) ↥(K₀⟮x, y⟯)
-  haveI : Algebra.IsSeparable K₀⟮x₀⟯ K₀⟮x, y⟯ := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : Algebra.IsSeparable K₀⟮x₀⟯ K₀⟮x, y⟯ := Algebra.IsAlgebraic.isSeparable_of_perfectField
   have hC₀ : IsCurveOver K₀ K₀⟮x, y⟯ :=
     isCurveOver_of_transcendental_of_isSeparable K₀ K₀⟮x, y⟯ x₀ hx₀ hfin₀ inferInstance
-  haveI : ∀ i, CharZero K₀⟮ψ i x, u i⟯ := fun i =>
+  have : ∀ i, CharZero K₀⟮ψ i x, u i⟯ := fun i =>
     charZero_of_injective_algebraMap (algebraMap K₀ K₀⟮ψ i x, u i⟯).injective
-  haveI : ∀ i, Algebra.IsAlgebraic K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := fun i =>
+  have : ∀ i, Algebra.IsAlgebraic K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := fun i =>
     Algebra.IsAlgebraic.of_finite ↥(K₀⟮x₀' i⟯) ↥(K₀⟮ψ i x, u i⟯)
-  haveI : ∀ i, Algebra.IsSeparable K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := fun i =>
+  have : ∀ i, Algebra.IsSeparable K₀⟮x₀' i⟯ K₀⟮ψ i x, u i⟯ := fun i =>
     Algebra.IsAlgebraic.isSeparable_of_perfectField
   have hC₀' : ∀ i, IsCurveOver K₀ K₀⟮ψ i x, u i⟯ := fun i =>
     isCurveOver_of_transcendental_of_isSeparable K₀ K₀⟮ψ i x, u i⟯ (x₀' i) (hx₀' i)

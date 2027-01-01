@@ -46,22 +46,19 @@ public import FLTForHuman.AlgebraicCurve.P1.DivPow
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 -- `overlappingInstances`: the redundant instance binder in the headline below is part of the
 -- pin-verbatim statement and `spec/check_port.py` diffs it, so the binder stays; the linter is
 -- off for the module, not the binder removed.
-set_option linter.overlappingInstances false
 
 open LinearMap Submodule
 open AlgebraicCurve AlgebraicCurve.Place
-open ModularCurve.Tate
-open ModularCurve
+open AlgebraicCurve.Tate
+open AlgebraicCurve
 
 noncomputable section
 
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section Wire
 
@@ -107,7 +104,7 @@ theorem RTCC_of_tate
 
 end Wire
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 namespace AlgebraicCurve
 
@@ -121,12 +118,12 @@ theorem residueTraceCompletionCommute
     [AlgebraicCurve.IsCurveOver K F] [AlgebraicCurve.IsCurveOver K E] [PerfectField K]
     [Nontrivial Ω[F⁄K]] [∀ w : AlgebraicCurve.Place K F, w.DCoordGenerates]
     [Algebra.IsSeparable E F] :
-    ModularCurve.ResidueTraceCompletionCommute K F E :=
-  let hF : ModularCurve.Tate.TateCommFinite K F :=
+    AlgebraicCurve.ResidueTraceCompletionCommute K F E :=
+  let hF : AlgebraicCurve.Tate.TateCommFinite K F :=
     AlgebraicCurve.tateCommFinite
-  let hE : ModularCurve.Tate.TateCommFinite K E :=
+  let hE : AlgebraicCurve.Tate.TateCommFinite K E :=
     AlgebraicCurve.tateCommFinite
-  ModularCurve.Tate.RTCC_of_tate hF hE
+  AlgebraicCurve.Tate.RTCC_of_tate hF hE
     (AlgebraicCurve.tateAgreement hF) (AlgebraicCurve.tateAgreement hE)
     (AlgebraicCurve.tateChainRule hF)
     (AlgebraicCurve.tateTraceCompat_of_isSeparable hF hE)

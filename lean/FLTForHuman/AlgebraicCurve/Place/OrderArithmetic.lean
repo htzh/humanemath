@@ -78,10 +78,8 @@ set_option autoImplicit false
 -- The pin's deprecated primed `Ideal` spellings (`Ideal.inertiaDeg'`) now stay with the
 -- imported norm block; the option is kept so that this module's lint surface does not
 -- change with that import.
-set_option linter.deprecated false
 
 -- The pin's `haveI`/`letI` walls are kept literal.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -112,7 +110,7 @@ theorem exists_mem_notMem_of_ne {v w : Place K F} (hvw : v ≠ w) :
     ∃ x : F, x ≠ 0 ∧ x ∈ v.toValuationSubring ∧ x ∉ w.toValuationSubring := by
   have hle : ¬(v.toValuationSubring ≤ w.toValuationSubring) := fun hle =>
     hvw (Place.ext (ValuationSubring.eq_of_le_of_ne_top _ hle w.ne_top'))
-  obtain ⟨x, hxv, hxw⟩ := SetLike.not_le_iff_exists.mp hle
+  obtain ⟨x, hxv, hxw⟩ := not_le_iff_exists_mem_notMem.mp hle
   exact ⟨x, fun h0 => hxw (h0 ▸ w.toValuationSubring.zero_mem), hxv, hxw⟩
 
 /-- **Two distinct places are separated by an element positive at one and negative
@@ -430,7 +428,7 @@ variable {F L : Type*} [Field F] [Field L] [Algebra F L]
 variable {p : ℕ} [hp : Fact p.Prime] {f : F} {α : L}
 
 private theorem irreducible_X_pow_sub_C (hf : ∀ g : F, g ^ p ≠ f) : Irreducible (X ^ p - C f) :=
-  X_pow_sub_C_irreducible_of_prime hp.out hf
+  irreducible_X_pow_sub_C_of_prime hp.out hf
 
 private theorem ne_zero_of_forall_pow_ne (hf : ∀ g : F, g ^ p ≠ f) : f ≠ 0 := by
   rintro rfl
@@ -660,9 +658,9 @@ theorem ramificationIndex_eq_one_of_forall_dvd_ord {K F L : Type*} [Field K] [Fi
       rw [hmk]; exact residue_algebraMap w c
     exact residue_geom_sum₂_of_residue_eq w hβmem hcLmem hβres hcLres p hSmem
 
-  haveI : CharZero K :=
+  have : CharZero K :=
     (RingHom.charZero_iff (algebraMap K F).injective).mpr ‹CharZero F›
-  haveI : CharZero w.ResidueField :=
+  have : CharZero w.ResidueField :=
     (RingHom.charZero_iff (algebraMap K w.ResidueField).injective).mp ‹CharZero K›
   have hSresne : residue w.toValuationSubring ⟨S, hSmem⟩ ≠ 0 := by
     rw [hSres]

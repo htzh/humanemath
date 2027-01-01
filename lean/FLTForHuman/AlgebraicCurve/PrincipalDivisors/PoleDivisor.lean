@@ -36,6 +36,6 @@ theorem exists_poleDivisor_of_transcendental {K F : Type*} [Field K] [IsAlgClose
     (hcurve.toHasPrincipalDivisors (K := K) (F := F)).exists_divisor x hx0
   refine ⟨(-P) ⊔ 0, fun v => ?_⟩
   show max ((-P) v) ((0 : Divisor K F) v) = max 0 (-v.ord x)
-  rw [Finsupp.neg_apply, hP v, Finsupp.coe_zero, Pi.zero_apply, max_comm]
+  rw [neg_apply, hP v, FunLike.coe_zero, Pi.zero_apply, max_comm]
 
 end AlgebraicCurve

@@ -67,7 +67,6 @@ noncomputable section
 -- declaration, inside the statements as well as the proofs; those instance walls are
 -- the pin's and are load-bearing, so the style linter's `let`/`letI` preference is
 -- narrowed here rather than applied.
-set_option linter.style.haveILetI false
 
 open Filter Set Metric Topology
 open scoped Manifold ContDiff Topology
@@ -249,7 +248,7 @@ section Structure
 theorem mem_atlas_iff (e : @OpenPartialHomeomorph (Place ℂ F) ℂ P.topology _) :
     (letI := P.topology; letI := P.charted; e ∈ atlas ℂ (Place ℂ F)) ↔
       ∃ v, e = P.core.openPartialHomeomorph (P.chart v) ⟨v, rfl⟩ := by
-  letI := P.topology; letI := P.charted
+  let := P.topology; let := P.charted
   change e ∈ ⋃ (e : PartialEquiv (Place ℂ F) ℂ) (he : e ∈ P.core.atlas),
     {P.core.openPartialHomeomorph e he} ↔ _
   simp only [mem_iUnion, mem_singleton_iff]
@@ -261,7 +260,7 @@ theorem mem_atlas_iff (e : @OpenPartialHomeomorph (Place ℂ F) ℂ P.topology _
 atlas are analytic, hence smooth. -/
 theorem isManifold :
     letI := P.topology; letI := P.charted; IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F) := by
-  letI := P.topology; letI := P.charted
+  let := P.topology; let := P.charted
   refine isManifold_of_contDiffOn 𝓘(ℂ, ℂ) ω (Place ℂ F) fun e e' he he' => ?_
   obtain ⟨v, rfl⟩ := (P.mem_atlas_iff e).mp he
   obtain ⟨v', rfl⟩ := (P.mem_atlas_iff e').mp he'
@@ -272,14 +271,14 @@ theorem isManifold :
 /-- The inverse of the extended chart at a place is its branch. -/
 theorem extChartAt_symm_apply (v : Place ℂ F) (z : ℂ) :
     (letI := P.topology; letI := P.charted; (extChartAt 𝓘(ℂ, ℂ) v).symm z) = P.γ v z := by
-  letI := P.topology; letI := P.charted
+  let := P.topology; let := P.charted
   rw [extChartAt_coe_symm, modelWithCornersSelf_coe_symm]
   rfl
 
 /-- The image of a place in its own extended chart is the origin. -/
 theorem extChartAt_self (v : Place ℂ F) :
     (letI := P.topology; letI := P.charted; extChartAt 𝓘(ℂ, ℂ) v v) = 0 := by
-  letI := P.topology; letI := P.charted
+  let := P.topology; let := P.charted
   rw [extChartAt_coe, modelWithCornersSelf_coe]
   exact P.chart_self v
 
@@ -293,7 +292,7 @@ theorem orderClause :
           (extChartAt 𝓘(ℂ, ℂ) v v) ∧
       meromorphicOrderAt (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ) := by
-  letI := P.topology; letI := P.charted
+  let := P.topology; let := P.charted
   intro f hf v
   have hfun : (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
       = fun u : ℂ => (P.γ v u).evalAt f := by
@@ -306,14 +305,14 @@ theorem orderClause :
 /-- The branch at a place is continuous on its disc. -/
 theorem continuousOn_γ (v : Place ℂ F) :
     letI := P.topology; ContinuousOn (P.γ v) (ball (0 : ℂ) (P.ρ v)) := by
-  letI := P.topology
+  let := P.topology
   exact (P.core.openPartialHomeomorph (P.chart v) ⟨v, rfl⟩).continuousOn_symm
 
 /-- The image under a branch of an open piece of its disc is open. -/
 theorem isOpen_image_γ (v : Place ℂ F) {s : Set ℂ} (hs : IsOpen s)
     (hsub : s ⊆ ball (0 : ℂ) (P.ρ v)) :
     IsOpen[P.topology] (P.γ v '' s) := by
-  letI := P.topology
+  let := P.topology
   exact (P.core.openPartialHomeomorph (P.chart v) ⟨v, rfl⟩).isOpen_image_symm_of_subset_target
     hs hsub
 
@@ -353,7 +352,7 @@ function of order `1` at one and `-1` at the other has modulus below one, respec
 above one. -/
 theorem t2Space : @T2Space (Place ℂ F) P.topology := by
   classical
-  letI := P.topology
+  let := P.topology
   refine ⟨fun v v' hne => ?_⟩
 
   obtain ⟨s, hs0, hs⟩ := Place.exists_forall_ord_eq ({v, v'} : Finset (Place ℂ F))
@@ -391,7 +390,7 @@ theorem compactSpace
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F) :
     @CompactSpace (Place ℂ F) P.topology := by
-  letI := P.topology
+  let := P.topology
   obtain ⟨S, r, hr, hcov⟩ := Place.exists_finset_forall_exists_localParam_eq_complex F hfg
     P.ρ P.γ P.t P.ρ_pos P.γ_zero P.ord_t P.pkg
   refine ⟨?_⟩
@@ -409,8 +408,8 @@ theorem connectedSpace
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F) :
     @ConnectedSpace (Place ℂ F) P.topology := by
-  letI := P.topology; letI := P.charted
-  haveI := P.compactSpace hfg
+  let := P.topology; let := P.charted
+  have := P.compactSpace hfg
   exact Place.connectedSpace_of_chartedSpace_of_meromorphicOrderAt_eq_ord_complex F hfg
     P.orderClause
 

@@ -38,8 +38,8 @@
   spec-pin: P2M/Sol/S_IsAlgClosed_exists_valuationSubring_ringHom_retraction.lean
   Drift against `v4.34.0` — statements untouched.
 
-  * port:100, 107 — `dif_pos` → `dite_eq_left` (deprecated alias).
-  * port:131 — `Set.mem_setOf_eq` → `Set.mem_ofPred_eq` (deprecated alias).
+  * port:100, 107 — `dite_eq_left` → `dite_eq_left` (deprecated alias).
+  * port:131 — `Set.mem_ofPred_eq` → `Set.mem_ofPred_eq` (deprecated alias).
   * port:161, 244, 253, 280, 386, 395, 460, 463, 465, 468, 469 — eleven `haveI` become
     `have`; port:286, 464 — two `letI` become `let` (`linter.style.haveILetI`'s own
     suggestion; every one is a local class hypothesis found by instance search).

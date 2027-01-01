@@ -33,9 +33,6 @@ public import Mathlib.RingTheory.Adjoin.Polynomial.Transcendental
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -67,7 +64,7 @@ include hB in
 theorem modelAlgebra_isScalarTower_top :
     letI := v.modelAlgebra B hB
     IsScalarTower B v.toValuationSubring F := by
-  letI := v.modelAlgebra B hB
+  let := v.modelAlgebra B hB
   refine IsScalarTower.of_algebraMap_eq fun b => ?_
   rfl
 
@@ -75,8 +72,8 @@ include hB in
 theorem mem_valuationSubring_of_isIntegral_subalgebra {x : F}
     (hx : IsIntegral B x) :
     x ∈ v.toValuationSubring := by
-  letI := v.modelAlgebra B hB
-  haveI := v.modelAlgebra_isScalarTower_top B hB
+  let := v.modelAlgebra B hB
+  have := v.modelAlgebra_isScalarTower_top B hB
   exact v.mem_valuationSubring_of_isIntegral (hx.tower_top (A := v.toValuationSubring))
 
 include hB in
@@ -257,7 +254,7 @@ end
 theorem isDedekindDomain_integralClosure_adjoin {t : F} (ht : Transcendental K t)
     [FiniteDimensional K⟮t⟯ F] [Algebra.IsSeparable K⟮t⟯ F] :
     IsDedekindDomain ↥(integralClosure (Algebra.adjoin K ({t} : Set F)) F) := by
-  haveI := isDedekindDomain_adjoin ht
+  have := isDedekindDomain_adjoin ht
   exact integralClosure.isDedekindDomain ↥(Algebra.adjoin K ({t} : Set F)) ↥(K⟮t⟯) F
 
 theorem isFractionRing_integralClosure_adjoin (t : F) [FiniteDimensional K⟮t⟯ F] :
@@ -269,8 +266,8 @@ theorem moduleFinite_integralClosure_adjoin {t : F} (ht : Transcendental K t)
     [FiniteDimensional K⟮t⟯ F] [Algebra.IsSeparable K⟮t⟯ F] :
     Module.Finite ↥(Algebra.adjoin K ({t} : Set F))
       ↥(integralClosure (Algebra.adjoin K ({t} : Set F)) F) := by
-  haveI := isIntegrallyClosed_adjoin ht
-  haveI := isNoetherianRing_adjoin ht
+  have := isIntegrallyClosed_adjoin ht
+  have := isNoetherianRing_adjoin ht
   exact IsIntegralClosure.finite (A := ↥(Algebra.adjoin K ({t} : Set F)))
     (K := ↥(K⟮t⟯)) (L := F) (integralClosure ↥(Algebra.adjoin K ({t} : Set F)) F)
 

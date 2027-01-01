@@ -20,8 +20,6 @@ public import FLTForHuman.RiemannSurface.AnalyticRR
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -433,6 +431,7 @@ noncomputable def bddToCoverRefinement
   map := ρ.r
   le := fun j => ρ.hsub j
 
+omit [T2Space X] in
 /-- The natural map `jBdd` commutes with refinement pullback. -/
 lemma jBdd_refineH1 [CompactSpace X] {𝒟₀ 𝒟₁ : ChartDiskCover X}
     (ρ : BddRefinement 𝒟₀ 𝒟₁) (x : H1Bdd 𝒟₀) :
@@ -458,6 +457,7 @@ lemma jBdd_refineH1 [CompactSpace X] {𝒟₀ 𝒟₁ : ChartDiskCover X}
     rw [hj₀, hj₁, CoverRefinement.refineH1Hom_mk]
     congr 1
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Pullback along a refinement commutes with the map induced by any morphism of concrete
 sheaves. -/
 lemma refineH1_cechH1Map {ℱ 𝒢 : AbSheaf X} {𝒰 𝒱 : FiniteCover X}
@@ -545,6 +545,7 @@ theorem finrank_cechH1_analyticODZero_eq_of_bddRefinement [CompactSpace X]
         𝒟₁.innerFiniteCover) :=
   (refineH1ODZeroLinearEquiv (X := X) ρ).finrank_eq
 
+omit [T2Space X] in
 /-- Any two chart-disk covers have a common chart-disk refinement. -/
 theorem exists_common_bddRefinement [CompactSpace X]
     (𝒟₀ 𝒟₁ : ChartDiskCover X) :
@@ -693,6 +694,7 @@ lemma ell_mapDivisor_sumPointDivisor_of_card (S : Finset X)
     exact hRRD
   simpa [D, g] using hnat
 
+omit [ConnectedSpace X] [CompactSpace X] in
 /-- The multi-point short exact sequence
 `0 → O_X → O_X(D_S) → ∏ P ∈ S, ℂ_P → 0` on an isolating chart-disk cover. -/
 theorem multiPointShortExactOnCover_of_isolating
@@ -760,8 +762,8 @@ theorem finrank_range_multiPointConnectingHom_eq_genus
   have hPartLin : LinearSheafHom (analyticODSheaf (0 + sumPointDivisor S))
       (multiSkyscraperSheaf S) (multiPointPrincipalPartHom S) :=
     multiPrincipalPartHom_linear 0 S
-  haveI := hInclLin
-  haveI := hPartLin
+  have := hInclLin
+  have := hPartLin
   have hseq := sixTermExactSeq (𝒰 := 𝒟.innerFiniteCover)
     (ι := multiPointInclHom S) (π := multiPointPrincipalPartHom S) hSes
   have hf_inj : Function.Injective f := by
@@ -784,17 +786,17 @@ theorem finrank_range_multiPointConnectingHom_eq_genus
     (range_eq_ker_of_exact f π hfg).symm
   have hrangeπ : LinearMap.range π = LinearMap.ker δ :=
     range_eq_ker_of_exact π δ hgδ
-  haveI hfinMulti : FiniteDimensional ℂ
+  have hfinMulti : FiniteDimensional ℂ
       (CechH0 (multiSkyscraperSheaf S) 𝒟.innerFiniteCover) :=
     finiteDimensional_cechH0_multiSkyscraper (X := X) (𝒰 := 𝒟.innerFiniteCover) S
-  haveI hfinD : FiniteDimensional ℂ
+  have hfinD : FiniteDimensional ℂ
       (CechH0 (analyticODSheaf D) 𝒟.innerFiniteCover) := by
-    haveI : FiniteDimensional ℂ (ODSection D (⊤ : Opens X)) :=
+    have : FiniteDimensional ℂ (ODSection D (⊤ : Opens X)) :=
       finiteDimensional_ODSection_top D
     exact finiteDimensional_cechH0_of_ODSection_top D 𝒟.innerFiniteCover
-  haveI hfin0 : FiniteDimensional ℂ
+  have hfin0 : FiniteDimensional ℂ
       (CechH0 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒟.innerFiniteCover) := by
-    haveI : FiniteDimensional ℂ (ODSection (0 : AnalyticDivisor X) (⊤ : Opens X)) :=
+    have : FiniteDimensional ℂ (ODSection (0 : AnalyticDivisor X) (⊤ : Opens X)) :=
       finiteDimensional_ODSection_top (0 : AnalyticDivisor X)
     exact finiteDimensional_cechH0_of_ODSection_top (0 : AnalyticDivisor X)
       𝒟.innerFiniteCover

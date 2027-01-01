@@ -347,7 +347,6 @@ end SolFlow
 -- `unusedVariables`: the pin's statement names the `AddCommGroup A` instance binder `inst`; the name
 -- is frozen, and the instance is consumed only implicitly (by the sums in the conclusion).
 open SolFlow in
-set_option linter.unusedVariables false in
 theorem exists_fundamentalCycles_of_spanningTree {V E : Type*} [Fintype V] [Fintype E]
     [DecidableEq V] [DecidableEq E] (hd tl : E → V) (T : Finset E)
     (hTpath : ∀ u v : V, ∃! c : E → ℤ, (∀ e ∉ T, c e = 0) ∧
@@ -357,7 +356,7 @@ theorem exists_fundamentalCycles_of_spanningTree {V E : Type*} [Fintype V] [Fint
       (∀ j, ∀ w, (∑ e with hd e = w, Z j e) = (∑ e with tl e = w, Z j e)) ∧
       (∀ j ∈ Tᶜ, ∀ j' ∈ Tᶜ, Z j j' = if j = j' then 1 else 0) ∧
       (∀ j ∈ T, Z j = 0) ∧
-      ∀ {A : Type*} [inst : AddCommGroup A] (f : E → A),
+      ∀ {A : Type*} [_inst : AddCommGroup A] (f : E → A),
         (∀ w, (∑ e with hd e = w, f e) = (∑ e with tl e = w, f e)) →
         ∀ e, f e = ∑ j ∈ Tᶜ, Z j e • f j := by
   classical

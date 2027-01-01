@@ -17,7 +17,7 @@ open Module
 open AlgebraicCurve.RationalFunctionField
 open KaehlerDifferential
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section Corollaries
 
@@ -29,7 +29,7 @@ scoped instance instHasPrincipalDivisorsRatFuncSelf : AlgebraicCurve.HasPrincipa
 
 end Corollaries
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -82,6 +82,7 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtomTrace_of_coordIndep_degOne
     (hcoord : CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K))
     {p c : K[X]} {m : ℕ} (hpmon : p.Monic) (hpirr : Irreducible p)
@@ -93,6 +94,7 @@ theorem p1FinitePlaceCanonicalResidueAtomTrace_of_coordIndep_degOne
   rw [p1FinitePlaceCanonicalResidueAtom_of_coordIndep_degOne K hcoord hpmon hpirr hcdeg hm
     hdeg R, _root_.map_zero]
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtomMGeTwoTrace_of_coordIndep_higherDeg
     (hcoord : CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K))
     (hHigh : P1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg K) :
@@ -114,6 +116,7 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates] [Nontrivial Ω[(RatFun
 
 open RationalFunctionField
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem p1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg_of_algClosed :
     P1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg K :=
   p1FinitePlaceCanonicalResidueAtomMGeTwoTraceHigherDeg_of_higherDeg K

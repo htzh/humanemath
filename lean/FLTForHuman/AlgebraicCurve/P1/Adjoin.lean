@@ -94,14 +94,14 @@ end AdjoinTowerComposites
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
 variable (N : ℕ) [NeZero N]
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -109,12 +109,12 @@ open RationalFunctionField
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
-end ModularCurve
+end AlgebraicCurve
 
 section AxiomAudits
 

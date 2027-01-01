@@ -57,7 +57,7 @@ files, and the port keeps one body of it, in `CellDissection/Prelude.lean`:
 * the three pin `Thm_` rows the `S_` file uses are the port's landed headlines, imported instead of
   re-proved: `AlgebraicCurve.RadialRegion.exists_isOpen_starConvex_subset`
   (`RadialRegion/IsOpenStarConvex.lean`), `Complex.exists_hasDerivAt_of_starConvex`
-  (`ModularForms/Analytic/StarConvexPrimitive.lean`) and
+  (`Analysis/Complex/StarConvexPrimitive.lean`) and
   `AlgebraicCurve.CellDissection.kirchhoff_and_jump_formula_of_arc_values`
   (`CellDissection/ArcValues.lean`).
 
@@ -105,7 +105,7 @@ public import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
 public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
 public import FLTForHuman.AlgebraicCurve.CellDissection.Residue
 public import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
-public import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
+public import FLTForHuman.Analysis.Complex.StarConvexPrimitive
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 

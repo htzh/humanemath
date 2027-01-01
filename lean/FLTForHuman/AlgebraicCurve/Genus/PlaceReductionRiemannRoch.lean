@@ -595,7 +595,7 @@ theorem step
 
   obtain ⟨f, hf1, hf2⟩ : ∃ f, f ∈ riemannRochSpace (D + Finsupp.single P₀ 1) ∧
       f ∉ riemannRochSpace D := by
-    rw [SetLike.le_def, not_forall] at hex
+    rw [IsMemLE.le_iff_mem_imp_mem, not_forall] at hex
     obtain ⟨f, hf⟩ := hex
     exact ⟨f, Classical.not_imp.mp hf⟩
   have hfne : f ≠ 0 := by
@@ -604,7 +604,7 @@ theorem step
   obtain ⟨Df, hDf, -⟩ := HasPrincipalDivisors.exists_divisor (K := E) f hfne
   have hlow : ∀ Q : Place E FE, -(D Q) - Finsupp.single P₀ 1 Q ≤ Df Q := fun Q => by
     have h := ((mem_riemannRochSpace_iff.mp hf1) Q).resolve_left hfne
-    rw [Finsupp.add_apply] at h
+    rw [add_apply] at h
     rw [hDf]
     linarith
   have hDfP₀ : Df P₀ = -(D P₀) - 1 := by
@@ -622,11 +622,11 @@ theorem step
 
   obtain ⟨G, hGdef⟩ : ∃ G : Divisor E FE, G = Df + (D + Finsupp.single P₀ 1) := ⟨_, rfl⟩
   have hG0 : ∀ Q, 0 ≤ G Q := fun Q => by
-    rw [hGdef, Finsupp.add_apply, Finsupp.add_apply]
+    rw [hGdef, add_apply, add_apply]
     have := hlow Q
     linarith
   have hGP₀ : G P₀ = 0 := by
-    rw [hGdef, Finsupp.add_apply, Finsupp.add_apply, Finsupp.single_eq_same, hDfP₀]
+    rw [hGdef, add_apply, add_apply, Finsupp.single_eq_same, hDfP₀]
     ring
 
   have hsep' : ∀ Q : Place E FE, Q ≠ P₀ → ∃ T : Finset E, (0 : E) ∉ T ∧
@@ -679,7 +679,7 @@ theorem step
       riemannRochSpace (Finsupp.mapDomain r (D + Finsupp.single P₀ 1)) := by
     refine mem_riemannRochSpace_iff.mpr fun v => Or.inr ?_
     have h := mapDomain_nonneg r hG0 v
-    rw [hGdef, Finsupp.mapDomain_add, Finsupp.add_apply, hcomp] at h
+    rw [hGdef, Finsupp.mapDomain_add, add_apply, hcomp] at h
     linarith
   have hGr : Finsupp.mapDomain r G p₀ = 0 := by
     rw [Finsupp.mapDomain, Finsupp.sum_apply, Finsupp.sum]
@@ -690,8 +690,8 @@ theorem step
     intro hmem
     have h1 := ((mem_riemannRochSpace_iff.mp hmem) p₀).resolve_left hρc
     have h2 := hGr
-    rw [hGdef, Finsupp.mapDomain_add, Finsupp.mapDomain_add, Finsupp.add_apply,
-      Finsupp.add_apply, hcomp, Finsupp.mapDomain_single, hrP₀, Finsupp.single_eq_same] at h2
+    rw [hGdef, Finsupp.mapDomain_add, Finsupp.mapDomain_add, add_apply,
+      add_apply, hcomp, Finsupp.mapDomain_single, hrP₀, Finsupp.single_eq_same] at h2
     linarith
   have hlt : riemannRochSpace (Finsupp.mapDomain r D) <
       riemannRochSpace (Finsupp.mapDomain r (D + Finsupp.single P₀ 1)) :=
@@ -1113,11 +1113,11 @@ theorem main
         A r hKA hArat hr O ρ hOA hker hρF f hf0 Df hDf v
     refine mem_riemannRochSpace_iff.mpr fun v => Or.inr ?_
     have hnn : ∀ P, 0 ≤ (Df + D) P := fun P => by
-      rw [Finsupp.add_apply, hDf]
+      rw [add_apply, hDf]
       have := ((mem_riemannRochSpace_iff.mp hfD) P).resolve_left hfne
       linarith
     have h := mapDomain_nonneg r hnn v
-    rw [Finsupp.mapDomain_add, Finsupp.add_apply, hcomp] at h
+    rw [Finsupp.mapDomain_add, add_apply, hcomp] at h
     change -(Finsupp.mapDomain r D v) ≤ v.ord (ρ f)
     linarith
 
@@ -1350,14 +1350,14 @@ theorem isPrincipal_of_riemannRochSpace_ne_bot (hdeg : ∀ v : Place K F, v.deg 
   obtain ⟨Df, hDf, hDf0⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf0
   have hG : ∀ v, 0 ≤ (Df + D) v := by
     intro v
-    rw [Finsupp.add_apply, hDf v]
+    rw [add_apply, hDf v]
     have := (hfL v).resolve_left hf0
     omega
   have hG0 : (Df + D).degree = 0 := by rw [map_add, hDf0, hD, add_zero]
   have hzero := eq_zero_of_degree_eq_zero hdeg (Df + D) hG hG0
   refine ⟨f⁻¹, inv_ne_zero hf0, fun v => ?_⟩
   have := congrArg (fun G : Divisor K F => G v) hzero
-  simp only [Finsupp.add_apply, Finsupp.coe_zero, Pi.zero_apply, hDf v] at this
+  simp only [add_apply, FunLike.coe_zero, Pi.zero_apply, hDf v] at this
   rw [v.ord_inv]
   omega
 

@@ -43,7 +43,7 @@
     `open`s and the same theorem, so this is a v4.34 resolution change.)
   * port:114, 123, 248 — `Polynomial.finset_sum_coeff` → `Polynomial.finsetSum_coeff`
     (deprecated alias).
-  * port:125 — `if_pos` → `ite_eq_left` (deprecated alias).
+  * port:125 — `ite_eq_left` → `ite_eq_left` (deprecated alias).
 
 -/
 module

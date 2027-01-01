@@ -93,7 +93,7 @@ theorem exp_mul_I_add_two_pi (φ : ℝ) : exp (((φ + 2 * π : ℝ) : ℂ) * I) 
 
 theorem periodic_apply_arg {r : ℝ → ℝ} (hper : Function.Periodic r (2 * π)) {t : ℝ} (ht : 0 < t)
     (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ := by
-  rw [arg_real_mul _ ht, arg_exp_mul_I, toIocMod]
+  rw [Complex.arg_ofReal_mul ht _, arg_exp_mul_I, toIocMod]
   exact hper.sub_zsmul_eq _
 
 /-- The pin's `CellPeriods.γ`: the loop `c + r φ · e^{iφ}`.  One body for the whole family:
@@ -145,7 +145,7 @@ noncomputable abbrev rd (r : ℝ → ℝ) (a b : ℝ) (hab : a ≤ b) (φ : ℝ)
 theorem continuous_rd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) :
     Continuous (rd r a b hab.le) :=
   (hC.continuousOn_derivWithin (uniqueDiffOn_Icc hab) (by norm_num)).comp_continuous
-    (continuous_subtype_val.comp continuous_projIcc) fun φ => (projIcc a b hab.le φ).2
+    (continuous_subtypeVal.comp continuous_projIcc) fun φ => (projIcc a b hab.le φ).2
 
 theorem hasDerivAt_rd {a b : ℝ} (hab : a < b) (hC : ContDiffOn ℝ 2 r (Icc a b)) {φ : ℝ}
     (hφ : φ ∈ Ioo a b) : HasDerivAt r (rd r a b hab.le φ) φ := by
@@ -380,7 +380,7 @@ theorem edge_pair (C C' : AlgebraicCurve.Cell F) (k : Fin C.R.N) (k' : Fin C'.R.
   -- the pin's `ψd`, `continuous_ψd` and `hasDerivAt_ψd`, at `ContDiffOn ℝ 1`
   have hψd_cont : Continuous (RadialGreen.radialDeriv ψ a' b' hab'.le) :=
     (hψC1.continuousOn_derivWithin (uniqueDiffOn_Icc hab') le_rfl).comp_continuous
-      (continuous_subtype_val.comp continuous_projIcc) fun t => (projIcc a' b' hab'.le t).2
+      (continuous_subtypeVal.comp continuous_projIcc) fun t => (projIcc a' b' hab'.le t).2
   have hψd_deriv : ∀ t ∈ Ioo a' b',
       HasDerivAt ψ (RadialGreen.radialDeriv ψ a' b' hab'.le t) t := by
     intro t ht

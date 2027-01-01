@@ -11,8 +11,8 @@ This module carries the declarations of that file that are genuinely new in the 
 the four `def … : Prop` named rows (`FiberKaehlerCotraceResidueIdentity`,
 `CotraceResidueIdentityOnFiberLocalized`, `CotraceFiberLocalizedPolarApprox`,
 `IsSeparatingTranscendental`), the `regularPoleSubmodule` family on `Place`, the
-Kähler-cotrace/`IsSeparatingTranscendental` bridge, the DVR sandwich `Cotpk43T3.*`,
-and the separator/polar-approximation `GF24a9RRDx` block.  The residue-theorem chain
+Kähler-cotrace/`IsSeparatingTranscendental` bridge, the DVR sandwich `AlgebraicCurve.DVRSandwich.*`,
+and the separator/polar-approximation `PolarApproximation` block.  The residue-theorem chain
 and the public headline live in `KFamily.lean`, which imports this module.
 
 The port's ℙ¹ chain spells the place `p1PlaceInfty`; here we state at the pin's
@@ -33,10 +33,8 @@ public import FLTForHuman.AlgebraicCurve.P1.UnitNormalForm
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 -- The pin's `haveI` instance walls are transcribed verbatim; the style linter
 -- flags the pin, not the port.
-set_option linter.style.haveILetI false
 
 open KaehlerDifferential LinearMap Submodule
 open WithZero
@@ -198,6 +196,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResid
 variable {E : Type*} [Field E] [Algebra K E] [HasCanonicalLocalResidueKStar K E]
 variable [Algebra E F] [IsScalarTower K E F]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4481) If the cotrace kills no witness, it kills no `dCoord`. -/
 theorem kaehlerCotrace_dCoord_ne_zero_of_exists
     (v : Place K E) [v.DCoordGenerates]
@@ -207,6 +206,7 @@ theorem kaehlerCotrace_dCoord_ne_zero_of_exists
   apply h
   rw [← v.differentialCoeff_smul_dCoord ωE₀, kaehlerCotrace_smul_algebraMap, hdc, smul_zero]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4489) A nonvanishing pulled-back differential comes from a nonvanishing
 cotrace. -/
 theorem exists_kaehlerCotrace_ne_zero_of_D_algebraMap_ne_zero
@@ -238,6 +238,7 @@ theorem kaehlerCotrace_injective_iff_dCoord_ne_zero
 
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4589) A nonvanishing cotrace witness makes the cotrace injective. -/
 theorem kaehlerCotrace_injective_of_exists_ne_zero
     (v : Place K E) [v.DCoordGenerates] [Nontrivial Ω[E⁄K]]
@@ -246,6 +247,7 @@ theorem kaehlerCotrace_injective_of_exists_ne_zero
   (kaehlerCotrace_injective_iff_dCoord_ne_zero v).mpr
     (kaehlerCotrace_dCoord_ne_zero_of_exists v h)
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4596) A nonvanishing `D (algebraMap e)` makes the cotrace injective. -/
 theorem kaehlerCotrace_injective_of_D_algebraMap_ne_zero
     (v : Place K E) [v.DCoordGenerates] [Nontrivial Ω[E⁄K]]
@@ -262,6 +264,7 @@ variable (K : Type*) [Field K]
 variable (F : Type*) [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4659) The cotrace of `dX`. -/
 theorem kaehlerCotrace_dX_eq :
     kaehlerCotrace K (RatFunc K) F (dX K)
@@ -276,12 +279,14 @@ variable (K : Type*) [Field K]
 variable (F : Type*) [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4684) Separating transcendental gives a nonvanishing cotrace of `dX`. -/
 theorem kaehlerCotrace_dX_ne_zero_of_isSeparatingTranscendental
     (hsep : IsSeparatingTranscendental K F) :
     kaehlerCotrace K (RatFunc K) F (dX K) ≠ 0 := by
   rw [kaehlerCotrace_dX_eq]; exact hsep
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4689) `IsSeparatingTranscendental` is exactly nonvanishing of the cotrace. -/
 theorem isSeparatingTranscendental_iff_kaehlerCotrace_dX_ne_zero :
     IsSeparatingTranscendental K F ↔ kaehlerCotrace K (RatFunc K) F (dX K) ≠ 0 := by
@@ -295,6 +300,7 @@ variable (K : Type*) [Field K]
 variable (F : Type*) [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4773) `IsSeparatingTranscendental` is exactly injectivity of the cotrace. -/
 theorem isSeparatingTranscendental_iff_kaehlerCotrace_injective
     [HasCanonicalLocalResidueKStar K (RatFunc K)]
@@ -315,6 +321,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResid
 variable {E : Type*} [Field E] [Algebra K E] [HasCanonicalLocalResidueKStar K E]
 variable [Algebra E F] [IsScalarTower K E F]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4791) Formally unramified makes the base-change map onto the Kähler
 differentials surjective. -/
 theorem surjective_mapBaseChange_of_formallyUnramified [Algebra.FormallyUnramified E F] :
@@ -322,11 +329,9 @@ theorem surjective_mapBaseChange_of_formallyUnramified [Algebra.FormallyUnramifi
   rw [← LinearMap.range_eq_top, KaehlerDifferential.range_mapBaseChange]
   exact LinearMap.ker_eq_top.mpr (Subsingleton.elim _ _)
 
-set_option linter.deprecated false in
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4804) Formally unramified gives a nonvanishing cotrace witness.  The `t`-induction
-uses mathlib's `TensorProduct.induction_on`, deprecated in favour of
-`TensorProduct.inductionOn`, whose alternative names (`zero`/`tmul`/`add`) the pin's proof
-relies on; the migration is deferred and scoped here so a new deprecation still surfaces. -/
+uses mathlib's `TensorProduct.inductionOn` (`tmul`/`add`). -/
 theorem exists_kaehlerCotrace_ne_zero_of_formallyUnramified
     [Algebra.FormallyUnramified E F] [Nontrivial Ω[F⁄K]] :
     ∃ ωE : Ω[E⁄K], kaehlerCotrace K E F ωE ≠ 0 := by
@@ -335,8 +340,7 @@ theorem exists_kaehlerCotrace_ne_zero_of_formallyUnramified
 
   have hmap0 : ∀ t, KaehlerDifferential.mapBaseChange K E F t = 0 := by
     intro t
-    induction t using TensorProduct.induction_on with
-    | zero => exact _root_.map_zero _
+    induction t using TensorProduct.inductionOn with
     | tmul f ωE =>
         rw [KaehlerDifferential.mapBaseChange_tmul]
         show f • kaehlerCotrace K E F ωE = 0
@@ -347,6 +351,7 @@ theorem exists_kaehlerCotrace_ne_zero_of_formallyUnramified
   obtain ⟨t, ht⟩ := surjective_mapBaseChange_of_formallyUnramified (K := K) (E := E) (F := F) ωF
   exact hωF (ht ▸ hmap0 t)
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 4832) Formally unramified makes the cotrace injective. -/
 theorem kaehlerCotrace_injective_of_formallyUnramified
     (v : Place K E) [v.DCoordGenerates] [Nontrivial Ω[E⁄K]]
@@ -364,6 +369,7 @@ variable (K : Type*) [Field K]
 variable (F : Type*) [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4849) Formally unramified gives `IsSeparatingTranscendental`. -/
 theorem isSeparatingTranscendental_of_formallyUnramified
     [HasCanonicalLocalResidueKStar K (RatFunc K)]
@@ -373,6 +379,7 @@ theorem isSeparatingTranscendental_of_formallyUnramified
   (isSeparatingTranscendental_iff_kaehlerCotrace_injective K F v).mpr
     (kaehlerCotrace_injective_of_formallyUnramified v)
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4857) Separability gives `IsSeparatingTranscendental`. -/
 theorem isSeparatingTranscendental_of_isSeparable
     [HasCanonicalLocalResidueKStar K (RatFunc K)]
@@ -390,6 +397,7 @@ variable (K : Type*) [Field K]
 variable (F : Type*) [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 variable [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 4917) Separability makes the cotrace of `dX` nonvanishing. -/
 theorem kaehlerCotrace_dX_ne_zero_of_isSeparable
     [HasCanonicalLocalResidueKStar K (RatFunc K)]
@@ -407,6 +415,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResid
 variable {E : Type*} [Field E] [Algebra K E] [HasCanonicalLocalResidueKStar K E]
 variable [Algebra E F] [IsScalarTower K E F]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 5011) `kaehlerPullback` is the cotrace. -/
 theorem kaehlerPullback_eq_kaehlerCotrace (ωE : Ω[E⁄K]) :
     kaehlerPullback K F E ωE = kaehlerCotrace K E F ωE := rfl
@@ -450,7 +459,7 @@ end AlgebraicCurve
 
 /-! ## The DVR sandwich (pin 5723–5813) -/
 
-namespace Cotpk43T3
+namespace AlgebraicCurve.DVRSandwich
 
 open AlgebraicCurve
 
@@ -460,11 +469,11 @@ variable {k F : Type*} [Field k] [Field F] [Algebra k F]
 
 /-- (pin 5723) A Dedekind valuation subring sandwiched inside a place's valuation
 subring is that valuation subring. -/
-theorem cotpk43_t3_toValuationSubring_eq_of_dedekind_le
+theorem toValuationSubring_eq_of_dedekind_le
     (O : ValuationSubring F) (hO : IsDedekindDomain O)
     (v : Place k F) (hle : O ≤ v.toValuationSubring) :
     v.toValuationSubring = O := by
-  haveI := hO
+  have := hO
   have hSP : O.ofPrime (O.idealOfLE v.toValuationSubring hle) = v.toValuationSubring :=
     ValuationSubring.ofPrime_idealOfLE O v.toValuationSubring hle
   rcases eq_or_ne (O.idealOfLE v.toValuationSubring hle) ⊥ with hP | hP
@@ -489,53 +498,53 @@ theorem cotpk43_t3_toValuationSubring_eq_of_dedekind_le
     exact h3
 
 /-- (pin 5751) Two places containing a common Dedekind valuation subring coincide. -/
-theorem cotpk43_t3_place_eq_of_dedekind_le
+theorem place_eq_of_dedekind_le
     (O : ValuationSubring F) (hO : IsDedekindDomain O)
     (v w : Place k F) (hv : O ≤ v.toValuationSubring) (hw : O ≤ w.toValuationSubring) :
     v = w :=
-  Place.ext ((cotpk43_t3_toValuationSubring_eq_of_dedekind_le O hO v hv).trans
-    (cotpk43_t3_toValuationSubring_eq_of_dedekind_le O hO w hw).symm)
+  Place.ext ((toValuationSubring_eq_of_dedekind_le O hO v hv).trans
+    (toValuationSubring_eq_of_dedekind_le O hO w hw).symm)
 
 /-- (pin 5758) A place whose valuation subring contains another's coincides with it. -/
-theorem cotpk43_t3_place_eq_of_toValuationSubring_le
+theorem place_eq_of_toValuationSubring_le
     (v w : Place k F) (h : v.toValuationSubring ≤ w.toValuationSubring) : v = w :=
-  cotpk43_t3_place_eq_of_dedekind_le v.toValuationSubring inferInstance v w le_rfl h
+  place_eq_of_dedekind_le v.toValuationSubring inferInstance v w le_rfl h
 
 end DVRSandwich
 
-end Cotpk43T3
+end AlgebraicCurve.DVRSandwich
 
 /-! ## The separator and polar-approximation block (pin 5814–6110) -/
 
-namespace ModularCurve.GF24a9RRDx
+namespace AlgebraicCurve.PolarApproximation
 
-open AlgebraicCurve Cotpk43T3
+open AlgebraicCurve AlgebraicCurve.DVRSandwich
 
 section Toolkit
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
 /-- (pin 5814) `ord` is negation-invariant. -/
-theorem gf24a9r_ord_neg (v : Place K F) (g : F) : v.ord (-g) = v.ord g := by
+theorem ord_neg (v : Place K F) (g : F) : v.ord (-g) = v.ord g := by
   simp only [Place.ord, Valuation.map_neg]
 
 /-- (pin 5817) `ord` of a power. -/
-theorem gf24a9r_ord_pow (v : Place K F) (g : F) (m : ℕ) :
+theorem ord_pow (v : Place K F) (g : F) (m : ℕ) :
     v.ord (g ^ m) = (m : ℤ) * v.ord g := by
   rw [show (g ^ m : F) = g ^ (m : ℤ) from (zpow_natCast g m).symm, v.ord_zpow]
 
 /-- (pin 5821) `1 + g ≠ 0` when `g` has positive order. -/
-theorem gf24a9r_one_add_ne_zero_of_ord_pos (v : Place K F) {g : F}
+theorem one_add_ne_zero_of_ord_pos (v : Place K F) {g : F}
     (h : 0 < v.ord g) : (1 : F) + g ≠ 0 := by
   intro hcon
   have hg1 : g = -(1 : F) := by
     rw [add_comm] at hcon
     exact eq_neg_of_add_eq_zero_left hcon
-  have h0 : v.ord g = 0 := by rw [hg1, gf24a9r_ord_neg, v.ord_one]
+  have h0 : v.ord g = 0 := by rw [hg1, ord_neg, v.ord_one]
   omega
 
 /-- (pin 5830) The order of `1 + g` vanishes for positive-order `g`. -/
-theorem gf24a9r_ord_one_add_of_ord_pos (v : Place K F) {g : F} (hg : g ≠ 0)
+theorem ord_one_add_of_ord_pos (v : Place K F) {g : F} (hg : g ≠ 0)
     (h : 0 < v.ord g) : v.ord (1 + g) = 0 := by
   have hmin := v.ord_add_eq_min (f := (1 : F)) one_ne_zero hg
     (by rw [v.ord_one]; omega)
@@ -543,7 +552,7 @@ theorem gf24a9r_ord_one_add_of_ord_pos (v : Place K F) {g : F} (hg : g ≠ 0)
   rw [hmin, min_eq_left h.le]
 
 /-- (pin 5837) The order of `1 + g` is `ord g` for negative-order `g`. -/
-theorem gf24a9r_ord_one_add_of_ord_neg (v : Place K F) {g : F} (hg : g ≠ 0)
+theorem ord_one_add_of_ord_neg (v : Place K F) {g : F} (hg : g ≠ 0)
     (h : v.ord g < 0) : v.ord (1 + g) = v.ord g := by
   have hmin := v.ord_add_eq_min (f := (1 : F)) one_ne_zero hg
     (by rw [v.ord_one]; omega)
@@ -552,14 +561,14 @@ theorem gf24a9r_ord_one_add_of_ord_neg (v : Place K F) {g : F} (hg : g ≠ 0)
 
 /-- (pin 5844) Two distinct places are separated by an element positive at one and
 negative at the other. -/
-theorem gf24a9r_exists_ord_pos_ord_neg {w₁ w₂ : Place K F} (h : w₁ ≠ w₂) :
+theorem exists_ord_pos_ord_neg {w₁ w₂ : Place K F} (h : w₁ ≠ w₂) :
     ∃ u : F, u ≠ 0 ∧ 0 < w₁.ord u ∧ w₂.ord u < 0 := by
   have h12 : ¬(w₁.toValuationSubring ≤ w₂.toValuationSubring) := fun hle =>
-    h (cotpk43_t3_place_eq_of_toValuationSubring_le w₁ w₂ hle)
+    h (place_eq_of_toValuationSubring_le w₁ w₂ hle)
   have h21 : ¬(w₂.toValuationSubring ≤ w₁.toValuationSubring) := fun hle =>
-    h.symm (cotpk43_t3_place_eq_of_toValuationSubring_le w₂ w₁ hle)
-  obtain ⟨x, hx1, hx2⟩ := SetLike.not_le_iff_exists.mp h12
-  obtain ⟨y, hy2, hy1⟩ := SetLike.not_le_iff_exists.mp h21
+    h.symm (place_eq_of_toValuationSubring_le w₂ w₁ hle)
+  obtain ⟨x, hx1, hx2⟩ := not_le_iff_exists_mem_notMem.mp h12
+  obtain ⟨y, hy2, hy1⟩ := not_le_iff_exists_mem_notMem.mp h21
   have hx0 : x ≠ 0 := by rintro rfl; exact hx2 (zero_mem _)
   have hy0 : y ≠ 0 := by rintro rfl; exact hy1 (zero_mem _)
   have hx1o : 0 ≤ w₁.ord x := w₁.ord_nonneg_of_mem hx1
@@ -580,7 +589,7 @@ theorem gf24a9r_exists_ord_pos_ord_neg {w₁ w₂ : Place K F} (h : w₁ ≠ w�
 
 /-- (pin 5870) A finite set of places other than `w` is separated from `w` by one
 element positive at `w` and negative at all of them. -/
-theorem gf24a9r_exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : w ∉ S) :
+theorem exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : w ∉ S) :
     ∃ u : F, u ≠ 0 ∧ 0 < w.ord u ∧ ∀ w' ∈ S, w'.ord u < 0 := by
   classical
   revert hw
@@ -594,7 +603,7 @@ theorem gf24a9r_exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : 
     have hwa : w ≠ a := fun hcon => hw (hcon ▸ Finset.mem_insert_self a S')
     have hwS' : w ∉ S' := fun hcon => hw (Finset.mem_insert_of_mem hcon)
     obtain ⟨y, hy0, hyw, hyS'⟩ := ih hwS'
-    obtain ⟨z, hz0, hzw, hza⟩ := gf24a9r_exists_ord_pos_ord_neg hwa
+    obtain ⟨z, hz0, hzw, hza⟩ := exists_ord_pos_ord_neg hwa
     rcases lt_trichotomy (a.ord y) 0 with hneg | hzero | hpos
     ·
       refine ⟨y, hy0, hyw, fun w' hw' => ?_⟩
@@ -613,7 +622,7 @@ theorem gf24a9r_exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : 
         omega
       have hyr0 : y ^ r ≠ 0 := pow_ne_zero r hy0
       have hordeq : ∀ p : Place K F, p.ord (y ^ r * z) = (r : ℤ) * p.ord y + p.ord z :=
-        fun p => by rw [p.ord_mul hyr0 hz0, gf24a9r_ord_pow]
+        fun p => by rw [p.ord_mul hyr0 hz0, ord_pow]
       refine ⟨y ^ r * z, mul_ne_zero hyr0 hz0, ?_, fun w' hw' => ?_⟩
       · rw [hordeq w]
         have hnn : 0 ≤ (r : ℤ) * w.ord y := mul_nonneg (by omega) hyw.le
@@ -639,14 +648,14 @@ theorem gf24a9r_exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : 
         omega
       have hyr0 : y ^ r ≠ 0 := pow_ne_zero r hy0
       have hone : (1 : F) + y ^ r ≠ 0 :=
-        gf24a9r_one_add_ne_zero_of_ord_pos a
-          (by rw [gf24a9r_ord_pow]; exact mul_pos (by omega) hpos)
+        one_add_ne_zero_of_ord_pos a
+          (by rw [ord_pow]; exact mul_pos (by omega) hpos)
       have hordw : w.ord (1 + y ^ r) = 0 :=
-        gf24a9r_ord_one_add_of_ord_pos w hyr0
-          (by rw [gf24a9r_ord_pow]; exact mul_pos (by omega) hyw)
+        ord_one_add_of_ord_pos w hyr0
+          (by rw [ord_pow]; exact mul_pos (by omega) hyw)
       have horda : a.ord (1 + y ^ r) = 0 :=
-        gf24a9r_ord_one_add_of_ord_pos a hyr0
-          (by rw [gf24a9r_ord_pow]; exact mul_pos (by omega) hpos)
+        ord_one_add_of_ord_pos a hyr0
+          (by rw [ord_pow]; exact mul_pos (by omega) hpos)
       refine ⟨z * (1 + y ^ r), mul_ne_zero hz0 hone, ?_, fun w' hw' => ?_⟩
       · rw [w.ord_mul hz0 hone, hordw]
         omega
@@ -654,10 +663,10 @@ theorem gf24a9r_exists_separator (w : Place K F) (S : Finset (Place K F)) (hw : 
         · rw [w'.ord_mul hz0 hone, horda]
           omega
         · have hyneg : w'.ord (y ^ r) < 0 := by
-            rw [gf24a9r_ord_pow]
+            rw [ord_pow]
             exact mul_neg_of_pos_of_neg (by omega) (hyS' w' hw'S')
           have hordw' : w'.ord (1 + y ^ r) = (r : ℤ) * w'.ord y := by
-            rw [gf24a9r_ord_one_add_of_ord_neg w' hyr0 hyneg, gf24a9r_ord_pow]
+            rw [ord_one_add_of_ord_neg w' hyr0 hyneg, ord_pow]
           rw [w'.ord_mul hz0 hone, hordw']
           have h1 : w'.ord y ≤ -1 := by have := hyS' w' hw'S'; omega
           have h2 : (r : ℤ) * w'.ord y ≤ (r : ℤ) * (-1) :=
@@ -671,7 +680,7 @@ section RowB
 
 /-- (pin 5960) The polar approximation row is discharged unconditionally for a
 finite integral extension. -/
-theorem gf24a9r_cotraceFiberLocalizedPolarApprox
+theorem cotraceFiberLocalizedPolarApprox
     (K F : Type*) [Field K] [Field F] [Algebra K F]
     (E : Type*) [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
     [HasLocalResidue K E] [HasCanonicalLocalResidueKStar K E] [HasLocalResidue K F] [HasCanonicalLocalResidueKStar K F]
@@ -687,7 +696,7 @@ theorem gf24a9r_cotraceFiberLocalizedPolarApprox
     exact Submodule.zero_mem _
 
   obtain ⟨u, hu0, huw, huS⟩ :=
-    gf24a9r_exists_separator w ((v.fiber F).erase w) (Finset.notMem_erase w _)
+    exists_separator w ((v.fiber F).erase w) (Finset.notMem_erase w _)
 
   obtain ⟨r, hr1, hrB⟩ : ∃ r : ℕ, 1 ≤ r ∧ ∀ w' ∈ (v.fiber F).erase w,
       -(w'.ord (f * w'.differentialCoeff ωF)) < (r : ℤ) := by
@@ -708,12 +717,12 @@ theorem gf24a9r_cotraceFiberLocalizedPolarApprox
   have hr1' : (1 : ℤ) ≤ (r : ℤ) := by exact_mod_cast hr1
   have hur0 : u ^ r ≠ 0 := pow_ne_zero r hu0
   have hone : (1 : F) + u ^ r ≠ 0 :=
-    gf24a9r_one_add_ne_zero_of_ord_pos w
-      (by rw [gf24a9r_ord_pow]; exact mul_pos (by omega) huw)
+    one_add_ne_zero_of_ord_pos w
+      (by rw [ord_pow]; exact mul_pos (by omega) huw)
   have hinv0 : ((1 : F) + u ^ r)⁻¹ ≠ 0 := inv_ne_zero hone
   have hordw_one : w.ord (1 + u ^ r) = 0 :=
-    gf24a9r_ord_one_add_of_ord_pos w hur0
-      (by rw [gf24a9r_ord_pow]; exact mul_pos (by omega) huw)
+    ord_one_add_of_ord_pos w hur0
+      (by rw [ord_pow]; exact mul_pos (by omega) huw)
   refine ⟨f * ((1 : F) + u ^ r)⁻¹, ?_, ?_⟩
   ·
     have hdiff : f - f * ((1 : F) + u ^ r)⁻¹ = f * u ^ r * ((1 : F) + u ^ r)⁻¹ := by
@@ -739,7 +748,7 @@ theorem gf24a9r_cotraceFiberLocalizedPolarApprox
       rw [w.ord_mul (w.uniformizer_pow_ne_zero n) (mul_ne_zero hX0 hdc),
         w.ord_uniformizer_pow, w.ord_mul hX0 hdc,
         w.ord_mul (mul_ne_zero hf0 hur0) hinv0, w.ord_mul hf0 hur0,
-        w.ord_inv, hordw_one, gf24a9r_ord_pow]
+        w.ord_inv, hordw_one, ord_pow]
       have hru : (1 : ℤ) ≤ (r : ℤ) * w.ord u := by
         have huw1 : (1 : ℤ) ≤ w.ord u := by omega
         nlinarith [hr1', huw1]
@@ -758,10 +767,10 @@ theorem gf24a9r_cotraceFiberLocalizedPolarApprox
       rw [hre]
       have hfdc : f * w'.differentialCoeff ωF ≠ 0 := mul_ne_zero hf0 hdc
       have hurneg : w'.ord (u ^ r) < 0 := by
-        rw [gf24a9r_ord_pow]
+        rw [ord_pow]
         exact mul_neg_of_pos_of_neg (by omega) hu_neg
       have hordw' : w'.ord (1 + u ^ r) = (r : ℤ) * w'.ord u := by
-        rw [gf24a9r_ord_one_add_of_ord_neg w' hur0 hurneg, gf24a9r_ord_pow]
+        rw [ord_one_add_of_ord_neg w' hur0 hurneg, ord_pow]
       refine w'.mem_of_ord_nonneg (mul_ne_zero hfdc hinv0) ?_
       rw [w'.ord_mul hfdc hinv0, w'.ord_inv, hordw']
       have h1 : w'.ord u ≤ -1 := by omega
@@ -772,4 +781,4 @@ theorem gf24a9r_cotraceFiberLocalizedPolarApprox
 
 end RowB
 
-end ModularCurve.GF24a9RRDx
+end AlgebraicCurve.PolarApproximation

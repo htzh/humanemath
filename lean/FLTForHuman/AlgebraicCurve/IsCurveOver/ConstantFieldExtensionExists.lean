@@ -47,7 +47,6 @@ set_option autoImplicit false
 
 -- The pin's `haveI`/`letI` instance walls are transcribed literally; they carry
 -- instances typeclass search needs.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -200,7 +199,7 @@ theorem finiteDimensional_adjoin_incl :
   set E := IntermediateField.adjoin K' ({incl τ x} : Set F')
   have : Algebra.EssFiniteType K₀ F₀ := essFiniteType_of_fg ⟨x, hx, hfin⟩
   obtain ⟨s, hs⟩ := IntermediateField.fg_top K₀ F₀
-  haveI : Finite (incl τ '' (s : Set F₀)) := Set.Finite.to_subtype ((s.finite_toSet).image _)
+  have : Finite (incl τ '' (s : Set F₀)) := Set.Finite.to_subtype ((s.finite_toSet).image _)
   have hLfin : FiniteDimensional E (IntermediateField.adjoin E (incl τ '' (s : Set F₀))) :=
     IntermediateField.finiteDimensional_adjoin fun z hz => by
       obtain ⟨f, -, rfl⟩ := hz
@@ -290,9 +289,9 @@ theorem exists_constantFieldExtension_core (K₀ : Type u) (F₀ : Type v) (K' :
     by_contra hne
     have hS : aeval ((1 : K') ⊗ₜ[K₀] x) p ∈ S := ⟨p, mem_nonZeroDivisors_of_ne_zero hne, rfl⟩
     exact Set.disjoint_left.1 hPdisj hp hS
-  letI algF₀ : Algebra F₀ (CFExt P) := (incl (tau P)).toAlgebra
-  letI : SMul F₀ (CFExt P) := algF₀.toSMul
-  haveI tF₀ : IsScalarTower K₀ F₀ (CFExt P) :=
+  let algF₀ : Algebra F₀ (CFExt P) := (incl (tau P)).toAlgebra
+  let : SMul F₀ (CFExt P) := algF₀.toSMul
+  have tF₀ : IsScalarTower K₀ F₀ (CFExt P) :=
     IsScalarTower.of_algebraMap_eq fun k => (incl_algebraMap (tau P) k).symm
   refine ⟨CFExt P, inferInstance, inferInstance, algF₀, inferInstance, inferInstance, tF₀,
     ?_, ?_, ?_⟩
@@ -307,8 +306,8 @@ theorem hasCanonicalDivisor_of_charZero (K F : Type*) [Field K] [Field F] [Algeb
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     HasCanonicalDivisor (K := K) (F := F) := by
-  haveI : Algebra.EssFiniteType K F := essFiniteType_of_fg hfg
-  haveI : PerfectField K := PerfectField.ofCharZero
+  have : Algebra.EssFiniteType K F := essFiniteType_of_fg hfg
+  have : PerfectField K := PerfectField.ofCharZero
   exact AlgebraicCurve.hasCanonicalDivisor_of_isCurveOver (K := K) (F := F)
 
 theorem exists_constantFieldExtension (K₀ : Type u) (F₀ : Type v) (K' : Type w)
@@ -327,15 +326,15 @@ theorem exists_constantFieldExtension (K₀ : Type u) (F₀ : Type v) (K' : Type
   obtain ⟨F', _, _, _, _, _, _, htr, hfin', htop⟩ :=
     exists_constantFieldExtension_core K₀ F₀ K' hx hfin
 
-  haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap K₀ K').injective
-  haveI : CharZero F' := charZero_of_injective_algebraMap (algebraMap K' F').injective
+  have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K₀ K').injective
+  have : CharZero F' := charZero_of_injective_algebraMap (algebraMap K' F').injective
 
-  haveI : Algebra.IsSeparable (IntermediateField.adjoin K' ({algebraMap F₀ F' x} : Set F')) F' :=
+  have : Algebra.IsSeparable (IntermediateField.adjoin K' ({algebraMap F₀ F' x} : Set F')) F' :=
     inferInstance
-  haveI hC : IsCurveOver K' F' :=
+  have hC : IsCurveOver K' F' :=
     AlgebraicCurve.isCurveOver_of_transcendental_of_isSeparable K' F' (algebraMap F₀ F' x)
       htr hfin' inferInstance
-  haveI hK : HasCanonicalDivisor (K := K') (F := F') :=
+  have hK : HasCanonicalDivisor (K := K') (F := F') :=
     hasCanonicalDivisor_of_charZero K' F' ⟨algebraMap F₀ F' x, htr, hfin'⟩
   exact ⟨F', inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, hC, hK, ⟨algebraMap F₀ F' x, htr, hfin'⟩, htop⟩

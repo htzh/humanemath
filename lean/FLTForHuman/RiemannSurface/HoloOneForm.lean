@@ -16,8 +16,6 @@ public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -351,12 +349,14 @@ private lemma meromorphicAt_eventually_analyticAt_off_center {H : ℂ → ℂ} {
           rw [zpow_neg, zpow_natCast]
     _ = H w := by rw [inv_mul_cancel_left₀ (pow_ne_zero n hwc)]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 private lemma rd_eq_comp_local {g : X → ℂ} {P Q : X} {w : ℂ}
     (h : (φ Q).symm w ∈ (φ P).source) :
     rd g Q w = rd g P (φ P ((φ Q).symm w)) := by
   simp only [rd]
   rw [(φ P).left_inv h]
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Near a point, the analytic value of a meromorphic class agrees with the pointwise value
 of any representative. -/
 lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
@@ -405,6 +405,7 @@ lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
     evalAtPoint_mk_eq_of_analyticAt Q m hrdAn
   simpa [Q] using hval
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
     MeromorphicAt (fun z : ℂ => evalAtPoint ((φ P).symm z) f) (ctr P) := by
   classical
@@ -418,6 +419,7 @@ lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
     rw [hz]
   exact (MeromorphicAt.meromorphicAt_congr hnear').mpr (m.meromorphic P)
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 lemma meromorphicOrderAt_evalAtPoint_chart (P : X) (f : MeroField X) :
     meromorphicOrderAt (fun z : ℂ => evalAtPoint ((φ P).symm z) f) (ctr P) = orderAt P f := by
   classical
@@ -447,6 +449,7 @@ noncomputable def algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => evalAtPoint ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z) f
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 lemma meromorphicAt_algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     MeromorphicAt (algChartCoeff 𝒟 f i) z := by
@@ -479,6 +482,7 @@ lemma meromorphicAt_algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
     rw [(φ Q).left_inv hz']
   exact (MeromorphicAt.meromorphicAt_congr (hev.filter_mono nhdsWithin_le_nhds)).mp hcomp
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 lemma algChartCoeff_transition (𝒟 : ChartDiskCover X) (f : MeroField X) {i j : Fin 𝒟.n}
     {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     algChartCoeff 𝒟 f i z =
@@ -493,6 +497,7 @@ lemma algChartCoeff_transition (𝒟 : ChartDiskCover X) (f : MeroField X) {i j 
   simp only [algChartCoeff, hτ, Q]
   rw [(extChartAt 𝓘(ℂ) (𝒟.center j)).left_inv hQjsrc]
 
+omit [CompactSpace X] [ConnectedSpace X] in
 lemma algChartCoeff_analytic_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i)
     (hord : (0 : WithTop ℤ) ≤ orderAt ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z) f) :
@@ -525,6 +530,7 @@ lemma algChartCoeff_analytic_of_regular (𝒟 : ChartDiskCover X) (f : MeroField
   simp only [algChartCoeff]
   exact (hval (e.symm z') hzW).symm
 
+omit [CompactSpace X] [ConnectedSpace X] in
 lemma deriv_algChartCoeff_transition_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
     {i j : Fin 𝒟.n} {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j)
     (hreg : (0 : WithTop ℤ) ≤
@@ -580,6 +586,7 @@ noncomputable def algDifferentialCoeff (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => algChartCoeff 𝒟 c₀ i z * deriv (algChartCoeff 𝒟 t i) z
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 lemma algDifferentialCoeff_meromorphicAt (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     MeromorphicAt (algDifferentialCoeff 𝒟 c₀ t i) z := by
@@ -696,6 +703,7 @@ private lemma eventually_target_place (w : Place ℂ F) :
     ∀ᶠ z in placePf w, z ∈ (extChartAt 𝓘(ℂ, ℂ) w).target :=
   mem_nhdsWithin_of_mem_nhds (extChartAt_target_mem_nhds w)
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 private lemma eventually_differentiableAt_chartRead
     (hF : AlgebraicCurve.PrimitiveAlongProof.ChartCompatible F)
     (w : Place ℂ F) (f : F) :
@@ -741,6 +749,7 @@ private lemma deriv_chartRead_smul_gen
   rw [hz, chartRead_algebraMap]
   simp
 
+omit [IsCurveOver ℂ F] [T2Space (Place ℂ F)] in
 private lemma deriv_chartRead_one_gen (w : Place ℂ F) :
     deriv (w.chartRead (1 : F)) = 0 := by
   rw [chartRead_one]
@@ -984,6 +993,7 @@ private lemma evalAtPoint_chart_eventuallyEq_place_chartRead (P : X) (f : MeroFi
     _ = (placeAt R).evalAt f := (placeAt_evalAt_eq_evalAtPoint R hord).symm
     _ = (v.chartRead f) (placeChartOf v (toPlace R)) := hchartRead.symm
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Derivative of a chart coefficient in an arbitrary chart, expressed in the canonical
 chart at the underlying point off the centre. -/
 private lemma deriv_algChartCoeff_eventuallyEq_canonical (𝒟 : ChartDiskCover X)
@@ -1103,7 +1113,7 @@ private lemma meromorphicOrderAt_deriv_evalAtPoint_chart_eq_ordDifferential
   have hDt_ne : KaehlerDifferential.D ℂ (MeroField X) t ≠ 0 :=
     AlgebraicCurve.D_ne_zero_of_transcendental (K := ℂ) (F := MeroField X)
       (AlgebraicCurve.IsFunctionField.exists_transcendental (K := ℂ) (F := MeroField X)) ht
-  haveI hDC : v.DCoordGenerates :=
+  have hDC : v.DCoordGenerates :=
     AlgebraicCurve.dCoordGenerates_of_isCurveOver (K := ℂ) (F := MeroField X) v
   have ht_ne : t ≠ 0 := by
     intro h0
@@ -1320,6 +1330,7 @@ section AlgebraicBound
 
 variable [T2Space X] [CompactSpace X] [ConnectedSpace X]
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Order of a chart coefficient of a global meromorphic function in an inner chart. -/
 lemma meromorphicOrderAt_algChartCoeff_eq_orderAt (𝒟 : ChartDiskCover X)
     (f : MeroField X) (i : Fin 𝒟.n) {P : X}
@@ -1382,7 +1393,7 @@ lemma meromorphicOrderAt_algDifferentialCoeff_eq_ordDifferential (𝒟 : ChartDi
   have hDt_ne : KaehlerDifferential.D ℂ (MeroField X) t ≠ 0 :=
     AlgebraicCurve.D_ne_zero_of_transcendental (K := ℂ) (F := MeroField X)
       (AlgebraicCurve.IsFunctionField.exists_transcendental (K := ℂ) (F := MeroField X)) ht
-  haveI hDC : v.DCoordGenerates :=
+  have hDC : v.DCoordGenerates :=
     AlgebraicCurve.dCoordGenerates_of_isCurveOver (K := ℂ) (F := MeroField X) v
   have hc_mer : MeromorphicAt (algChartCoeff 𝒟 c₀ i) z0 :=
     meromorphicAt_algChartCoeff 𝒟 c₀ i hz0
@@ -1446,6 +1457,7 @@ noncomputable def ratioCoeff (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => η.coeff i z * (algDifferentialCoeff 𝒟 c₀ t i z)⁻¹
 
+omit [CompactSpace X] [ConnectedSpace X] in
 /-- The quotient coefficients agree at regular overlap points. -/
 private lemma ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (η : HoloOneForm 𝒟) {i j : Fin 𝒟.n} {z : ℂ}
@@ -1475,6 +1487,7 @@ private lemma ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
 noncomputable def chartIndex (𝒟 : ChartDiskCover X) (P : X) : Fin 𝒟.n :=
   Classical.choose (𝒟.exists_mem_innerDisk P)
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 lemma mem_chartIndex (𝒟 : ChartDiskCover X) (P : X) :
     P ∈ (𝒟.innerDisk (chartIndex 𝒟 P) : Set X) :=
   Classical.choose_spec (𝒟.exists_mem_innerDisk P)
@@ -1814,17 +1827,17 @@ theorem HoloOneForm.finrank_le_genus (𝒟 : ChartDiskCover X) :
     have hsub : Φ (η - ξ) = 0 := by rw [map_sub, h, sub_self]
     have h0 : η - ξ = 0 := hker (η - ξ) hsub
     exact sub_eq_zero.mp h0
-  haveI : Nonempty (Place ℂ (MeroField X)) :=
+  have : Nonempty (Place ℂ (MeroField X)) :=
     ⟨placeAt (Classical.arbitrary X)⟩
   have hpair : FunctionFieldRiemannRoch ℂ (MeroField X) ∧
       ConstantsAreBase ℂ (MeroField X) :=
     riemannRoch_and_constantsAreBase (K := ℂ) (F := MeroField X)
-  haveI hL0 : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ (MeroField X))) := by
+  have hL0 : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ (MeroField X))) := by
     have h : LSpace (0 : Divisor ℂ (MeroField X)) =
         LinearMap.range (Algebra.linearMap ℂ (MeroField X)) := hpair.2
     rw [h]
     infer_instance
-  haveI hfinK : FiniteDimensional ℂ (riemannRochSpace K) :=
+  have hfinK : FiniteDimensional ℂ (riemannRochSpace K) :=
     AlgebraicCurve.finiteDimensional_lSpace (K := ℂ) (F := MeroField X) K
   have hle := LinearMap.finrank_le_finrank_of_injective (f := Φ) hinj
   have hell : ell K = AlgebraicCurve.genus ℂ (MeroField X) :=

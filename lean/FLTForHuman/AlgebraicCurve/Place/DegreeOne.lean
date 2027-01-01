@@ -66,7 +66,6 @@ public import Mathlib.SetTheory.Cardinal.Basic
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -81,9 +80,9 @@ theorem isAlgebraic_adjoin_of_transcendental {K F : Type*} [Field K] [Field F] [
   have halg : Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F := inferInstance
   have hx : Transcendental K x := by
     intro hxalg
-    haveI : Algebra.IsAlgebraic K (IntermediateField.adjoin K ({x} : Set F)) :=
+    have : Algebra.IsAlgebraic K (IntermediateField.adjoin K ({x} : Set F)) :=
       IntermediateField.isAlgebraic_adjoin_simple hxalg.isIntegral
-    haveI : Algebra.IsAlgebraic K F :=
+    have : Algebra.IsAlgebraic K F :=
       Algebra.IsAlgebraic.trans K (IntermediateField.adjoin K ({x} : Set F)) F
     exact ht (Algebra.IsAlgebraic.isAlgebraic t)
 
@@ -151,7 +150,7 @@ private theorem surjective_algebraMap_residueField {K F : Type*} [Field K] [Fiel
   ·
 
     have ht : Transcendental K (y : F) := halg
-    haveI := AlgebraicCurve.isAlgebraic_adjoin_of_transcendental t ht
+    have := AlgebraicCurve.isAlgebraic_adjoin_of_transcendental t ht
     by_contra hcon
     simp only [not_exists] at hcon
     have hunit : ∀ c : K, w.toValuationSubring.valuation ((y : F) - algebraMap K F c) = 1 := by
@@ -183,7 +182,7 @@ theorem Place.deg_eq_one_of_isAlgebraic_adjoin {K F : Type*} [Field K] [Field F]
     [IsAlgClosed K] (t : F)
     [Algebra.IsAlgebraic (IntermediateField.adjoin K ({t} : Set F)) F] (w : Place K F) :
     w.deg = 1 := by
-  haveI : Module.Finite K w.ResidueField :=
+  have : Module.Finite K w.ResidueField :=
     Module.Finite.of_surjective (Algebra.linearMap K w.ResidueField)
       (surjective_algebraMap_residueField t w)
   exact w.deg_eq_one_of_isAlgClosed_of_finite
@@ -206,7 +205,7 @@ theorem Place.isRational_of_isAlgClosed {K F : Type*} [Field K] [IsAlgClosed K] 
   -- the ℙ¹ step: the module's own engine at `t = RatFunc.X`, whose `K`-adjoin is everything
   -- (the pin takes it from `RationalFunctionField.deg_eq_one_of_isAlgClosed`)
   have hu : u.IsRational := by
-    haveI : Algebra.IsAlgebraic (IntermediateField.adjoin K ({RatFunc.X} : Set (RatFunc K)))
+    have : Algebra.IsAlgebraic (IntermediateField.adjoin K ({RatFunc.X} : Set (RatFunc K)))
         (RatFunc K) := by
       rw [RatFunc.adjoin_X]
       infer_instance

@@ -37,9 +37,7 @@ set_option autoImplicit false
 
 -- The statements keep the pin's primed `Ideal.inertiaDeg'` text; the proofs use
 -- v4.34's names, which are deprecated but exact transcriptions.
-set_option linter.deprecated false
 
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -55,7 +53,7 @@ theorem sum_ramificationIndex_mul_inertiaDeg_fiberOver {K F F' : Type*} [Field K
     ∑ w ∈ v.fiberOver F', (w.ramificationIndex F : ℤ) * (w.inertiaDeg F : ℤ) =
       (Module.finrank F F' : ℤ) := by
   classical
-  haveI hfin : Fintype ↥((IsLocalRing.maximalIdeal v.toValuationSubring).primesOver
+  have hfin : Fintype ↥((IsLocalRing.maximalIdeal v.toValuationSubring).primesOver
       (integralClosureAt F' v)) :=
     (IsDedekindDomain.coe_primesOverFinset (maximalIdeal_ne_bot v) (integralClosureAt F' v)) ▸
       (IsDedekindDomain.primesOverFinset (IsLocalRing.maximalIdeal v.toValuationSubring)
@@ -110,13 +108,10 @@ theorem sum_ramificationIndex_mul_inertiaDeg_fiberOver {K F F' : Type*} [Field K
   ·
     intro w hw
     have hwr := (mem_fiberOver v).mp hw
-    haveI : (fiberCenter F' v hwr).asIdeal.LiesOver
+    have : (fiberCenter F' v hwr).asIdeal.LiesOver
         (IsLocalRing.maximalIdeal v.toValuationSubring) := fiberCenter_liesOver hwr
     rw [ramificationIndex_eq_ramificationIdx_fiberCenter hwr,
-      inertiaDeg_eq_inertiaDeg_fiberCenter hwr,
-      Ideal.ramificationIdx'_eq_ramificationIdx (IsLocalRing.maximalIdeal v.toValuationSubring)
-        (fiberCenter F' v hwr).asIdeal (maximalIdeal_ne_bot v),
-      Ideal.inertiaDeg'_eq_inertiaDeg _ _]
+      inertiaDeg_eq_inertiaDeg_fiberCenter hwr]
 
 theorem sum_ramificationIndex_mul_inertiaDeg_le_finrank {K F F' : Type*} [Field K] [Field F]
     [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
@@ -137,7 +132,7 @@ form and drops that one, whose five call sites take this name. -/
 theorem inertiaDeg_pos_of_finiteDimensional {K F F' : Type*} [Field K] [Field F] [Field F']
     [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F'] [FiniteDimensional F F']
     (w : Place K F') : 0 < w.inertiaDeg F := by
-  haveI := finite_residueField_of_finiteDimensional (F := F) w
+  have := finite_residueField_of_finiteDimensional (F := F) w
   exact Module.finrank_pos
 
 /-- The pin's weaker `Place.inertiaDeg_pos` node: a one-line consequence of the strong

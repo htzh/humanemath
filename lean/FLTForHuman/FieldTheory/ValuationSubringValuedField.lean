@@ -195,7 +195,6 @@ set_option autoImplicit false
 -- `tensorProduct_exists_primitive_factor` opens its proof by restating the statement's `letI` (the
 -- `Algebra K A` instance built from the section `σ`): that instance is load-bearing — it feeds every
 -- `⊗ₜ[K]`, `LinearEquiv.rTensor` and `Module.Basis` below — so the pin's `letI` is kept as written.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -976,7 +975,6 @@ open IsLocalRing TensorProduct
 -- The `Ψ` line of this row's *statement* binds `f`/`a` and only uses them through `mul_comm _ _`;
 -- the wire spells them `f`/`a` (they cannot be `_`-prefixed without a `check_port` mismatch), and the
 -- pin is silent only because `P2M/Util.lean` turns this linter off globally.
-set_option linter.unusedVariables false in
 theorem tensorProduct_exists_primitive_factor
     (K F K' : Type*) [Field K] [CommRing F] [Nontrivial F] [NoZeroDivisors F]
     [Field K'] [Algebra K F] [Algebra K K']
@@ -988,13 +986,13 @@ theorem tensorProduct_exists_primitive_factor
       { toRingHom := (algebraMap K F).comp σ
         commutes' := fun c ↦ congrArg (algebraMap K F) (hsec c) }
     let Ψ : TensorProduct K F A →ₐ[K] F :=
-      Algebra.TensorProduct.lift (AlgHom.id K F) hσAlg (fun f a ↦ mul_comm _ _)
+      Algebra.TensorProduct.lift (AlgHom.id K F) hσAlg (fun _f _a ↦ mul_comm _ _)
     ∀ z : TensorProduct K F A, z ≠ 0 →
       ∃ a : A, a ≠ 0 ∧ ∃ z' : TensorProduct K F A,
         z = ((1 : F) ⊗ₜ[K] a) * z' ∧ Ψ z' ≠ 0 
 := by
   classical
-  letI : Algebra K A := ((algebraMap K K').codRestrict A.toSubring hK).toAlgebra
+  let : Algebra K A := ((algebraMap K K').codRestrict A.toSubring hK).toAlgebra
   intro hσAlg Ψ z hz
   let e := Module.Basis.ofVectorSpace K F
   let eqv : TensorProduct K F A ≃ₗ[K] _ →₀ A :=

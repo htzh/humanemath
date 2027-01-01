@@ -19,8 +19,6 @@ public import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter Metric

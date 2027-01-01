@@ -66,10 +66,8 @@ set_option autoImplicit false
 -- the one bridge `Ideal.inertiaDeg'_eq_inertiaDeg` whose new form does not fit.
 -- All ten norm-block declarations are `private`, so the checker never sees them
 -- (SET-2 §1.5, `TOPIC-t9-transcendence.md` §3).
-set_option linter.deprecated false
 
 -- The pin's `haveI`/`letI` walls are kept literal (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -191,13 +189,12 @@ variable {v : Place K F} {w : Place K F'}
 private theorem relNorm_fiberCenter (hw : w.restrict F = v) :
     Ideal.relNorm v.toValuationSubring (fiberCenter F' v hw).asIdeal
       = IsLocalRing.maximalIdeal v.toValuationSubring ^ w.inertiaDeg F := by
-  haveI : (fiberCenter F' v hw).asIdeal.IsMaximal :=
+  have : (fiberCenter F' v hw).asIdeal.IsMaximal :=
     (fiberCenter F' v hw).isPrime.isMaximal (fiberCenter F' v hw).ne_bot
-  haveI : (fiberCenter F' v hw).asIdeal.LiesOver
+  have : (fiberCenter F' v hw).asIdeal.LiesOver
       (IsLocalRing.maximalIdeal v.toValuationSubring) := fiberCenter_liesOver hw
   rw [Ideal.relNorm_eq_pow_of_isMaximal (fiberCenter F' v hw).asIdeal
-    (IsLocalRing.maximalIdeal v.toValuationSubring), inertiaDeg_eq_inertiaDeg_fiberCenter hw,
-    Ideal.inertiaDeg'_eq_inertiaDeg]
+    (IsLocalRing.maximalIdeal v.toValuationSubring), inertiaDeg_eq_inertiaDeg_fiberCenter hw]
 
 omit [CharZero F] in
 
@@ -205,7 +202,7 @@ theorem count_normalizedFactors_span_singleton
     (hw : w.restrict F = v) {c : integralClosureAt F' v} (hc : c ≠ 0) :
     (normalizedFactors (Ideal.span {c})).count (fiberCenter F' v hw).asIdeal
       = (w.ord (algebraMap (integralClosureAt F' v) F' c)).toNat := by
-  haveI : (fiberCenter F' v hw).asIdeal.IsPrime := (fiberCenter F' v hw).isPrime
+  have : (fiberCenter F' v hw).asIdeal.IsPrime := (fiberCenter F' v hw).isPrime
 
   have hord0 : 0 ≤ w.ord (algebraMap (integralClosureAt F' v) F' c) :=
     w.ord_nonneg_of_mem (forall_mem_of_restrict_eq hw c)
@@ -234,7 +231,7 @@ private theorem relNorm_span_singleton {c : integralClosureAt F' v}
     rw [Multiset.mem_toFinset] at hQ
     have hQprime : Prime Q := UniqueFactorizationMonoid.prime_of_normalized_factor Q hQ
     have hQbot : Q ≠ ⊥ := hQprime.ne_zero
-    haveI : Q.IsPrime := Ideal.isPrime_of_prime hQprime
+    have : Q.IsPrime := Ideal.isPrime_of_prime hQprime
     exact ⟨placeOfPrime ⟨Q, inferInstance, hQbot⟩, restrict_placeOfPrime _,
       congrArg HeightOneSpectrum.asIdeal (fiberCenter_placeOfPrime
         (⟨Q, inferInstance, hQbot⟩ : HeightOneSpectrum (integralClosureAt F' v)))⟩
@@ -259,15 +256,15 @@ private theorem relNorm_span_singleton {c : integralClosureAt F' v}
           rw [map_prod]
           exact Finset.prod_congr rfl fun Q _ => map_pow _ Q _
     _ = ∏ Q ∈ S.toFinset, IsLocalRing.maximalIdeal v.toValuationSubring
-          ^ ((IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg' Q * S.count Q) := by
+          ^ (Q.inertiaDeg v.toValuationSubring * S.count Q) := by
           refine Finset.prod_congr rfl fun Q hQ => ?_
           obtain ⟨w', hw', rfl⟩ := hfactor Q hQ
           rw [relNorm_fiberCenter hw', ← pow_mul, inertiaDeg_eq_inertiaDeg_fiberCenter hw']
     _ = IsLocalRing.maximalIdeal v.toValuationSubring
           ^ (∑ Q ∈ S.toFinset,
-              (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg' Q * S.count Q) :=
+              Q.inertiaDeg v.toValuationSubring * S.count Q) :=
           Finset.prod_pow_eq_pow_sum S.toFinset
-            (fun Q => (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg' Q * S.count Q)
+            (fun Q => Q.inertiaDeg v.toValuationSubring * S.count Q)
             (IsLocalRing.maximalIdeal v.toValuationSubring)
     _ = IsLocalRing.maximalIdeal v.toValuationSubring
           ^ (∑ w ∈ v.fiberOver F',
@@ -276,16 +273,15 @@ private theorem relNorm_span_singleton {c : integralClosureAt F' v}
 
           calc
             ∑ Q ∈ S.toFinset,
-                (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg' Q * S.count Q
+                Q.inertiaDeg v.toValuationSubring * S.count Q
                 = ∑ Q ∈ T,
-                    (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg' Q
+                    Q.inertiaDeg v.toValuationSubring
                       * S.count Q := by
                   refine Finset.sum_subset hsub fun Q _ hQ => ?_
                   rw [Multiset.count_eq_zero_of_notMem
                     (fun h => hQ (Multiset.mem_toFinset.mpr h)), mul_zero]
             _ = ∑ w' ∈ (v.fiberOver F').attach,
-                  (IsLocalRing.maximalIdeal v.toValuationSubring).inertiaDeg'
-                      (fiberCenter F' v ((mem_fiberOver v).mp w'.2)).asIdeal
+                  ((fiberCenter F' v ((mem_fiberOver v).mp w'.2)).asIdeal).inertiaDeg v.toValuationSubring
                     * S.count (fiberCenter F' v ((mem_fiberOver v).mp w'.2)).asIdeal := by
                   rw [hT, Finset.sum_image hinj]
             _ = ∑ w' ∈ (v.fiberOver F').attach, (w'.1.inertiaDeg F
@@ -373,10 +369,10 @@ private theorem pushforwardNormFormula_of_finiteDimensional :
           rw [Finsupp.notMem_support_iff.mp hw, zero_mul, ite_self]
     _ = ∑ w ∈ v.fiberOver F', (if w.restrict F = v then D w * (w.inertiaDeg F : ℤ) else 0) := by
           refine (Finset.sum_subset Finset.subset_union_right fun w _ hw => ?_).symm
-          rw [if_neg fun h => hw ((Place.mem_fiberOver v).mpr h)]
+          rw [ite_eq_right fun h => hw ((Place.mem_fiberOver v).mpr h)]
     _ = ∑ w ∈ v.fiberOver F', (w.inertiaDeg F : ℤ) * w.ord f := by
           refine Finset.sum_congr rfl fun w hw => ?_
-          rw [if_pos ((Place.mem_fiberOver v).mp hw), hD w, mul_comm]
+          rw [ite_eq_left ((Place.mem_fiberOver v).mp hw), hD w, mul_comm]
 
 /-- The norm formula for the pushforward of a divisor along a finite separable
 extension: `ord_v (N_{F'/F} f) = ∑_{w | v} [κ(w):κ(v)] · ord_w f`.
@@ -440,7 +436,7 @@ theorem hasPrincipalDivisors_of_finiteDimensional_ratFunc (K : Type*) [Field K] 
     (F' : Type*) [Field F'] [Algebra K F'] [Algebra (RatFunc K) F']
     [IsScalarTower K (RatFunc K) F'] [FiniteDimensional (RatFunc K) F'] :
     HasPrincipalDivisors K F' := by
-  haveI : CharZero (RatFunc K) :=
+  have : CharZero (RatFunc K) :=
     charZero_of_injective_algebraMap (algebraMap K (RatFunc K)).injective
   constructor
   intro f hf
@@ -464,19 +460,19 @@ theorem hasPrincipalDivisors_of_transcendental (K : Type*) [Field K] [CharZero K
   classical
   let e : RatFunc K ≃ₐ[K] ↥(IntermediateField.adjoin K ({x} : Set F)) :=
     RatFunc.algEquivOfTranscendental x hx
-  letI : Algebra (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) :=
+  let : Algebra (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) :=
     e.toAlgHom.toRingHom.toAlgebra
-  letI : Algebra (RatFunc K) F :=
+  let : Algebra (RatFunc K) F :=
     ((algebraMap (↥(IntermediateField.adjoin K ({x} : Set F))) F).comp e.toAlgHom.toRingHom).toAlgebra
-  haveI : IsScalarTower (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) F :=
+  have : IsScalarTower (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) F :=
     IsScalarTower.of_algebraMap_eq fun q => rfl
-  haveI : IsScalarTower K (RatFunc K) F := IsScalarTower.of_algebraMap_eq fun r => by
+  have : IsScalarTower K (RatFunc K) F := IsScalarTower.of_algebraMap_eq fun r => by
     show algebraMap K F r = algebraMap (↥(IntermediateField.adjoin K ({x} : Set F))) F (e (algebraMap K (RatFunc K) r))
     rw [AlgEquiv.commutes]
     exact IsScalarTower.algebraMap_apply K (↥(IntermediateField.adjoin K ({x} : Set F))) F r
-  haveI : Module.Finite (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) :=
+  have : Module.Finite (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F))) :=
     Module.Finite.of_surjective (Algebra.linearMap (RatFunc K) (↥(IntermediateField.adjoin K ({x} : Set F)))) e.surjective
-  haveI : FiniteDimensional (RatFunc K) F := Module.Finite.trans (↥(IntermediateField.adjoin K ({x} : Set F))) F
+  have : FiniteDimensional (RatFunc K) F := Module.Finite.trans (↥(IntermediateField.adjoin K ({x} : Set F))) F
   exact hasPrincipalDivisors_of_finiteDimensional_ratFunc K F
 
 /-! ## The `adjoin` form -/
@@ -519,12 +515,12 @@ theorem hasPrincipalDivisors_adjoin (x : LF) (hx : Transcendental K x) (T : Fins
       rw [← he (e.symm b), AlgEquiv.apply_symm_apply]
     exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom A F LF) Subtype.val_injective).mp h1
 
-  haveI : FiniteDimensional A F := by
+  have : FiniteDimensional A F := by
     set T' : Set F := (fun t : T => (⟨(t : LF), hTF t t.2⟩ : F)) '' Set.univ with hT'
-    haveI : Finite T' := Set.Finite.to_subtype ((Set.finite_univ).image _)
+    have : Finite T' := Set.Finite.to_subtype ((Set.finite_univ).image _)
     have hT'int : ∀ y ∈ T', IsIntegral A y := by
       rintro _ ⟨t, -, rfl⟩; exact hint t t.2
-    haveI : FiniteDimensional A (IntermediateField.adjoin A T') :=
+    have : FiniteDimensional A (IntermediateField.adjoin A T') :=
       IntermediateField.finiteDimensional_adjoin hT'int
 
     have htop : IntermediateField.adjoin A T' = ⊤ := by

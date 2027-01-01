@@ -7,10 +7,10 @@ This is set 3.1a of phase 3: the `kw_ffgc_*` completion-comap API — the ring h
 `Place.adicCompletionComap` from the completion at the restricted place to the
 completion at the place, its integrality, algebra, finite-dimensionality and
 trace instances, the rank-one absolute value — together with the two
-residue-completion facts `kwHgfV352_*` and the `ModularCurve.Tate`
+residue-completion facts `kwHgfV352_*` and the `AlgebraicCurve.Tate`
 constant-field embedding.  The later phases (the ℙ¹ core of 3.2 and the K ending
 of 3.6) run over this layer; the V2 construction of set 3.1b does **not** (its
-carrier `lg37_completion` is mathlib's `AdicCompletion` at `v.toValuationSubring`,
+carrier `localCompletion` is mathlib's `AdicCompletion` at `v.toValuationSubring`,
 and it names no `kw_ffgc_*`/`kwHgfV352_*`/`adicCompletion*` declaration — see
 `AUDIT-mathlib-p3-1.md` §4/§5 R2).
 
@@ -48,7 +48,8 @@ module
 public import FLTForHuman.AlgebraicCurve.Defs.Place
 public import FLTForHuman.AlgebraicCurve.Defs.Divisor
 public import FLTForHuman.AlgebraicCurve.Defs.PushPull
-public import Mathlib.RingTheory.DedekindDomain.AdicValuation
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Completion
+public import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import Mathlib.RingTheory.Valuation.Discrete.RankOne
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
 public import Mathlib.Topology.Algebra.Valued.ValuationTopology
@@ -129,7 +130,7 @@ theorem uniformContinuous_withValMapAlgebraMap :
   have hγ0 : (ValueGroup₀.embedding (γ.val) : ℤᵐ⁰) ≠ 0 :=
     (γ.isUnit.map ValueGroup₀.embedding).ne_zero
   have hc0 : min (ValueGroup₀.embedding γ.val) (1 : ℤᵐ⁰) ≠ 0 :=
-    (lt_min (zero_lt_iff.mpr hγ0) zero_lt_one).ne'
+    (lt_min (pos_iff_ne_zero.mpr hγ0) zero_lt_one).ne'
 
   obtain ⟨x₀, hx₀⟩ :=
     (W.restrict F).heightOneSpectrum.valuation_surjective F
@@ -149,7 +150,7 @@ theorem uniformContinuous_withValMapAlgebraMap :
 
   calc Valued.v x ^ W.ramificationIndex F
       ≤ Valued.v x ^ 1 :=
-        pow_le_pow_right_of_le_one' (hx.trans_le (min_le_right _ _)).le
+        pow_le_pow_right_of_le_one (hx.trans_le (min_le_right _ _)).le
           (W.ramificationIndex_pos (F := F))
     _ = Valued.v x := pow_one _
     _ < ValueGroup₀.embedding γ.val := hx.trans_le (min_le_left _ _)
@@ -211,7 +212,7 @@ theorem valued_adicCompletionComap (x : (W.restrict F).adicCompletion) :
           (IsDedekindDomain.HeightOneSpectrum.adicCompletion.continuous_ofCompletion F _)).pow _)
   | ih a =>
     rw [adicCompletionComap_coe]
-    simp only [IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_ofCompletion,
+    simp only [IsDedekindDomain.HeightOneSpectrum.adicCompletion.valued_ofCompletion_apply,
       Valued.valuedCompletion_apply]
     exact valued_withValMapAlgebraMap F W a
 
@@ -241,7 +242,7 @@ theorem adicCompletionComap_mem_integers
     adicCompletionComap F W x ∈ W.adicCompletionIntegers := by
   rw [HeightOneSpectrum.mem_adicCompletionIntegers] at hx ⊢
   rw [valued_adicCompletionComap]
-  exact pow_le_one' hx _
+  exact pow_le_one hx _
 
 def adicCompletionComapIntegers :
     (W.restrict F).adicCompletionIntegers →+* W.adicCompletionIntegers :=
@@ -427,7 +428,7 @@ instance finiteDimensional_adicCompletion [FiniteDimensional F F'] :
   exact Module.Finite.of_surjective (completionLinearCombination F W b) (by
     rw [← Set.range_eq_univ, ← LinearMap.coe_range,
       ← (LinearMap.range
-          (completionLinearCombination F W b)).closed_of_finiteDimensional.closure_eq]
+          (completionLinearCombination F W b)).isClosed_of_finiteDimensional.closure_eq]
     exact (denseRange_completionLinearCombination F W b).closure_range)
 
 end FiniteDimensional
@@ -458,7 +459,6 @@ end AlgebraicCurve.Place
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option synthInstance.maxHeartbeats 800000
-set_option linter.unusedSectionVars false
 
 open AlgebraicCurve AlgebraicCurve.Place IsDedekindDomain
 
@@ -520,14 +520,13 @@ end AlgebraicCurve
 set_option autoImplicit false
 set_option maxHeartbeats 1600000
 set_option synthInstance.maxHeartbeats 800000
-set_option linter.unusedSectionVars false
 
 open AlgebraicCurve AlgebraicCurve.Place LinearMap Submodule
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum IsLocalRing
 
 noncomputable section
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section PoleWindowShift
 
@@ -550,6 +549,6 @@ instance instAlgebraKAdicCompletionIntegers : Algebra K u.adicCompletionIntegers
 
 end PoleWindowShift
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end

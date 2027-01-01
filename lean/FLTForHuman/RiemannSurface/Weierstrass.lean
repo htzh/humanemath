@@ -51,8 +51,6 @@ public import FLTForHuman.RiemannSurface.EulerCharacteristic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -133,6 +131,7 @@ section RiemannRochSteps
 
 variable {F : Type} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
+omit [IsFunctionField ℂ F] in
 /-- The coefficient of `n • pointDivisor P` at a place. -/
 lemma nsmul_pointDivisor_apply (n : ℕ) (P q : Place ℂ F) :
     (n • pointDivisor P) q = if q = P then (n : ℤ) else 0 := by
@@ -148,6 +147,7 @@ lemma degree_nsmul_pointDivisor (n : ℕ) (P : Place ℂ F) :
     IsCurveOver.deg_eq_one_of_isAlgClosed P]
   simp
 
+omit [IsFunctionField ℂ F] in
 lemma nsmul_pointDivisor_sub_one (n : ℕ) (hn : 1 ≤ n) (P : Place ℂ F) :
     n • pointDivisor P - pointDivisor P = (n - 1) • pointDivisor P := by
   have hn' : n = (n - 1) + 1 := (Nat.sub_add_cancel hn).symm
@@ -160,6 +160,7 @@ lemma nsmul_pointDivisor_sub_one (n : ℕ) (hn : 1 ≤ n) (P : Place ℂ F) :
         = ((n - 1) • pointDivisor P + pointDivisor P) - pointDivisor P := by rw [h]
     _ = (n - 1) • pointDivisor P := by abel
 
+omit [IsFunctionField ℂ F] in
 lemma nsmul_pointDivisor_mono {m n : ℕ} (hmn : m ≤ n) (P : Place ℂ F) :
     m • pointDivisor P ≤ n • pointDivisor P := by
   rw [Finsupp.le_def]
@@ -238,7 +239,7 @@ lemma mem_weierstrassSemigroup_iff_ell_step (n : ℕ) (hn : 1 ≤ n) (P : Place 
           Module.finrank ℂ (LSpace ((n - 1) • pointDivisor P))
         rw [heq]
       exact hell_ne heq'
-    obtain ⟨f, hf_n, hf_prev⟩ := SetLike.not_le_iff_exists.mp hnot
+    obtain ⟨f, hf_n, hf_prev⟩ := not_le_iff_exists_mem_notMem.mp hnot
     have hf0 : f ≠ 0 := by
       intro h0
       apply hf_prev
@@ -540,9 +541,9 @@ theorem weierstrassGaps_card_le_genus_of_eulerStep (P : Place ℂ F)
     have h1 : 1 ≤ n := (Finset.mem_Icc.mp hn).1
     have hle2 : n ≤ 2 * g := (Finset.mem_Icc.mp hn).2
     have hn1 : n - 1 + 1 = n := Nat.sub_add_cancel h1
-    haveI : FiniteDimensional ℂ (CechH1 (divisorSheaf ((n - 1) • pointDivisor P))
+    have : FiniteDimensional ℂ (CechH1 (divisorSheaf ((n - 1) • pointDivisor P))
         (fixedPrincipalCover P)) := hFin (n - 1) (by omega)
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (CechH1 (divisorSheaf (((n - 1) + 1) • pointDivisor P))
           (fixedPrincipalCover P)) := by
       rw [hn1]

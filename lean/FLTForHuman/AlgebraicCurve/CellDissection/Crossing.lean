@@ -42,7 +42,7 @@ Three declaration-level deviations from the pin, none of them a change of statem
 * the pin's `bdry_not_mem_interior` reads the two loop identities off the landed
   `CellPeriods.norm_γ_sub_c`/`r_arg_γ` instead of the pin's `CellPeriods` copies.
 
-Adapted to Lean `v4.34.0`: the pin's `dif_pos` is `dite_eq_left` (deprecated in this
+Adapted to Lean `v4.34.0`: the pin's `dite_eq_left` is `dite_eq_left` (deprecated in this
 toolchain); `intervalIntegral.sum_integral_adjacent_intervals` is written with its namespace.
 No binder in the pin's file is named `π` (it uses `π` only as the term `Real.pi`), so the work
 order's `π → pi` rule finds no site; `I` is the imaginary unit throughout.

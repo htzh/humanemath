@@ -6,7 +6,6 @@ public import FLTForHuman.RiemannSurface.HoloOneForm
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -35,10 +34,12 @@ noncomputable def pullbackCover (φ : Y → X) (hφ : Continuous φ) (𝒰 : Fin
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hy
     exact Opens.mem_iSup.mpr ⟨i, hi⟩
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ, ℂ) ω Y] in
 @[simp]
 lemma pullbackCover_n (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) :
     (pullbackCover φ hφ 𝒰).n = 𝒰.n := rfl
 
+omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ, ℂ) ω Y] in
 @[simp]
 lemma pullbackCover_U (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) (i : Fin 𝒰.n) :
     ((pullbackCover φ hφ 𝒰).U i : Set Y) = φ ⁻¹' (𝒰.U i : Set X) := rfl
@@ -64,6 +65,7 @@ noncomputable def holoPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) �
     have hmem : φ z.1 ∈ U := z.2
     rw [dite_eq_left hmem]⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω Y] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma holoPullback_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (f : Holo (X := X) U)
@@ -80,12 +82,14 @@ noncomputable def unitHoloPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(�
     change MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fun y => gPull.1 y)
     exact gPull.2⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω Y] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
 lemma unitHoloPullback_toMul_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (g : UnitHolo (X := X) U)
     (y : (⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩ : Opens Y)) :
     ((unitHoloPullback φ hφ U g).toMul.1 y : ℂ) = (g.toMul.1 ⟨φ y.1, y.2⟩ : ℂ) := rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω Y] in
 private lemma unitHolo_extY {U : Opens Y} {g h : UnitHolo (X := Y) U}
     (H : ∀ y : U, (g.toMul.1 y : ℂ) = (h.toMul.1 y : ℂ)) : g = h := by
   apply Additive.ext
@@ -182,10 +186,13 @@ noncomputable def innerCover (𝒟 : ChartDiskCover X) : FiniteCover X where
     obtain ⟨i, hi⟩ := 𝒟.exists_mem_innerDisk x
     exact Opens.mem_iSup.mpr ⟨i, hi⟩
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 @[simp] lemma innerCover_n (𝒟 : ChartDiskCover X) : (innerCover 𝒟).n = 𝒟.n := rfl
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 @[simp] lemma innerCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     (innerCover 𝒟).U i = 𝒟.innerDisk i := rfl
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 private lemma mem_chartOverlap_of_mem_inter {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {P : X}
     (hP : P ∈ (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     extChartAt 𝓘(ℂ) (𝒟.center i) P ∈ chartOverlap 𝒟 i j := by
@@ -193,6 +200,7 @@ private lemma mem_chartOverlap_of_mem_inter {𝒟 : ChartDiskCover X} {i j : Fin
   rw [(extChartAt 𝓘(ℂ) (𝒟.center i)).left_inv (𝒟.inner_subset_chart_source i hP.1)]
   exact hP.2
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Local coordinate transition derivative `P ↦ deriv (chartTransition 𝒟 i j) (e_i P)` on
 `innerDisk i ⊓ innerDisk j`. -/
 lemma holoRes_eval {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U) (x : V) :
@@ -202,6 +210,7 @@ noncomputable def canonicalTransFun (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) : ℂ :=
   deriv (chartTransition 𝒟 i j) (extChartAt 𝓘(ℂ) (𝒟.center i) P.1)
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (canonicalTransFun 𝒟 i j) := by
   intro P
@@ -231,11 +240,13 @@ lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
       extChartAt 𝓘(ℂ) (𝒟.center i) Q.1) P
     (g := deriv (chartTransition 𝒟 i j)) hDeriv_md hVal_md
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 lemma canonicalTransFun_ne_zero (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     canonicalTransFun 𝒟 i j P ≠ 0 :=
   deriv_chartTransition_ne_zero i j (mem_chartOverlap_of_mem_inter P.2)
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 /-- Chain-rule cocycle identity for `chartTransition` derivatives on triple overlaps. -/
 lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
     {P : X} (hP : P ∈ ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j) ⊓ 𝒟.innerDisk k : Opens X)) :
@@ -272,6 +283,7 @@ lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
     simpa [Function.comp_def, htrans_val] using hcomp.deriv
   rw [← hcomp_ev.deriv_eq, hderiv]
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma unitHolo_extX {U : Opens X} {g h : UnitHolo (X := X) U}
     (H : ∀ x : U, (g.toMul.1 x : ℂ) = (h.toMul.1 x : ℂ)) : g = h := by
   apply Additive.ext; apply Subtype.ext; funext x; exact Units.ext (H x)
@@ -306,6 +318,7 @@ noncomputable def canonicalBundle (𝒟 : ChartDiskCover X) : HoloLineBundle X :
         rw [mul_right_comm, hchain.symm]
         exact mul_inv_cancel₀ hik_ne }⟩
 
+omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 lemma canonicalBundle_transition_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     (((canonicalBundle 𝒟).bundle.transition i j).toMul.1 P : ℂ) =

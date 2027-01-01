@@ -24,8 +24,6 @@ public import Mathlib.MeasureTheory.Measure.OpenPos
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -44,11 +42,12 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
   [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
+omit [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] in
 private lemma ordDifferential_nonneg_of_mem_regular
     {θ : Ω[F⁄ℂ]} (hθ : θ ∈ regularDifferentials ℂ F) (v : Place ℂ F) :
     0 ≤ v.ordDifferential θ := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
   obtain ⟨f, hf, rfl⟩ := (mem_regularDifferentials_iff (K := ℂ) (F := F)).1 hθ v
   have hcoeff : v.differentialCoeff (f • v.dCoord) = f := v.differentialCoeff_unique rfl
   change 0 ≤ v.ord (v.differentialCoeff (f • v.dCoord))
@@ -62,9 +61,9 @@ lemma coeffIn_add_of_mem
     (hθ₂ : θ₂ ∈ regularDifferentials ℂ F)
     {w : ℂ} (hw : w ∈ ζ.target) :
     coeffIn ζ (θ₁ + θ₂) w = coeffIn ζ θ₁ w + coeffIn ζ θ₂ w := by
-  haveI hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
+  have hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
     dCoordGenerates_of_isCurveOver (K := ℂ) (F := F)
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
   set Q : Place ℂ F := ζ.symm w
   have hQ : Q ∈ ζ.source := ζ.map_target hw
   have hζQ : ζ Q = w := ζ.right_inv hw
@@ -93,9 +92,9 @@ lemma coeffIn_smul_of_mem
     (hθ : θ ∈ regularDifferentials ℂ F)
     {w : ℂ} (hw : w ∈ ζ.target) :
     coeffIn ζ (c • θ) w = c * coeffIn ζ θ w := by
-  haveI hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
+  have hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
     dCoordGenerates_of_isCurveOver (K := ℂ) (F := F)
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
   set Q : Place ℂ F := ζ.symm w
   have hQ : Q ∈ ζ.source := ζ.map_target hw
   have hζQ : ζ Q = w := ζ.right_inv hw
@@ -218,7 +217,7 @@ theorem cellPair_add_left (𝒟 : CellDissection F)
     integrableOn_cell_mul_conj hfg hF 𝒟 C θ₁' θ₂
   exact integral_add hi₁ hi₂
 
-include hfg hF in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem cellPair_smul_left (𝒟 : CellDissection F)
     (c : ℂ) (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 (c • θ₁) θ₂ = c * cellPair 𝒟 θ₁ θ₂ := by
@@ -242,6 +241,7 @@ theorem cellPair_smul_left (𝒟 : CellDissection F)
     (CellPeriods.isCompact_K (𝒟.cell C).R).isClosed.measurableSet hpt]
   exact integral_const_mul c _
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem cellPair_conj_symm (𝒟 : CellDissection F)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 θ₂ θ₁ = conj (cellPair 𝒟 θ₁ θ₂) := by
@@ -266,6 +266,7 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
   [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma cellPair_self_eq
     (𝒟 : CellDissection F) (θ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 θ θ =
@@ -290,6 +291,7 @@ private lemma cellPair_self_eq
   rw [hcongr]
   exact integral_ofReal
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 theorem cellPair_self_nonneg
     (𝒟 : CellDissection F) (θ : ↥(regularDifferentials ℂ F)) :
     0 ≤ (cellPair 𝒟 θ θ).re ∧ (cellPair 𝒟 θ θ).im = 0 := by
@@ -386,15 +388,16 @@ private lemma readDifferential_center_eq_zero_of_coeffIn_zero
   exact hEq.symm
 
 include hfg hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma eq_zero_of_readDifferential_center_zero
     {θ : Ω[F⁄ℂ]} (hθ : θ ∈ regularDifferentials ℂ F)
     (hread : ∀ Q : Place ℂ F, Q.readDifferential θ (extChartAt 𝓘(ℂ, ℂ) Q Q) = 0) :
     θ = 0 := by
   classical
-  haveI hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
+  have hgen : ∀ v : Place ℂ F, v.DCoordGenerates :=
     dCoordGenerates_of_isCurveOver (K := ℂ) (F := F)
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
-  haveI : HasCanonicalDivisor (K := ℂ) (F := F) :=
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
+  have : HasCanonicalDivisor (K := ℂ) (F := F) :=
     hasCanonicalDivisor_of_isCurveOver (K := ℂ) (F := F)
   refine Classical.byContradiction fun hθ0 => ?_
   have hpos : ∀ Q : Place ℂ F, 0 < Q.ordDifferential θ := by
@@ -421,7 +424,7 @@ private lemma eq_zero_of_readDifferential_center_zero
     exact (hpos Q).ne'
   have hinf : Infinite (Place ℂ F) := by
     obtain ⟨x, htr, hfd⟩ := hfg
-    haveI : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
+    have : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
     obtain ⟨P₀⟩ :=
       AlgebraicCurve.RegularProlongation.ResidueIntegralClosure.nonempty_place_of_transcendental
         (K := ℂ) (F := F) (x := x) htr

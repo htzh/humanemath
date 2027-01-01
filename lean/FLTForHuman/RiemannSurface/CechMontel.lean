@@ -53,8 +53,6 @@ public import Mathlib.Algebra.Order.Ring.Star
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology BoundedContinuousFunction
 open TopologicalSpace Filter Metric
@@ -160,8 +158,8 @@ theorem finiteDimensional_quotient_range_add_compact
   set δ : ℝ := 1 / (4 * C)
   have hδpos : 0 < δ := by positivity
   obtain ⟨S, hSfin, hSnet⟩ := exists_finiteDim_approx K hK hδpos
-  haveI : FiniteDimensional ℂ S := hSfin
-  haveI hSclosed : IsClosed (S : Set F) := S.closed_of_finiteDimensional
+  have : FiniteDimensional ℂ S := hSfin
+  have hSclosed : IsClosed (S : Set F) := S.isClosed_of_finiteDimensional
   set q : F →L[ℂ] (F ⧸ S) := S.mkQ.mkContinuous 1 (fun w => by
     simpa using (Submodule.Quotient.norm_mk_le S w))
   have hqmk : ∀ z : F, q z = Submodule.Quotient.mk z := fun _ => rfl
@@ -301,7 +299,7 @@ theorem isCompactOperator_of_subtypeL_comp {E F : Type*}
   have hcpt' : IsCompact ((Subtype.val : p → F) ⁻¹' closure (Subtype.val '' (g '' V))) := by
     rw [← key]; exact hind.isCompact_preimage hrange hcpt
   apply hcpt'.of_isClosed_subset isClosed_closure
-  apply closure_minimal _ (isClosed_closure.preimage continuous_subtype_val)
+  apply closure_minimal _ (isClosed_closure.preimage continuous_subtypeVal)
   intro y hy
   exact subset_closure ⟨y, hy, rfl⟩
 
@@ -668,7 +666,7 @@ theorem isCompact_closure_restrict_bddHolo
     IsCompact (closure (Set.range (fun s : S =>
       BoundedContinuousFunction.mkOfCompact
         ⟨K.domRestrict (g s), ((hg_cont s).mono hKU).domRestrict⟩))) := by
-  letI : CompactSpace K := isCompact_iff_compactSpace.mp hKcpt
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hKcpt
   apply BoundedContinuousFunction.arzela_ascoli (closedBall (0 : ℂ) M) (isCompact_closedBall _ _)
   · rintro f y ⟨s, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right, BoundedContinuousFunction.mkOfCompact_apply]
@@ -753,7 +751,7 @@ theorem isCompact_closure_restrict_bddHolo_of_compact
     IsCompact (closure (Set.range (fun s : S =>
       BoundedContinuousFunction.mkOfCompact
         ⟨K.domRestrict (g s), ((hg_cont s).mono hKU).domRestrict⟩))) := by
-  letI : CompactSpace K := isCompact_iff_compactSpace.mp hKcpt
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hKcpt
   apply BoundedContinuousFunction.arzela_ascoli (closedBall (0 : ℂ) M) (isCompact_closedBall _ _)
   · rintro f y ⟨s, rfl⟩
     rw [Metric.mem_closedBall, dist_zero_right, BoundedContinuousFunction.mkOfCompact_apply]
@@ -857,12 +855,14 @@ noncomputable instance linearSheaf_holomorphicSheaf :
     funext x
     rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRes_smul {U V : Opens X} (h : V ≤ U) (c : ℂ) (f : Holo (X := X) U) :
     holoRes (X := X) h (c • f) = c • holoRes (X := X) h f := by
   apply Subtype.ext
   funext x
   rfl
 
+omit [T2Space X] in
 /-- A holomorphic function on a compact connected complex manifold is constant. -/
 theorem holo_eq_const_of_compactSpace [CompactSpace X] [ConnectedSpace X]
     (s : Holo (X := X) (⊤ : Opens X)) (x y : X) :
@@ -906,6 +906,7 @@ noncomputable def holoTopLinearEquiv [CompactSpace X] [ConnectedSpace X] :
     Holo (X := X) (⊤ : Opens X) ≃ₗ[ℂ] ℂ :=
   holoTopLinearEquivAt (X := X) (Classical.arbitrary X)
 
+omit [T2Space X] in
 /-- `Γ(X, O_X)` is one-dimensional over `ℂ`. -/
 lemma finrank_holoTop [CompactSpace X] [ConnectedSpace X] :
     Module.finrank ℂ (Holo (X := X) (⊤ : Opens X)) = 1 := by
@@ -920,6 +921,7 @@ noncomputable def cechH0HoloLinearEquiv [CompactSpace X] [ConnectedSpace X]
     (ℱ := holomorphicSheaf (X := X)) 𝒰).trans
     (holoTopLinearEquivAt (X := X) x0)
 
+omit [T2Space X] in
 lemma finrank_cechH0Holo [CompactSpace X] [ConnectedSpace X]
     (𝒰 : FiniteCover X) (x0 : X) :
     Module.finrank ℂ (CechH0 (holomorphicSheaf (X := X)) 𝒰) = 1 := by
@@ -969,7 +971,7 @@ noncomputable instance : NormedAddCommGroup d.Cshr := inferInstance
 noncomputable instance : NormedSpace ℂ d.Cshr := inferInstance
 
 noncomputable instance : CompleteSpace d.Ccov := by
-  haveI : ∀ p, CompleteSpace (BddHol (d.Uov p)) := fun p => BddHol.completeSpace (d.hUov p)
+  have : ∀ p, CompleteSpace (BddHol (d.Uov p)) := fun p => BddHol.completeSpace (d.hUov p)
   infer_instance
 
 noncomputable instance : CompleteSpace d.Cshr := inferInstance
@@ -1110,7 +1112,7 @@ theorem finiteDimensional_cechH1_of_lerayModel
     [IsManifold 𝓘(ℂ) ω X] {𝒰 : FiniteCover X}
     (M : CechH1LerayModel X 𝒰) :
     FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒰) := by
-  haveI : FiniteDimensional ℂ M.cob.supH1 :=
+  have : FiniteDimensional ℂ M.cob.supH1 :=
     M.cob.finiteDimensional_supH1 (leray_surjective M.data M.cob)
   exact M.comparison.symm.finiteDimensional
 
@@ -1175,9 +1177,9 @@ theorem finrank_cechH1_eq_of_lerayModels
     (h : Module.finrank ℂ M𝒰.cob.supH1 = Module.finrank ℂ M𝒱.cob.supH1) :
     Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒰) =
       Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒱) := by
-  haveI : FiniteDimensional ℂ M𝒰.cob.supH1 :=
+  have : FiniteDimensional ℂ M𝒰.cob.supH1 :=
     M𝒰.cob.finiteDimensional_supH1 (leray_surjective M𝒰.data M𝒰.cob)
-  haveI : FiniteDimensional ℂ M𝒱.cob.supH1 :=
+  have : FiniteDimensional ℂ M𝒱.cob.supH1 :=
     M𝒱.cob.finiteDimensional_supH1 (leray_surjective M𝒱.data M𝒱.cob)
   rw [M𝒰.comparison.finrank_eq, M𝒱.comparison.finrank_eq]
   exact h

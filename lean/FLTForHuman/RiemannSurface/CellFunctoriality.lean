@@ -31,8 +31,6 @@ public import Mathlib.RingTheory.Complex
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -68,27 +66,32 @@ noncomputable def chart (p : Place ℂ F) :
     OpenPartialHomeomorph (Place ℂ F) ℂ :=
   chartAt ℂ p
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma chart_apply_eq_extChartAt (p x : Place ℂ F) :
     chart p x = extChartAt 𝓘(ℂ, ℂ) p x := by
   simp [chart]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma chart_source_eq_extChartAt (p : Place ℂ F) :
     (chart p).source = (extChartAt 𝓘(ℂ, ℂ) p).source := by
   simp [chart]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma chart_target_eq_extChartAt (p : Place ℂ F) :
     (chart p).target = (extChartAt 𝓘(ℂ, ℂ) p).target := by
   simp [chart]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma chart_symm_apply_eq_extChartAt_symm (p : Place ℂ F) (z : ℂ) :
     (chart p).symm z = (extChartAt 𝓘(ℂ, ℂ) p).symm z := by
   simp [chart]
 
+omit [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma ordDifferential_nonneg_of_mem_regular'
     {θ : Ω[F⁄ℂ]} (hθ : θ ∈ regularDifferentials ℂ F) (v : Place ℂ F) :
     0 ≤ v.ordDifferential θ := by
-  haveI : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
-  haveI : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
+  have : v.DCoordGenerates := dCoordGenerates_of_isCurveOver (K := ℂ) (F := F) v
+  have : Nontrivial Ω[F⁄ℂ] := IsCurveOver.instNontrivialKaehler (K := ℂ) (F := F)
   obtain ⟨f, hf, rfl⟩ := (mem_regularDifferentials_iff (K := ℂ) (F := F)).1 hθ v
   have hcoeff : v.differentialCoeff (f • v.dCoord) = f := v.differentialCoeff_unique rfl
   change 0 ≤ v.ord (v.differentialCoeff (f • v.dCoord))
@@ -159,6 +162,7 @@ private lemma abs_det_fderiv_complex' (f : ℂ → ℂ) {x : ℂ} (hf : Differen
   rw [hfd.fderiv, det_smul_one_complex', Complex.normSq_eq_norm_sq]
   exact abs_of_nonneg (sq_nonneg _)
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma analyticAt_chartTransition_general
     (p q : Place ℂ F) {z : ℂ} (hz : z ∈ (chart p).target)
     (hq : (chart p).symm z ∈ (chart q).source) :
@@ -174,6 +178,7 @@ private lemma analyticAt_chartTransition_general
     simpa [chart] using h
   rwa [hz'] at h'
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma injOn_chartTransition_general
     (p q : Place ℂ F) {D : Set ℂ} (hDsub : D ⊆ (chart p).target)
     (hDq : ∀ z ∈ D, (chart p).symm z ∈ (chart q).source) :
@@ -186,6 +191,7 @@ private lemma injOn_chartTransition_general
     _ = (chart p) ((chart p).symm z₂) := by rw [h₂]
     _ = z₂ := (chart p).right_inv (hDsub hz₂)
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- Change of variables between two arbitrary canonical charts of a place surface. -/
 private lemma integral_chartTransition_general
     (p q : Place ℂ F) {D : Set ℂ} (hDopen : IsOpen D)
@@ -220,6 +226,7 @@ private lemma integral_chartTransition_general
     exact hdiff.hasFDerivAt.hasFDerivWithinAt
   · exact injOn_chartTransition_general p q hDsub hDq
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The chart-coefficient transition law between two canonical charts. -/
 private lemma coeffIn_chart_transition
     (p q : Place ℂ F) {Q : Place ℂ F}
@@ -281,6 +288,7 @@ private lemma coeffIn_chart_transition
   rw [hder.deriv]
   ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The product of two chart coefficients transforms with the real Jacobian weight. -/
 private lemma coeffIn_product_transition
     (p q : Place ℂ F) {Q : Place ℂ F}
@@ -325,12 +333,13 @@ noncomputable def partitionRead {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
     (p : Place ℂ F) (i : ι) (z : ℂ) : ℂ :=
   partitionChart (ρ i) p z
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- Smoothness of a function read in a canonical chart target. -/
 private lemma partitionChart_contDiffOn (f : Place ℂ F → ℝ)
     (hf : ContMDiff 𝓘(ℝ, ℂ) 𝓘(ℝ) (∞ : ℕ∞ω) f) (p : Place ℂ F) :
     ContDiffOn ℝ (⊤ : ℕ∞) (partitionChart f p) (chart p).target := by
   classical
-  haveI : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) (Place ℂ F) :=
+  have : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) (Place ℂ F) :=
     CechDolbeaultLocal.isManifold_real_of_complex
   let e := chart p
   let er := extChartAt 𝓘(ℝ, ℂ) p
@@ -356,6 +365,7 @@ private lemma partitionChart_contDiffOn (f : Place ℂ F → ℝ)
       partitionChart f p := rfl
   rwa [hfun2] at hcast
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- A function that vanishes outside a chart disk is zero in that chart outside the disk. -/
 private lemma partitionChart_eq_zero_of_notMem_support
     (f : Place ℂ F → ℝ) (p : Place ℂ F) {z : ℂ}
@@ -366,6 +376,7 @@ private lemma partitionChart_eq_zero_of_notMem_support
   rw [partitionChart, ← chart_symm_apply_eq_extChartAt_symm p z]
   simp [Function.notMem_support.mp hP']
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Reading a function in two charts at corresponding points of their overlap. -/
 private lemma partitionChart_eq_chartTransition
     (f : Place ℂ F → ℝ) (p q : Place ℂ F) {z : ℂ}
@@ -379,6 +390,7 @@ private lemma partitionChart_eq_chartTransition
     chart_symm_apply_eq_extChartAt_symm q _
   rw [partitionChart, partitionChart, hz', hq', (chart q).left_inv hq]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The density `|coeff|²` transforms with the real Jacobian weight. -/
 private lemma density_transition
     (p q : Place ℂ F) {z : ℂ} (hz : z ∈ (chart p).target)
@@ -492,6 +504,7 @@ private lemma integrableOn_chartTarget_partition_mul_density
     simpa [p] using hz'
   exact Metric.ball_subset_closedBall hzball
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma sum_partitionChart_eq_one
     {𝒟 : ChartDiskCover (Place ℂ F)} (σ : SmoothCoverPartition 𝒟)
     (p : Place ℂ F) {z : ℂ} :
@@ -505,6 +518,7 @@ private lemma sum_partitionChart_eq_one
       rw [hsum]
       simp
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma setIntegral_chartTarget_eq_target
     (𝒟 : ChartDiskCover (Place ℂ F)) (i : Fin 𝒟.n) {φ : ℂ → ℂ}
     (hφ : Function.support φ ∩ (chart (𝒟.center i)).target ⊆ chartTarget 𝒟 i) :
@@ -895,14 +909,17 @@ theorem radialRegion_boundary_measure_zero (R : AlgebraicCurve.RadialRegion) :
       (hausdorffMeasure_two_arcSet_zero R k)
   exact measure_mono_null hsub hmeas
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **Boundary measure zero for a cell.**  The radial boundary of every cell has
 two-dimensional Lebesgue measure zero in the cell's own analytic chart. -/
 theorem cell_boundary_measure_zero (C : AlgebraicCurve.Cell F) :
     volume (C.R.K \ C.R.Kint) = 0 :=
   radialRegion_boundary_measure_zero C.R
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-! ## Analytic chart transitions from arbitrary analytic charts -/
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma analyticAt_chart_at (p Q : Place ℂ F) (hQ : Q ∈ (chart p).source) :
     AnalyticAt ℂ ((chart p) ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
       (extChartAt 𝓘(ℂ, ℂ) Q Q) := by
@@ -911,6 +928,7 @@ private lemma analyticAt_chart_at (p Q : Place ℂ F) (hQ : Q ∈ (chart p).sour
     (by simpa [chart_source_eq_extChartAt] using hQ)
   simpa [chart] using h
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma deriv_chart_at_ne_zero (p Q : Place ℂ F) (hQ : Q ∈ (chart p).source) :
     deriv ((chart p) ∘ (extChartAt 𝓘(ℂ, ℂ) Q).symm)
       (extChartAt 𝓘(ℂ, ℂ) Q Q) ≠ 0 := by
@@ -918,6 +936,7 @@ private lemma deriv_chart_at_ne_zero (p Q : Place ℂ F) (hQ : Q ∈ (chart p).s
     (by simpa [chart_source_eq_extChartAt] using hQ)
   simpa [chart] using h
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The inverse chart map of an analytic chart is analytic at the image point. -/
 private lemma analyticAt_inv_of_analytic (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     {Q : Place ℂ F} (hQ : Q ∈ ζ.source)
@@ -932,6 +951,7 @@ private lemma analyticAt_inv_of_analytic (ζ : OpenPartialHomeomorph (Place ℂ 
   have h := CellPeriods.analyticAt_transition ζ (chart Q) hQ hζa hζd hchartA
   simpa [chart] using h
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The chart-coefficient transition law for two arbitrary analytic charts. -/
 private lemma coeffIn_transition_analytic
     (ζ₁ ζ₂ : OpenPartialHomeomorph (Place ℂ F) ℂ) {Q : Place ℂ F}
@@ -987,6 +1007,7 @@ private lemma coeffIn_transition_analytic
   rw [hder.deriv]
   ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- The product of two chart coefficients transforms with the real Jacobian weight,
 for two arbitrary analytic charts. -/
 private lemma density_transition_analytic
@@ -1023,6 +1044,7 @@ private lemma density_transition_analytic
         rw [map_mul]; ring
     _ = _ := by rw [hnorm]; ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Change of variables for the image of an open set under the transition between
 two arbitrary charts. -/
 private lemma integral_image_chartTransition
@@ -1080,11 +1102,13 @@ private lemma isOpen_radialRegion_Kint (R : AlgebraicCurve.RadialRegion) :
     show ‖w - R.q‖ < R.r (arg (w - R.q))
     exact sub_lt_zero.mp hw
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma isOpen_cell_interior' (C : AlgebraicCurve.Cell F) :
     IsOpen C.interior' :=
   C.ζ.isOpen_image_symm_of_subset_target (isOpen_radialRegion_Kint C.R)
     (fun _ hz => C.hKt (CellPeriods.Kint_subset_K C.R hz))
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma cell_carrier_sdiff_interior_subset_skeleton (𝒟 : CellDissection F)
     {C : 𝒟.ιC} {x : Place ℂ F}
     (hx : x ∈ (𝒟.cell C).carrier) (hxi : x ∉ (𝒟.cell C).interior') :
@@ -1100,6 +1124,7 @@ private lemma cell_carrier_sdiff_interior_subset_skeleton (𝒟 : CellDissection
   rw [CellDissection.skeleton, Set.mem_iUnion]
   exact ⟨⟨C, k⟩, ⟨z, hk, rfl⟩⟩
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma volume_chart_image_skeleton_inter_zero (𝒟 : CellDissection F)
     (q : Place ℂ F) {U : Set (Place ℂ F)} (hU : U ⊆ (chart q).source) :
     volume ((chart q) '' (𝒟.skeleton ∩ U)) = 0 := by
@@ -1154,6 +1179,7 @@ private lemma volume_chart_image_skeleton_inter_zero (𝒟 : CellDissection F)
   rw [himg]
   exact hzero
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma chartTarget_eq_chart_image_innerDisk
     (ℰ : ChartDiskCover (Place ℂ F)) (j : Fin ℰ.n) :
     chartTarget ℰ j = (chart (ℰ.center j)) ''
@@ -1759,14 +1785,14 @@ theorem coeffIn_pullbackAlong_sheet
     {z : ℂ} (hz : z ∈ V) :
     coeffIn η (Differential.pullbackAlong φ θ) z = coeffIn ζ θ z := by
   classical
-  haveI hgenF : ∀ v : Place ℂ F, v.DCoordGenerates :=
+  have hgenF : ∀ v : Place ℂ F, v.DCoordGenerates :=
     dCoordGenerates_of_isCurveOver (K := ℂ) (F := F)
   have htrφx : Transcendental ℂ (φ x) := by
     rintro ⟨p, hp0, hp⟩
     refine hx ⟨p, hp0, ?_⟩
     rw [Polynomial.aeval_algHom_apply] at hp
     exact (map_eq_zero_iff φ (RingHom.injective (φ : F →+* F'))).mp hp
-  haveI hfd' : FiniteDimensional (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
+  have hfd' : FiniteDimensional (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
     AlgebraicCurve.ConstantFieldDescent.finiteDimensional_adjoin_map (k := ℂ) (x := x)
       (by infer_instance : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F) φ hfin
   have hfgF : ∃ y : F, Transcendental ℂ y ∧
@@ -2013,10 +2039,10 @@ private lemma evalAt_traceAlong_sheet_aux
       ∑ j : {j : Fin m // rel j = i},
         Place.evalAt ((η j.1).symm z) g := by
   classical
-  letI : Algebra F F' := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI hFin : Module.Finite F F' := hfin
-  haveI hSep : Algebra.IsSeparable F F' := hsep
+  let : Algebra F F' := algebraAlong φ
+  have := isScalarTower_along φ
+  have hFin : Module.Finite F F' := hfin
+  have hSep : Algebra.IsSeparable F F' := hsep
   have hζ0 := hζ
   have hη0 := hη
   rcases hζ with ⟨hζtarg, hζsrc, hζdisj, hζcov⟩
@@ -2262,25 +2288,25 @@ theorem coeffIn_traceAlong_sheet
     coeffIn (ζ i) (Differential.traceAlong φ η') z =
       ∑ j : {j : Fin m // rel j = i}, coeffIn (η j.1) η' z := by
   classical
-  letI : Algebra F F' := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI hFin : Module.Finite F F' := hfin
-  haveI hSep : Algebra.IsSeparable F F' := hsep
+  let : Algebra F F' := algebraAlong φ
+  have := isScalarTower_along φ
+  have hFin : Module.Finite F F' := hfin
+  have hSep : Algebra.IsSeparable F F' := hsep
   have htrφx : Transcendental ℂ (φ x) := by
     rintro ⟨p, hp0, hp⟩
     refine hx ⟨p, hp0, ?_⟩
     rw [Polynomial.aeval_algHom_apply] at hp
     exact (map_eq_zero_iff φ (RingHom.injective (φ : F →+* F'))).mp hp
-  haveI hfd' : FiniteDimensional (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
+  have hfd' : FiniteDimensional (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
     AlgebraicCurve.ConstantFieldDescent.finiteDimensional_adjoin_map (k := ℂ) (x := x)
       (by infer_instance : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F) φ hfin
-  haveI hInt_adjoin : Algebra.IsIntegral
+  have hInt_adjoin : Algebra.IsIntegral
       (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
     Algebra.IsIntegral.of_finite _ _
-  haveI hsep_adjoin : Algebra.IsSeparable
+  have hsep_adjoin : Algebra.IsSeparable
       (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
     Algebra.IsSeparable.of_integral (IntermediateField.adjoin ℂ ({φ x} : Set F')) F'
-  haveI halg_adjoin : Algebra.IsAlgebraic
+  have halg_adjoin : Algebra.IsAlgebraic
       (IntermediateField.adjoin ℂ ({φ x} : Set F')) F' :=
     Algebra.IsAlgebraic.of_finite _ _
   obtain ⟨g, hg_eq⟩ :=
@@ -2429,12 +2455,14 @@ private noncomputable def chartDensity (ζ : OpenPartialHomeomorph (Place ℂ F)
     (θ₁ θ₂ : Ω[F⁄ℂ]) (z : ℂ) : ℂ :=
   coeffIn ζ θ₁ z * conj (coeffIn ζ θ₂ z)
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- A partition function read through a canonical chart, as a complex-valued function. -/
 private lemma partitionRead_eq_chart_symm {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
     (p : Place ℂ F) (i : ι) (z : ℂ) :
     partitionRead ρ p i z = ((ρ i ((chart p).symm z) : ℝ) : ℂ) := by
   simp [partitionRead, partitionChart, chart_symm_apply_eq_extChartAt_symm]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The preimage under the inverse of a canonical chart of an open set, intersected
 with the chart target, is open (and hence measurable) in the plane. -/
 private lemma measurableSet_chartTarget_preimage_open
@@ -2454,6 +2482,7 @@ private lemma measurableSet_chartTarget_preimage_open
   rw [hset]
   exact ((chart p).isOpen_image_source_inter hU).measurableSet
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- Measurability of the chart-coordinate piece of a Borel set of the form
 `U q \ ⋃ k < q, U k` with open `U k`. -/
 private lemma measurableSet_chartTarget_preimage_open_diff
@@ -2636,6 +2665,7 @@ private lemma intrinsicPair_eq_sum_pieces
 
 /-! ### Chart replacement by an arbitrary analytic chart -/
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Change of variables for the image of a measurable set under the transition between
 two arbitrary charts. -/
 private lemma integral_image_chartTransition_measurable
@@ -2664,6 +2694,7 @@ private lemma integral_image_chartTransition_measurable
       _ = e₁ (e₁.symm z₂) := by rw [h₂]
       _ = z₂ := e₁.right_inv (hDsub hz₂)
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 /-- Density transition from a canonical chart to an arbitrary analytic chart, integrated
 over a measurable set. -/
 private lemma integral_density_transition_sheet
@@ -3145,9 +3176,9 @@ private lemma exists_sheetCoverData
   have hUopen : ∀ t : {t : ℂ // t ∉ (B : Set ℂ)}, IsOpen (Vf t) :=
     fun t => (Bd t).Vopen
   have hLin : IsLindelof ((↑B : Set ℂ)ᶜ) := by
-    haveI : HereditarilyLindelofSpace ℂ := inferInstance
+    have : HereditarilyLindelofSpace ℂ := inferInstance
     exact HereditarilyLindelofSpace.isLindelof _
-  haveI : Nonempty {t : ℂ // t ∉ (B : Set ℂ)} := by
+  have : Nonempty {t : ℂ // t ∉ (B : Set ℂ)} := by
     obtain ⟨t, ht⟩ := Infinite.exists_notMem_finset B
     exact ⟨⟨t, fun h => ht (Finset.mem_coe.mp h)⟩⟩
   obtain ⟨f, hf⟩ := IsLindelof.indexed_countable_subcover
@@ -3227,6 +3258,7 @@ private noncomputable def sheetCoverUpperBad
     Set (Place ℂ F') :=
   (⋃ q, sheetCoverUpperU cover q)ᶜ
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsCurveOver ℂ F'] [Algebra.EssFiniteType ℂ F'] [TopologicalSpace (Place ℂ F')] [ChartedSpace ℂ (Place ℂ F')] [T2Space (Place ℂ F')] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma transcendental_map {x : F} (hx : Transcendental ℂ x)
     (φ : F →ₐ[ℂ] F') : Transcendental ℂ (φ x) := by
   rintro ⟨p, hp0, hp⟩
@@ -3234,6 +3266,7 @@ private lemma transcendental_map {x : F} (hx : Transcendental ℂ x)
   rw [Polynomial.aeval_algHom_apply] at hp
   exact (map_eq_zero_iff φ (RingHom.injective (φ : F →+* F'))).mp hp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma mem_sheetCoverBaseU_iff
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) (P : Place ℂ F) :
@@ -3255,6 +3288,7 @@ private lemma mem_sheetCoverBaseU_iff
     rw [sheetCoverBaseU, Set.mem_iUnion]
     exact hζcov P hxP hval
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma mem_sheetCoverUpperU_iff
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) (W : Place ℂ F') :
@@ -3276,6 +3310,7 @@ private lemma mem_sheetCoverUpperU_iff
     rw [sheetCoverUpperU, Set.mem_iUnion]
     exact hηcov W hWx hval
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma isOpen_sheetCoverBaseU
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) :
@@ -3283,6 +3318,7 @@ private lemma isOpen_sheetCoverBaseU
   rw [sheetCoverBaseU]
   exact isOpen_iUnion fun i => ((cover.data q).ζ i).open_source
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma isOpen_sheetCoverUpperU
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) :
@@ -3290,6 +3326,7 @@ private lemma isOpen_sheetCoverUpperU
   rw [sheetCoverUpperU]
   exact isOpen_iUnion fun j => ((cover.data q).η j).open_source
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverBaseGood_iff
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (P : Place ℂ F) :
@@ -3308,6 +3345,7 @@ private lemma sheetCoverBaseGood_iff
     obtain ⟨q, hq⟩ := cover.Vcover (Place.evalAt P cover.x) hval
     exact Set.mem_iUnion.mpr ⟨q, (mem_sheetCoverBaseU_iff cover q P).mpr ⟨hxP, hq⟩⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverUpperGood_iff
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (W : Place ℂ F') :
@@ -3326,6 +3364,7 @@ private lemma sheetCoverUpperGood_iff
     obtain ⟨q, hq⟩ := cover.Vcover (Place.evalAt W (φ cover.x)) hval
     exact Set.mem_iUnion.mpr ⟨q, (mem_sheetCoverUpperU_iff cover q W).mpr ⟨hxW, hq⟩⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverBad_finite
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3384,6 +3423,7 @@ private lemma sheetCoverBad_finite
     exact cover.B.finite_toSet.biUnion (fun b _ => h2b b)
   exact h1.union h2
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverUpperBad_finite
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3444,6 +3484,7 @@ private lemma sheetCoverUpperBad_finite
   exact h1.union h2
 
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverBaseE_disjoint
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) {q q' : ℕ} (hne : q ≠ q') :
@@ -3460,6 +3501,7 @@ private lemma sheetCoverBaseE_disjoint
       exact ⟨q', hgt, hq'.1⟩
     exact hq.2 hmem
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma exists_mem_sheetCoverBaseE
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) {P : Place ℂ F}
@@ -3475,6 +3517,7 @@ private lemma exists_mem_sheetCoverBaseE
   obtain ⟨k, hk, hkU⟩ := hmem
   exact Nat.find_min hex hk hkU
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverBasePiece_disjoint
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3493,6 +3536,7 @@ private lemma sheetCoverBasePiece_disjoint
     exact Set.disjoint_left.mp (hdisj hi) hP.2 hP'.2
   · exact Set.disjoint_left.mp (sheetCoverBaseE_disjoint cover hq) hP.1 hP'.1
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverBasePiece_cover
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3513,6 +3557,7 @@ private lemma sheetCoverBasePiece_cover
     obtain ⟨i, hi⟩ := hζcov P hxP hval
     exact Set.mem_iUnion.mpr ⟨⟨q, i⟩, hEq, hi⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverUpperPiece_disjoint
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3532,6 +3577,7 @@ private lemma sheetCoverUpperPiece_disjoint
   · exact Set.disjoint_left.mp (sheetCoverBaseE_disjoint cover hq)
       hW.2 hW'.2
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverUpperPiece_cover
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) :
@@ -3576,6 +3622,7 @@ private lemma sheetCoverUpperPiece_cover
       show W.restrictAlong φ hφ ∈ sheetCoverBaseE cover q
       exact hEq⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma sheetCoverUpperPiece_image_eq
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) (j : Fin cover.m) :
@@ -3623,6 +3670,7 @@ private lemma sheetCoverUpperPiece_image_eq
     rw [hPrest]
     exact hPE
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] in
 private lemma measurableSet_chartTarget_preimage_open'
     (𝒟 : ChartDiskCover (Place ℂ F)) (k : Fin 𝒟.n)
     {U : Set (Place ℂ F)} (hU : IsOpen U) :
@@ -3644,6 +3692,7 @@ private lemma measurableSet_chartTarget_preimage_open'
   rw [hset]
   exact (isOpen_chartTarget 𝒟 k).measurableSet.inter h
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma measurableSet_chartTarget_preimage_basePiece
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ)
@@ -3671,6 +3720,7 @@ private lemma measurableSet_chartTarget_preimage_basePiece
   exact hE.inter hsrc
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma measurableSet_chartTarget_preimage_upperPiece
     [CompactSpace (Place ℂ F)]
     (hF' : ∀ f : F', f ≠ 0 → ∀ v : Place ℂ F',
@@ -3719,6 +3769,7 @@ private lemma measurableSet_chartTarget_preimage_upperPiece
   exact hE.inter hsrc
 
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [ChartedSpace ℂ (Place ℂ F)] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma measurableSet_chart_preimage_open
     (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ) {U : Set (Place ℂ F)} (hU : IsOpen U) :
     MeasurableSet {w : ℂ | w ∈ ζ.target ∧ ζ.symm w ∈ U} := by
@@ -3735,6 +3786,7 @@ private lemma measurableSet_chart_preimage_open
   rw [hset]
   exact (ζ.isOpen_image_source_inter hU).measurableSet
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma measurableSet_sheetCoverBaseImage
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ) (q : ℕ) (i : Fin cover.n) :
@@ -3775,6 +3827,7 @@ private lemma measurableSet_sheetCoverBaseImage
       measurableSet_chart_preimage_open ζ (isOpen_sheetCoverBaseU cover m))
 
 include hfg hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F')] in
 private lemma intrinsicPair_base_sheet_hasSum
     {φ : F →ₐ[ℂ] F'} {hφ : φ.toRingHom.IsIntegral}
     (cover : SheetCoverData (Fe := F) (Fe' := F') φ hφ)
@@ -3814,6 +3867,7 @@ private lemma intrinsicPair_base_sheet_hasSum
   exact hEq.symm
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma intrinsicPair_upper_sheet_hasSum
     [CompactSpace (Place ℂ F)]
     (hF' : ∀ f : F', f ≠ 0 → ∀ v : Place ℂ F',
@@ -3899,9 +3953,9 @@ theorem intrinsicPair_pullbackAlong
   classical
   have hfgBase := hfg
   obtain ⟨x, hx, hfd⟩ := hfg
-  letI : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
+  let : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
   obtain ⟨cover⟩ := exists_sheetCoverData (F := F) (F' := F') hF hF' φ hφ hfin hsep hx
-  haveI : FiniteDimensional (IntermediateField.adjoin ℂ ({cover.x} : Set F)) F := cover.hfd
+  have : FiniteDimensional (IntermediateField.adjoin ℂ ({cover.x} : Set F)) F := cover.hfd
   let pb₁ : ↥(regularDifferentials ℂ F') :=
     ⟨Differential.pullbackAlong φ (θ₁ : Ω[F⁄ℂ]),
       Differential.CorrespondenceRegular.pullbackAlong_mem φ hφ hfin hfgBase θ₁.2⟩
@@ -4065,9 +4119,9 @@ theorem intrinsicPair_traceAlong_left
   classical
   have hfgBase := hfg
   obtain ⟨x, hx, hfd⟩ := hfg
-  letI : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
+  let : FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F := hfd
   obtain ⟨cover⟩ := exists_sheetCoverData (F := F) (F' := F') hF hF' φ hφ hfin hsep hx
-  haveI : FiniteDimensional (IntermediateField.adjoin ℂ ({cover.x} : Set F)) F := cover.hfd
+  have : FiniteDimensional (IntermediateField.adjoin ℂ ({cover.x} : Set F)) F := cover.hfd
   let trη : ↥(regularDifferentials ℂ F) :=
     ⟨Differential.traceAlong φ (η : Ω[F'⁄ℂ]),
       Differential.CorrespondenceRegular.traceAlong_mem φ hφ hfg' η.2⟩

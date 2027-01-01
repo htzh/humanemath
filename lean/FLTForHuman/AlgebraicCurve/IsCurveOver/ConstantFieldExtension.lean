@@ -114,7 +114,6 @@ section Spec
 
 variable {K K' : Type*} [Field K] [Field K'] [Algebra K K'] [IsAlgClosed K]
 
-set_option linter.style.haveILetI false in
 theorem exists_factorisation_of_factorisation_map (m : K[X][X])
     (g h : K'[X][X]) (hg : g.Monic) (hh : h.Monic)
     (hfac : m.map (mapRingHom (algebraMap K K')) = g * h) :
@@ -171,7 +170,7 @@ theorem exists_factorisation_of_factorisation_map (m : K[X][X])
 
   have hker : RingHom.ker evc ≠ ⊤ := RingHom.ker_ne_top evc
   obtain ⟨𝔪, h𝔪, hle⟩ := Ideal.exists_le_maximal _ hker
-  haveI : Finite σ := inferInstance
+  have : Finite σ := inferInstance
   obtain ⟨a, ha⟩ := (MvPolynomial.isMaximal_iff_eq_vanishingIdeal_singleton (K := K)).mp h𝔪
   let eva : R →+* K := (MvPolynomial.aeval a : R →ₐ[K] K)
   have heva : ∀ j n : ℕ, eva ((D.coeff j).coeff n) = 0 := by
@@ -414,7 +413,6 @@ theorem isIntegral_algebraMap (x : F) [FiniteDimensional K⟮x⟯ F] (f : F) :
       (algebraMap F F').comp (algebraMap K⟮x⟯ F) := RingHom.ext hρ
   rw [eval₂_map, hcomp, ← hom_eval₂, ← aeval_def, minpoly.aeval, map_zero]
 
-set_option linter.style.haveILetI false in
 theorem transcendental_algebraMap {x : F} [FiniteDimensional K⟮x⟯ F]
     (hfg' : ∃ x' : F', Transcendental K' x' ∧ FiniteDimensional K'⟮x'⟯ F')
     (hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤) :
@@ -422,11 +420,11 @@ theorem transcendental_algebraMap {x : F} [FiniteDimensional K⟮x⟯ F]
   intro hx₁
   obtain ⟨x', hx', -⟩ := hfg'
   apply hx'
-  haveI : FiniteDimensional K' K'⟮algebraMap F F' x⟯ := adjoin.finiteDimensional hx₁.isIntegral
+  have : FiniteDimensional K' K'⟮algebraMap F F' x⟯ := adjoin.finiteDimensional hx₁.isIntegral
   have hS : ∀ z ∈ Set.range (algebraMap F F'), IsIntegral K' z := by
     rintro _ ⟨f, rfl⟩
     exact isIntegral_trans (R := K') _ (isIntegral_algebraMap (K := K) (K' := K') x f)
-  haveI := IntermediateField.isAlgebraic_adjoin hS
+  have := IntermediateField.isAlgebraic_adjoin hS
   have hmem : x' ∈ IntermediateField.adjoin K' (Set.range (algebraMap F F')) := by
     rw [hgen]; exact mem_top
   exact IntermediateField.isAlgebraic_iff.mp
@@ -575,7 +573,6 @@ theorem eq_zero_of_sum_mul_algebraMap [IsAlgClosed K] {x : F}
   rw [hr k]
   simp [hr0]
 
-set_option linter.style.haveILetI false in
 theorem linearIndependent_algebraMap_of_fintype [IsAlgClosed K] {x : F}
     (hx : Transcendental K x) [FiniteDimensional K⟮x⟯ F] [Algebra.IsSeparable K⟮x⟯ F]
     (hx₁ : Transcendental K' (algebraMap F F' x))
@@ -585,7 +582,7 @@ theorem linearIndependent_algebraMap_of_fintype [IsAlgClosed K] {x : F}
   rw [Fintype.linearIndependent_iff]
   intro a hrel i₀
   let W : Submodule K K' := Submodule.span K (Set.range a)
-  haveI : Module.Finite K W := Module.Finite.span_of_finite K (Set.finite_range a)
+  have : Module.Finite K W := Module.Finite.span_of_finite K (Set.finite_range a)
   let bW := Module.finBasis K W
   let c : Fin (Module.finrank K W) → K' := fun k => (bW k : K')
   have hc : LinearIndependent K c :=
@@ -624,7 +621,6 @@ end Main
 end ConstantFieldExtension
 
 open ConstantFieldExtension in
-set_option linter.style.haveILetI false in
 theorem linearIndependent_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
     [Field K] [Field F] [Field K'] [Field F'] [Algebra K F] [Algebra K' F']
     [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F'] [IsScalarTower K F F']
@@ -639,8 +635,8 @@ theorem linearIndependent_of_constantFieldExtension_of_isAlgClosed (K F K' F' : 
 
   obtain ⟨x, hx, hfin, hsep⟩ :=
     AlgebraicCurve.exists_separating_transcendental_of_perfectField hx₀ hfin₀
-  haveI := hfin
-  haveI := hsep
+  have := hfin
+  have := hsep
   have hx₁ : Transcendental K' (algebraMap F F' x) :=
     transcendental_algebraMap (K := K) (x := x) hfg' hgen
   rw [linearIndependent_iff_linearIndepOn_finset]
@@ -655,37 +651,34 @@ variable {K F K' F' : Type*} [Field K] [Field F] [Field K'] [Field F'] [Algebra 
   [Algebra K' F'] [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F']
   [IsScalarTower K F F']
 
-set_option linter.style.haveILetI false in
 theorem exists_primitive_integral [CharZero K] {x : F} (hx : Transcendental K x)
     [FiniteDimensional K⟮x⟯ F] :
     ∃ (y : F) (m : K[X][X]) (d : ℕ), m.Monic ∧ Irreducible m ∧ m.natDegree = d ∧
       m.eval₂ (aeval x : K[X] →ₐ[K] F).toRingHom y = 0 ∧
       ∀ f : F, ∃ r : Fin d → K⟮x⟯, f = ∑ j, algebraMap K⟮x⟯ F (r j) * y ^ (j : ℕ) := by
-  haveI : CharZero K⟮x⟯ :=
+  have : CharZero K⟮x⟯ :=
     charZero_of_injective_algebraMap (algebraMap K K⟮x⟯).injective
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   exact ConstantFieldExtension.exists_primitive_integral hx
 
-set_option linter.style.haveILetI false in
 theorem eq_zero_of_sum_mul_algebraMap [IsAlgClosed K] [CharZero K] {x : F}
     (hx : Transcendental K x) [FiniteDimensional K⟮x⟯ F]
     (hx₁ : Transcendental K' (algebraMap F F' x))
     {κ : Type*} [Fintype κ] {c : κ → K'} (hc : LinearIndependent K c) (f : κ → F)
     (hrel : ∑ k, algebraMap F F' (f k) * algebraMap K' F' (c k) = 0) : ∀ k, f k = 0 := by
-  haveI : CharZero K⟮x⟯ :=
+  have : CharZero K⟮x⟯ :=
     charZero_of_injective_algebraMap (algebraMap K K⟮x⟯).injective
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   exact ConstantFieldExtension.eq_zero_of_sum_mul_algebraMap hx hx₁ hc f hrel
 
-set_option linter.style.haveILetI false in
 theorem linearIndependent_algebraMap_of_fintype [IsAlgClosed K] [CharZero K] {x : F}
     (hx : Transcendental K x) [FiniteDimensional K⟮x⟯ F]
     (hx₁ : Transcendental K' (algebraMap F F' x))
     {κ : Type*} [Fintype κ] {b : κ → F} (hb : LinearIndependent K b) :
     LinearIndependent K' (fun i => algebraMap F F' (b i)) := by
-  haveI : CharZero K⟮x⟯ :=
+  have : CharZero K⟮x⟯ :=
     charZero_of_injective_algebraMap (algebraMap K K⟮x⟯).injective
-  haveI : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+  have : Algebra.IsSeparable K⟮x⟯ F := Algebra.IsAlgebraic.isSeparable_of_perfectField
   exact ConstantFieldExtension.linearIndependent_algebraMap_of_fintype hx hx₁ hb
 
 end LinDisjSol
@@ -703,8 +696,6 @@ theorem linearIndependent_of_constantFieldExtension (K F K' F' : Type*)
   exact linearIndependent_of_constantFieldExtension_of_isAlgClosed K F K' F' hfg hfg' hgen hb
 
 
-set_option linter.unusedVariables false in
-set_option linter.style.haveILetI false in
 open IntermediateField in
 /-- **A constant-field extension of a separably generated function field is again a
 curve.**  Verbatim from
@@ -718,7 +709,7 @@ theorem exists_finiteDimensional_isSeparable_adjoin_of_constantFieldExtension_of
     [IsAlgClosed K]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
-    (hfg' : ∃ x : F', Transcendental K' x ∧
+    (_hfg' : ∃ x : F', Transcendental K' x ∧
       FiniteDimensional (IntermediateField.adjoin K' ({x} : Set F')) F')
     (hgen : IntermediateField.adjoin K' (Set.range (algebraMap F F')) = ⊤) :
     ∃ t' : F', FiniteDimensional (IntermediateField.adjoin K' ({t'} : Set F')) F' ∧
@@ -727,7 +718,7 @@ theorem exists_finiteDimensional_isSeparable_adjoin_of_constantFieldExtension_of
   obtain ⟨x, hx, hxfin⟩ := hfg
   obtain ⟨t, _ht_trans, ht_fin, ht_sep⟩ :=
     exists_separating_transcendental_of_perfectField hx hxfin
-  haveI := ht_fin; haveI := ht_sep
+  have := ht_fin; have := ht_sep
   refine ⟨algebraMap F F' t, ?_, ?_⟩
   all_goals
     set Kt := IntermediateField.adjoin K ({t} : Set F) with hKt
@@ -753,7 +744,7 @@ theorem exists_finiteDimensional_isSeparable_adjoin_of_constantFieldExtension_of
 
     set Bt := Module.finBasis Kt F with hBt
     set S : Set F' := Set.range fun i => algebraMap F F' (Bt i : F) with hS
-    haveI : Finite S := (Set.finite_range _).to_subtype
+    have : Finite S := (Set.finite_range _).to_subtype
 
     have key : ∀ i,
         Polynomial.aeval (R := Kt') (algebraMap F F' (Bt i : F))

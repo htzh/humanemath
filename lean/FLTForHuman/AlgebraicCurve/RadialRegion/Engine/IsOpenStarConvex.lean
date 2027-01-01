@@ -73,7 +73,7 @@ open scoped Real Topology Interval Manifold ContDiff
 -- pin: periodic_apply_arg (S_AlgebraicCurve_RadialRegion_exists_isOpen_starConvex_subset.lean:28)
 theorem periodic_apply_arg {r : ℝ → ℝ} (hper : Function.Periodic r (2 * π)) {t : ℝ} (ht : 0 < t)
     (φ : ℝ) : r (arg ((t : ℂ) * exp (φ * I))) = r φ := by
-  rw [arg_real_mul _ ht, arg_exp_mul_I, toIocMod]
+  rw [Complex.arg_ofReal_mul ht _, arg_exp_mul_I, toIocMod]
   exact hper.sub_zsmul_eq _
 
 section Loop
@@ -339,7 +339,7 @@ theorem starConvex_Kscaled {s : ℝ} (hs : 0 < s) : StarConvex ℝ R.q (Kscaled 
     ring
   rw [heq]
   rcases ht.lt_or_eq with ht0 | ht0
-  · rw [arg_real_mul _ ht0, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
+  · rw [Complex.arg_ofReal_mul ht0 _, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
     have ht1 : t ≤ 1 := by linarith
     have hr0 : 0 < s * R.r (arg (z - R.q)) := mul_pos hs (R.hpos _)
     nlinarith [norm_nonneg (z - R.q)]
@@ -375,7 +375,7 @@ theorem Kscaled_subset_thickening {s M : ℝ} (hs : 1 < s) (hM : ∀ φ, R.r φ 
     have hρ0 : 0 < ρ := div_pos (R.hpos _) hn0
     set z' : ℂ := R.q + (ρ : ℂ) * (z - R.q) with hz'def
     have harg : arg (z' - R.q) = arg (z - R.q) := by
-      rw [hz'def, add_sub_cancel_left, arg_real_mul _ hρ0]
+      rw [hz'def, add_sub_cancel_left, Complex.arg_ofReal_mul hρ0 _]
     have hnorm : ‖z' - R.q‖ = R.r (arg (z - R.q)) := by
       rw [hz'def, add_sub_cancel_left, norm_mul, Complex.norm_real, Real.norm_eq_abs,
         abs_of_pos hρ0, hρ, div_mul_cancel₀ _ hn0.ne']

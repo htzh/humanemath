@@ -51,7 +51,7 @@ theorem kaehlerResidueTerm_support_subset
     Function.support (kaehlerResidueTerm ω α) ⊆ ↑(D - canonicalDivisorOf hω).support := by
   intro v hv
 
-  rw [Finset.mem_coe, Finsupp.mem_support_iff, Finsupp.sub_apply, ne_eq, sub_eq_zero]
+  rw [Finset.mem_coe, Finsupp.mem_support_iff, sub_apply, ne_eq, sub_eq_zero]
   intro hDω
   apply hv
   refine kaehlerResidueTerm_eq_zero_of_ord_nonneg ?_
@@ -164,7 +164,6 @@ open IsDedekindDomain WithZero Module IsLocalRing
 
 -- The pin's `ne_zero_and_maximal` helper file sets this (its section variables
 -- are not all used by every declaration).
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -249,6 +248,7 @@ theorem weilOfKaehler_simplePoleProbe {ω : Ω[F⁄K]} (hω : ω ≠ 0) (v : Pla
 
 open scoped Classical in
 
+omit [HasCanonicalLocalResidueKStar K F] [Nontrivial Ω[F⁄K]] in
 theorem simplePoleProbe_mem_adeleBdd {ω : Ω[F⁄K]} (hω : ω ≠ 0) (v : Place K F)
     (c : v.toValuationSubring) {D : Divisor K F} (hDv : canonicalDivisorOf hω v < D v) :
     (simplePoleProbe hω v c : Place K F → F) ∈ adeleBdd D := by

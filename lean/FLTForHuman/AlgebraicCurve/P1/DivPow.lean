@@ -42,14 +42,10 @@ set_option autoImplicit false
 set_option synthInstance.maxSize 4096
 -- The pin's statement binders are transcribed verbatim, including ones its proofs do
 -- not use; the style linters flag the pin, not the port.
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
-set_option linter.overlappingInstances false
 -- `unusedSectionVars`: the pin's `variable` block is shared by all of its declarations, so a
 -- transcription carries section variables some one statement does not mention. The binder is
 -- part of the pin-verbatim signature and `spec/check_port.py` diffs it, so the linter is off
--- for the module rather than the statement narrowed (as in `ModularCurve/Defs/Laurent.lean`).
-set_option linter.unusedSectionVars false
+-- for the module rather than the statement narrowed (as in `Algebra/LaurentSeries.lean`).
 
 namespace P1Tower
 
@@ -222,13 +218,13 @@ theorem separable_minP (hsep : p.Separable) : (minP K p).Separable := by
     (isIntegral_algebraMap_iff (R := K) (A := RatFunc K) (B := L)).mp h3
   exact transcendental_ratFuncX K h4.isAlgebraic
 
-theorem isSeparable_gen (hmon : p.Monic) (hsep : p.Separable) :
+theorem isSeparable_gen (_hmon : p.Monic) (hsep : p.Separable) :
     IsSeparable (RatFunc K) (gen K p hp) :=
   (separable_minP K p hp hsep).of_dvd (minpoly.dvd _ _ (aeval_gen_minP K p hp))
 
 theorem isSeparable_Kx (hmon : p.Monic) (hsep : p.Separable) :
     Algebra.IsSeparable (RatFunc K) (Kx K p hp) := by
-  haveI := finiteDimensional_Kx K p hp hmon
+  have := finiteDimensional_Kx K p hp hmon
   have h : Algebra.IsSeparable (RatFunc K)
       (IntermediateField.adjoin (RatFunc K) {gen K p hp}) :=
     (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable (RatFunc K) (Kx K p hp)).mpr
@@ -255,6 +251,7 @@ scoped instance dCoordGenerates_Kx (w : Place K (Kx K p hp)) : w.DCoordGenerates
   ‹∀ v : Place K (RatFunc K), v.DCoordGenerates› w
 
 variable {p} in
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_finitePlace_pos_iff_dvd {q : K[X]} (hirr : Irreducible q) {a : K[X]}
     (ha : a ≠ 0) :
     0 < (finitePlace K hirr).ord (algebraMap K[X] (RatFunc K) a) ↔ q ∣ a := by
@@ -268,6 +265,7 @@ theorem ord_finitePlace_pos_iff_dvd {q : K[X]} (hirr : Irreducible q) {a : K[X]}
   omega
 
 variable {p} in
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_finitePlace_eq_zero_iff_not_dvd {q : K[X]} (hirr : Irreducible q) {a : K[X]}
     (ha : a ≠ 0) :
     (finitePlace K hirr).ord (algebraMap K[X] (RatFunc K) a) = 0 ↔ ¬ q ∣ a := by
@@ -276,6 +274,7 @@ theorem ord_finitePlace_eq_zero_iff_not_dvd {q : K[X]} (hirr : Irreducible q) {a
   rw [heightOneSpectrumOfIrreducible_asIdeal, Ideal.mem_span_singleton, ← finitePlace_def] at hiff
   rw [← hiff, not_not]
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem not_dvd_comp_of_eval_zero_ne_zero {u : K[X]} (hu : u.eval 0 ≠ 0) (hpu : ¬ IsUnit p) :
     ¬ p ∣ u.comp p := by
   intro hdvd
@@ -295,9 +294,11 @@ theorem not_dvd_comp_of_eval_zero_ne_zero {u : K[X]} (hu : u.eval 0 ≠ 0) (hpu 
   exact hpu (isUnit_of_dvd_unit this (Polynomial.isUnit_C.mpr (IsUnit.mk0 _ hu)))
 
 include hp in
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem not_isUnit_p : ¬ IsUnit p := fun h => by
   have := Polynomial.natDegree_eq_zero_of_isUnit h; omega
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_finitePlace_subst_algebraMap (hirr : Irreducible p) {q : K[X]} (hq : q ≠ 0) :
     (finitePlace K hirr).ord (subst K p hp (algebraMap K[X] (RatFunc K) q))
       = (Polynomial.rootMultiplicity 0 q : ℤ)
@@ -324,6 +325,7 @@ theorem ord_finitePlace_subst_algebraMap (hirr : Irreducible p) {q : K[X]} (hq :
     (ord_finitePlace_eq_zero_iff_not_dvd K hirr hup0).mpr
       (not_dvd_comp_of_eval_zero_ne_zero K p hueval (not_isUnit_p K p hp)), add_zero]
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_finitePlace_subst (hirr : Irreducible p) (f : RatFunc K) :
     (finitePlace K hirr).ord (subst K p hp f)
       = (placeOfPoint K 0).ord f
@@ -348,6 +350,7 @@ theorem ord_finitePlace_subst (hirr : Irreducible p) (f : RatFunc K) :
     ord_placeOfPoint_algebraMap 0 hnum, ord_placeOfPoint_algebraMap 0 hden]
   ring
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem restrict_finitePlace (hirr : Irreducible p)
     [Algebra.IsIntegral (RatFunc K) (Kx K p hp)] :
     Place.restrict (RatFunc K) (show Place K (Kx K p hp) from finitePlace K hirr)
@@ -370,11 +373,12 @@ theorem restrict_finitePlace (hirr : Irreducible p)
     omega
   · intro h; exact mul_nonneg h hpos.le
 
-scoped instance instFiniteResiduePlaceKx [DecidableEq (RatFunc K)] (w : Place K (Kx K p hp)) :
+scoped instance instFiniteResiduePlaceKx (w : Place K (Kx K p hp)) :
     w.FiniteResidue :=
   RationalFunctionField.instFiniteResidue (K := K) w
 
 variable {p} in
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem eq_finitePlace_of_ord_pos [DecidableEq (RatFunc K)] (hirr : Irreducible p)
     {w' : Place K (RatFunc K)} (h : 0 < w'.ord (algebraMap K[X] (RatFunc K) p)) :
     w' = finitePlace K hirr := by
@@ -397,12 +401,14 @@ theorem eq_finitePlace_of_ord_pos [DecidableEq (RatFunc K)] (hirr : Irreducible 
     have : (0 : ℤ) ≤ (p.natDegree : ℤ) := Int.natCast_nonneg _
     omega
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem finitePlace_mem_fiber (hirr : Irreducible p)
     [Algebra.IsIntegral (RatFunc K) (Kx K p hp)] :
     (show Place K (Kx K p hp) from finitePlace K hirr)
       ∈ (placeOfPoint K 0).fiber (Kx K p hp) :=
   Place.mem_fiber.mpr (restrict_finitePlace K p hp hirr)
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem fiber_placeOfPoint_zero (hirr : Irreducible p) [DecidableEq (RatFunc K)]
     [Algebra.IsIntegral (RatFunc K) (Kx K p hp)] :
     (placeOfPoint K 0).fiber (Kx K p hp)
@@ -427,6 +433,7 @@ theorem fiber_placeOfPoint_zero (hirr : Irreducible p) [DecidableEq (RatFunc K)]
   · rintro rfl
     exact restrict_finitePlace K p hp hirr
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_placeInfty_subst_algebraMap [DecidableEq (RatFunc K)] {q : K[X]} (hq : q ≠ 0) :
     (placeInfty K).ord (subst K p hp (algebraMap K[X] (RatFunc K) q))
       = (p.natDegree : ℤ) * (placeInfty K).ord (algebraMap K[X] (RatFunc K) q) := by
@@ -439,6 +446,7 @@ theorem ord_placeInfty_subst_algebraMap [DecidableEq (RatFunc K)] {q : K[X]} (hq
   push_cast
   ring
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_placeInfty_subst [DecidableEq (RatFunc K)] (f : RatFunc K) :
     (placeInfty K).ord (subst K p hp f) = (p.natDegree : ℤ) * (placeInfty K).ord f := by
   rcases eq_or_ne f 0 with rfl | hf
@@ -484,6 +492,7 @@ variable (p : K[X]) (hp : 0 < p.natDegree)
 
 namespace P1Tower
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem ord_sum_of_injOn {F : Type*} [Field F] [Algebra K F] (v : Place K F) {ι : Type*}
     (s : Finset ι) (f : ι → F) (hf : ∀ i ∈ s, f i ≠ 0)
     (hinj : Set.InjOn (fun i => v.ord (f i)) s) (hs : s.Nonempty) :
@@ -514,6 +523,7 @@ theorem ord_sum_of_injOn {F : Type*} [Field F] [Algebra K F] (v : Place K F) {ι
       exact hdiff rfl
     · rw [v.ord_add_eq_min hfa hne hdiff, hord]
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem linearIndependent_pow_gen [DecidableEq (RatFunc K)] :
     LinearIndependent (RatFunc K) (fun i : Fin p.natDegree => gen K p hp ^ (i : ℕ)) := by
   classical
@@ -565,14 +575,16 @@ theorem linearIndependent_pow_gen [DecidableEq (RatFunc K)] :
   apply hne
   rw [hgi, map_zero, zero_mul]
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem natDegree_le_finrank [DecidableEq (RatFunc K)] (hmon : p.Monic) :
     p.natDegree ≤ Module.finrank (RatFunc K) (Kx K p hp) := by
-  haveI := finiteDimensional_Kx K p hp hmon
+  have := finiteDimensional_Kx K p hp hmon
   simpa using (linearIndependent_pow_gen K p hp).fintype_card_le_finrank
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem minpoly_gen [DecidableEq (RatFunc K)] (hmon : p.Monic) :
     minpoly (RatFunc K) (gen K p hp) = minP K p := by
-  haveI := finiteDimensional_Kx K p hp hmon
+  have := finiteDimensional_Kx K p hp hmon
   have hint := isIntegral_gen K p hp hmon
   have hdvd : minpoly (RatFunc K) (gen K p hp) ∣ minP K p :=
     minpoly.dvd _ _ (aeval_gen_minP K p hp)
@@ -588,31 +600,36 @@ theorem minpoly_gen [DecidableEq (RatFunc K)] (hmon : p.Monic) :
   rw [h1, ← h2]
   exact natDegree_le_finrank K p hp hmon
 
-noncomputable def pbGen [DecidableEq (RatFunc K)] (hmon : p.Monic) :
+noncomputable def pbGen (hmon : p.Monic) :
     PowerBasis (RatFunc K) (Kx K p hp) :=
   (IntermediateField.adjoin.powerBasis (isIntegral_gen K p hp hmon)).map
     ((IntermediateField.equivOfEq (adjoin_gen_eq_top K p hp)).trans IntermediateField.topEquiv)
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem pbGen_gen [DecidableEq (RatFunc K)] (hmon : p.Monic) :
     (pbGen K p hp hmon).gen = gen K p hp := by
   simp [pbGen, IntermediateField.adjoin.powerBasis_gen]
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem pbGen_dim [DecidableEq (RatFunc K)] (hmon : p.Monic) :
     (pbGen K p hp hmon).dim = p.natDegree := by
   rw [pbGen, PowerBasis.map_dim, IntermediateField.adjoin.powerBasis_dim, minpoly_gen K p hp hmon,
     minP, natDegree_sub_eq_left_of_natDegree_lt] <;> simp [natDegree_C, hp]
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem aeval_gen_derivative_minpoly [DecidableEq (RatFunc K)] (hmon : p.Monic) :
     aeval (gen K p hp) (derivative (minpoly (RatFunc K) (gen K p hp)))
       = toKx K p hp (algebraMap K[X] (RatFunc K) (derivative p)) := by
   rw [minpoly_gen K p hp hmon, derivative_minP, aeval_gen_map]
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem toKx_algebraMap_eq_sum {c : K[X]} (hc : c.natDegree < p.natDegree) :
     toKx K p hp (algebraMap K[X] (RatFunc K) c)
       = ∑ k ∈ Finset.range p.natDegree, algebraMap K (RatFunc K) (c.coeff k) • gen K p hp ^ k := by
   rw [← aeval_gen_map, Polynomial.aeval_eq_sum_range' (by rwa [Polynomial.natDegree_map])]
   simp only [Polynomial.coeff_map]
 
+omit [DecidableEq (RatFunc K)] [PerfectField K] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] [Nontrivial Ω[RatFunc K⁄K]] in
 theorem trace_mul_inv_derivative [DecidableEq (RatFunc K)] (hmon : p.Monic) (hsep : p.Separable)
     {c : K[X]} (hc : c.natDegree < p.natDegree) :
     haveI := finiteDimensional_Kx K p hp hmon
@@ -620,8 +637,8 @@ theorem trace_mul_inv_derivative [DecidableEq (RatFunc K)] (hmon : p.Monic) (hse
       (toKx K p hp (algebraMap K[X] (RatFunc K) c)
         * (toKx K p hp (algebraMap K[X] (RatFunc K) (derivative p)))⁻¹)
       = algebraMap K (RatFunc K) (c.coeff (p.natDegree - 1)) := by
-  haveI := finiteDimensional_Kx K p hp hmon
-  haveI := isSeparable_Kx K p hp hmon hsep
+  have := finiteDimensional_Kx K p hp hmon
+  have := isSeparable_Kx K p hp hmon hsep
   have hgen := pbGen_gen K p hp hmon
   have hdim := pbGen_dim K p hp hmon
   have hder : toKx K p hp (algebraMap K[X] (RatFunc K) (derivative p))
@@ -639,6 +656,7 @@ theorem trace_mul_inv_derivative [DecidableEq (RatFunc K)] (hmon : p.Monic) (hse
     rw [FLT.EulerDualBasis.trace_pow_div_aeval_derivative_minpoly_of_lt _ hk', smul_zero]
   · intro h; exfalso; exact h (Finset.mem_range.mpr (by omega))
 
+omit [PerfectField K] [DecidableEq (RatFunc K)] [IsCurveOver K (RatFunc K)] [∀ (v : Place K (RatFunc K)), v.DCoordGenerates] in
 theorem D_ratFuncX_ne_zero :
     KaehlerDifferential.D K (RatFunc K) (RatFunc.X : RatFunc K) ≠ 0 := by
   intro h0

@@ -552,7 +552,7 @@ private theorem main
       rw [hℓN₁]; linarith only [hN₁d, hN₁z, hdegE, (Nat.cast_nonneg Mℓ : (0 : ℤ) ≤ Mℓ)]
     exact_mod_cast this
   have hle : N₁ • B - E ≤ N₁ • B := fun v => by
-    simp only [Finsupp.coe_sub, Pi.sub_apply]
+    simp only [FunLike.coe_sub, Pi.sub_apply]
     linarith only [hE0' v]
   have hsub := ell_sub_ell_le_degree_sub_degree (K := ℂ) hle
   rw [map_sub, sub_sub_cancel] at hsub
@@ -569,7 +569,7 @@ private theorem main
   have hh_ord : ∀ v, -((N₁ : ℤ) * B v - E v) ≤ v.ord h := by
     intro v
     have := ((mem_riemannRochSpace_iff.1 hhL) v).resolve_left hh0
-    simpa [Finsupp.smul_apply, nsmul_eq_mul] using this
+    simpa [smul_apply, nsmul_eq_mul] using this
   obtain ⟨N₂, hN₂⟩ : ∃ N₂ : ℕ, N₂ = Mℓ + 2 * γ := ⟨_, rfl⟩
   obtain ⟨N, hN⟩ : ∃ N : ℕ, N = N₁ + N₂ := ⟨_, rfl⟩
   have h4 : (N : ℤ) = N₁ + N₂ := by rw [hN]; push_cast; ring
@@ -602,14 +602,14 @@ private theorem main
   obtain ⟨DN, hDN, hDNsum⟩ : ∃ DN : Place ℂ F →₀ ℕ, (∀ v, (DN v : ℤ) = N * B v) ∧
       ((DN.sum fun _ n => n : ℕ) : ℤ) = N * d := by
     refine ⟨Finsupp.mapRange Int.toNat (by simp) (N • B), fun v => ?_, ?_⟩
-    · rw [Finsupp.mapRange_apply, Finsupp.smul_apply, nsmul_eq_mul,
+    · rw [Finsupp.mapRange_apply, smul_apply, nsmul_eq_mul,
         Int.toNat_of_nonneg (mul_nonneg (by positivity) (hB0' v))]
     · rw [Finsupp.sum_mapRange_index (fun _ => rfl), Finsupp.sum, Nat.cast_sum, hd,
         show (N : ℤ) * Divisor.degree B = Divisor.degree (N • B) by
           rw [map_nsmul, nsmul_eq_mul],
         degree_eq_sum]
       refine Finset.sum_congr rfl fun v _ => ?_
-      rw [Finsupp.smul_apply, nsmul_eq_mul]
+      rw [smul_apply, nsmul_eq_mul]
       exact Int.toNat_of_nonneg (mul_nonneg (by positivity) (hB0' v))
   have hψmero : ∀ i v, MeromorphicAt (rd (ψ i) v) (ctr v) := by
     rintro (i | j) v
@@ -626,7 +626,7 @@ private theorem main
         exact le_top
       · rw [meromorphicOrderAt_read hF v h0, WithTop.coe_le_coe, hDN]
         have := ((mem_riemannRochSpace_iff.1 (bf i).2) v).resolve_left h0
-        simpa [Finsupp.smul_apply, nsmul_eq_mul] using this
+        simpa [smul_apply, nsmul_eq_mul] using this
     · show ((-(DN v : ℤ) : ℤ) : WithTop ℤ) ≤
         meromorphicOrderAt (rd g v * read v h * read v (be j : F)) (ctr v)
       have htop0 : meromorphicOrderAt (0 : ℂ → ℂ) (ctr v) = ⊤ :=
@@ -645,7 +645,7 @@ private theorem main
         have h2 := hh_ord v
         have h3 : -((N₂ : ℤ) * B v) ≤ v.ord (be j : F) := by
           have := ((mem_riemannRochSpace_iff.1 (be j).2) v).resolve_left h0
-          simpa [Finsupp.smul_apply, nsmul_eq_mul] using this
+          simpa [smul_apply, nsmul_eq_mul] using this
         rw [h4, add_mul]
         linarith only [h1, h2, h3]
   have hcard : (DN.sum fun _ n => n) + 1 < Fintype.card (Fin a ⊕ Fin b) := by

@@ -166,7 +166,7 @@ theorem exists_sub_algebraMap_intDegree_neg {x : RatFunc K}
   rcases eq_or_ne x 0 with rfl | hx0
   · exact ⟨0, Or.inl (by simp)⟩
   have hdeg : x.intDegree ≤ 0 := by
-    rw [RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_nonzero K hx0,
+    rw [RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_ne_zero K hx0,
       show (1 : ℤᵐ⁰) = exp 0 from rfl, exp_le_exp] at hx
     exact hx
   have hnum0 : x.num ≠ 0 := RatFunc.num_ne_zero hx0
@@ -281,7 +281,7 @@ theorem single_add_single_apply_eq_ord {p : K[X]} (hp : Irreducible p)
         + Finsupp.single (placeInfty K) (-(p.natDegree : ℤ))) v
       = v.ord (algebraMap K[X] (RatFunc K) p) := by
   have hp0 : p ≠ 0 := hp.ne_zero
-  rw [Finsupp.add_apply]
+  rw [add_apply]
   rcases eq_ofHeightOneSpectrum_or_eq_placeInfty v with ⟨w, rfl⟩ | rfl
   ·
     rw [Finsupp.single_eq_of_ne (Ne.symm (placeInfty_ne_ofHeightOneSpectrum K w)), add_zero]
@@ -633,7 +633,7 @@ theorem ord_X_sub_C (b : K) (v : Place K (RatFunc K)) :
 
 theorem ord_X_sub_C_placeOfPoint_of_ne {a b : K} (hab : a ≠ b) :
     (placeOfPoint K a).ord (algebraMap K[X] (RatFunc K) (X - C b)) = 0 := by
-  rw [ord_X_sub_C, Finsupp.add_apply,
+  rw [ord_X_sub_C, add_apply,
     Finsupp.single_eq_of_ne
       (show placeOfPoint K a ≠ placeOfPoint K b from
         fun h => hab (placeOfPoint_injective K h)),
@@ -641,12 +641,12 @@ theorem ord_X_sub_C_placeOfPoint_of_ne {a b : K} (hab : a ≠ b) :
 
 theorem ord_X_sub_C_placeOfPoint_self (b : K) :
     (placeOfPoint K b).ord (algebraMap K[X] (RatFunc K) (X - C b)) = 1 := by
-  rw [ord_X_sub_C, Finsupp.add_apply, Finsupp.single_eq_same,
+  rw [ord_X_sub_C, add_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne (placeOfPoint_ne_placeInfty K b), add_zero]
 
 theorem ord_X_sub_C_placeInfty (b : K) :
     (placeInfty K).ord (algebraMap K[X] (RatFunc K) (X - C b)) = -1 := by
-  rw [ord_X_sub_C, Finsupp.add_apply,
+  rw [ord_X_sub_C, add_apply,
     Finsupp.single_eq_of_ne (Ne.symm (placeOfPoint_ne_placeInfty K b)),
     Finsupp.single_eq_same, zero_add]
 
@@ -671,7 +671,7 @@ theorem principalDivisor_X_sub_C_div (a a₀ : K) :
     · rw [Finsupp.single_eq_of_ne h, Finsupp.single_eq_of_ne h, neg_zero]
   rw [principalDivisor_apply, div_eq_mul_inv, v.ord_mul hLa (inv_ne_zero hLa₀), v.ord_inv,
     ord_X_sub_C a v, ord_X_sub_C a₀ v]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [hneg]
   ring
 
@@ -744,7 +744,7 @@ theorem reciprocity_algebraMap_right {f : RatFunc K} (hf : f ≠ 0) {c : K} (hc 
       = Divisor.evalFun (algebraMap K (RatFunc K) c) (principalDivisor hf) := by
   have hzero : principalDivisor (algebraMap_const_ne_zero hc) = 0 := by
     ext v
-    rw [principalDivisor_apply, v.ord_algebraMap, Finsupp.coe_zero, Pi.zero_apply]
+    rw [principalDivisor_apply, v.ord_algebraMap, FunLike.coe_zero, Pi.zero_apply]
   rw [hzero, Divisor.evalFun_zero, Divisor.evalFun_def]
   rw [Finset.prod_congr rfl fun v _ => by rw [Place.evalAt_algebraMap],
     zpow_sum_eq_prod hc]
@@ -766,7 +766,7 @@ theorem reciprocity_mul_right {f g₁ g₂ : RatFunc K} (hf : f ≠ 0) (hg₁ : 
   have hsplit : principalDivisor (mul_ne_zero hg₁ hg₂)
       = principalDivisor hg₁ + principalDivisor hg₂ := by
     ext v
-    rw [principalDivisor_apply, Finsupp.add_apply, principalDivisor_apply,
+    rw [principalDivisor_apply, add_apply, principalDivisor_apply,
       principalDivisor_apply, v.ord_mul hg₁ hg₂]
   rw [hsplit,
     Divisor.evalFun_add_of_forall_ne_zero f
@@ -804,7 +804,7 @@ theorem reciprocity_zpow_right {f g : RatFunc K} (hf : f ≠ 0) (hg : g ≠ 0) (
       = Divisor.evalFun (g ^ n) (principalDivisor hf) := by
   have hsplit : principalDivisor (zpow_ne_zero n hg) = n • principalDivisor hg := by
     ext v
-    rw [principalDivisor_apply, Finsupp.smul_apply, principalDivisor_apply, v.ord_zpow,
+    rw [principalDivisor_apply, smul_apply, principalDivisor_apply, v.ord_zpow,
       smul_eq_mul]
   rw [hsplit, Divisor.evalFun_zsmul_divisor, h,
     ← Divisor.evalFun_zpow_left_of_ord_eq_zero hg n (fun v _ => isRational_of_isAlgClosed v)
@@ -910,7 +910,7 @@ omit [IsAlgClosed K] in
 theorem ord_X_sub_C_eq_zero_of_ne (b : K) {v : Place K (RatFunc K)}
     (hvb : v ≠ placeOfPoint K b) (hvinf : v ≠ placeInfty K) :
     v.ord (algebraMap K[X] (RatFunc K) (X - C b)) = 0 := by
-  rw [ord_X_sub_C b v, Finsupp.add_apply, Finsupp.single_eq_of_ne hvb,
+  rw [ord_X_sub_C b v, add_apply, Finsupp.single_eq_of_ne hvb,
     Finsupp.single_eq_of_ne hvinf, add_zero]
 
 theorem reciprocity_linear (b : K) :
@@ -1012,13 +1012,13 @@ theorem reciprocity_linear (b : K) :
 
     have hf'_inf : (placeInfty K).ord (f / (algebraMap K[X] (RatFunc K) (X - C a)
         / algebraMap K[X] (RatFunc K) (X - C a₀)) ^ m) = 0 := by
-      rw [hord_f', hinf, Finsupp.add_apply,
+      rw [hord_f', hinf, add_apply,
         Finsupp.single_eq_of_ne (Ne.symm (placeOfPoint_ne_placeInfty K a)),
         Finsupp.single_eq_of_ne (Ne.symm (placeOfPoint_ne_placeInfty K a₀))]
       ring
     have hf'_b : (placeOfPoint K b).ord (f / (algebraMap K[X] (RatFunc K) (X - C a)
         / algebraMap K[X] (RatFunc K) (X - C a₀)) ^ m) = 0 := by
-      rw [hord_f', hb, Finsupp.add_apply,
+      rw [hord_f', hb, add_apply,
         Finsupp.single_eq_of_ne
           (show placeOfPoint K b ≠ placeOfPoint K a from
             fun h => hab (placeOfPoint_injective K h).symm),
@@ -1028,7 +1028,7 @@ theorem reciprocity_linear (b : K) :
       ring
     have hf'_a : (placeOfPoint K a).ord (f / (algebraMap K[X] (RatFunc K) (X - C a)
         / algebraMap K[X] (RatFunc K) (X - C a₀)) ^ m) = 0 := by
-      rw [hord_f', Finsupp.add_apply, Finsupp.single_eq_same,
+      rw [hord_f', add_apply, Finsupp.single_eq_same,
         Finsupp.single_eq_of_ne haa₀, ← hm]
       ring
 
@@ -1043,7 +1043,7 @@ theorem reciprocity_linear (b : K) :
       · rw [Finsupp.mem_support_iff, principalDivisor_apply]
         intro hvf
         apply hvord
-        rw [hord_f' v, hvf, Finsupp.add_apply]
+        rw [hord_f' v, hvf, add_apply]
         rcases eq_or_ne v (placeOfPoint K a) with rfl | hva
         · rw [hf'_a] at hvord
           exact absurd rfl hvord
@@ -1067,7 +1067,7 @@ theorem reciprocity_linear (b : K) :
       rcases eq_or_ne v (placeOfPoint K a₀) with rfl | hva₀
       · exact Or.inr (ord_X_sub_C_placeOfPoint_of_ne ha₀b)
       · refine Or.inl ?_
-        rw [hord_r v, Finsupp.add_apply, Finsupp.single_eq_of_ne hva,
+        rw [hord_r v, add_apply, Finsupp.single_eq_of_ne hva,
           Finsupp.single_eq_of_ne hva₀]
         ring
     have hd_rm_Lb : ∀ v : Place K (RatFunc K),

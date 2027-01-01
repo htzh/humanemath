@@ -37,10 +37,8 @@ public import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 -- The pin's `haveI` instance walls are transcribed verbatim; the style linter
 -- flags the pin, not the port.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -66,6 +64,7 @@ variable (K : Type*) [Field K] [AlgebraicCurve.IsCurveOver K (RatFunc K)] [Perfe
 
 open scoped AlgebraicCurve
 
+omit [IsCurveOver K (RatFunc K)] in
 theorem degree_canonicalDivisorOf_ratFunc_of_perfectField_s17 {ω : Ω[(RatFunc K)⁄K]}
     (hω : ω ≠ 0) : Divisor.degree (canonicalDivisorOf hω) = -2 := by
   classical
@@ -127,17 +126,17 @@ closed field (the pin `genusFF_ratFunc_eq_zero_of_isAlgClosed`; statement from i
 theorem genusFF_ratFunc_eq_zero_of_isAlgClosed (K : Type*) [Field K] [IsAlgClosed K] :
     genusFF K (RatFunc K) = 0 := by
   classical
-  haveI : PerfectField K := IsAlgClosed.perfectField K
-  haveI : IsCurveOver K (RatFunc K) := isCurveOver_ratFunc K
-  haveI : Algebra.EssFiniteType (Polynomial K) (RatFunc K) :=
+  have : PerfectField K := IsAlgClosed.perfectField K
+  have : IsCurveOver K (RatFunc K) := isCurveOver_ratFunc K
+  have : Algebra.EssFiniteType (Polynomial K) (RatFunc K) :=
     Algebra.EssFiniteType.of_isLocalization _ (nonZeroDivisors (Polynomial K))
-  haveI : Algebra.EssFiniteType K (RatFunc K) :=
+  have : Algebra.EssFiniteType K (RatFunc K) :=
     Algebra.EssFiniteType.comp K (Polynomial K) (RatFunc K)
-  haveI : HasCanonicalDivisor (K := K) (F := RatFunc K) :=
+  have : HasCanonicalDivisor (K := K) (F := RatFunc K) :=
     hasCanonicalDivisor_of_isCurveOver
-  haveI : ∀ v : Place K (RatFunc K), v.DCoordGenerates :=
+  have : ∀ v : Place K (RatFunc K), v.DCoordGenerates :=
     dCoordGenerates_of_isCurveOver
-  haveI : Algebra.IsIntegral (RatFunc K) (RatFunc K) := Algebra.IsIntegral.of_finite _ _
+  have : Algebra.IsIntegral (RatFunc K) (RatFunc K) := Algebra.IsIntegral.of_finite _ _
   have hRR : FunctionFieldRiemannRoch K (RatFunc K) :=
     functionFieldRiemannRoch_of_isAlgClosed_of_isCurveOver
   have hC : ConstantsAreBase K (RatFunc K) :=

@@ -99,7 +99,7 @@ theorem exists_analyticAt_pow_eq {h : ℂ → ℂ} (hh : AnalyticAt ℂ h 0) (h0
   · simp only [div_self h0, Complex.log_one, zero_div, Complex.exp_zero, mul_one]
     exact hβ0
   · filter_upwards [hh.continuousAt.eventually_ne h0] with u hu
-    rw [mul_pow, ← Complex.exp_nat_mul, mul_div_cancel₀ _ he0,
+    rw [mul_pow, ← Complex.exp_natCast_mul, mul_div_cancel₀ _ he0,
       Complex.exp_log (div_ne_zero hu h0), hβ, mul_div_cancel₀ _ h0]
 
 theorem exists_finset_preimages_of_meromorphicOrderAt_eq {G : ℂ → ℂ} (hG : AnalyticAt ℂ G 0)
@@ -637,10 +637,9 @@ end Place
 namespace Place
 
 -- pin: AlgebraicCurve.Place.exists_finset_forall_exists_localParam_eq_complex (Theorems/Thm_AlgebraicCurve_Place_exists_finset_forall_exists_localParam_eq_complex.lean:11)
-set_option linter.unusedVariables false in
 theorem exists_finset_forall_exists_localParam_eq_complex
     (F : Type*) [Field F] [Algebra ℂ F]
-    (hfg : ∃ x : F, Transcendental ℂ x ∧
+    (_hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     [IsCurveOver ℂ F]
     (ρ : Place ℂ F → ℝ) (γ : Place ℂ F → ℂ → Place ℂ F) (t : Place ℂ F → F)

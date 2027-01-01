@@ -37,7 +37,6 @@ public import Mathlib.Geometry.Manifold.IsManifold.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -206,6 +205,7 @@ section Holomorphic
 
 variable [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- On an open set, differentiability within the set is the same as differentiability
 on the open submanifold. -/
 lemma mdifferentiableOn_iff_subtype (s : Opens X) (f : X → ℂ) :
@@ -217,7 +217,7 @@ lemma mdifferentiableOn_iff_subtype (s : Opens X) (f : X → ℂ) :
       (hf x.1 x.2).mdifferentiableAt (s.isOpen.mem_nhds x.2)
     have hcomp :=
       (differentiableWithinAt_localInvariantProp (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)))
-        |>.liftPropAt_iff_comp_subtype_val (U := s) f x
+        |>.liftPropAt_iff_comp_subtypeVal (U := s) f x
     have hx' : ChartedSpace.LiftPropAt
         (DifferentiableWithinAtProp 𝓘(ℂ) 𝓘(ℂ)) f x.1 := hx
     have hcomp' : ChartedSpace.LiftPropAt
@@ -230,7 +230,7 @@ lemma mdifferentiableOn_iff_subtype (s : Opens X) (f : X → ℂ) :
       hf ⟨x, hx⟩
     have hcomp :=
       (differentiableWithinAt_localInvariantProp (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)))
-        |>.liftPropAt_iff_comp_subtype_val (U := s) f ⟨x, hx⟩
+        |>.liftPropAt_iff_comp_subtypeVal (U := s) f ⟨x, hx⟩
     have hAt : MDifferentiableAt 𝓘(ℂ) 𝓘(ℂ) f x := hcomp.mpr hx'
     exact hAt.mdifferentiableWithinAt
 
@@ -239,6 +239,7 @@ noncomputable def extendByZero (s : Opens X) (f : s → ℂ) : X → ℂ := by
   classical
   exact fun y => if hy : y ∈ s then f ⟨y, hy⟩ else 0
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The zero extension of a holomorphic function is holomorphic at every point of its
 original open domain. -/
 lemma mdifferentiableAt_extendByZero (s : Opens X) {f : s → ℂ}
@@ -251,13 +252,14 @@ lemma mdifferentiableAt_extendByZero (s : Opens X) {f : s → ℂ}
     (mdifferentiableOn_iff_subtype s (extendByZero s f)).mpr hFsub
   exact (hFs x hx).mdifferentiableAt (s.isOpen.mem_nhds hx)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The inclusion of an open subset into the ambient manifold is holomorphic. -/
 lemma mdifferentiable_subtype_val (U : Opens X) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Subtype.val : U → X) := by
   intro x
   exact
     (differentiableWithinAt_localInvariantProp (I := 𝓘(ℂ)) (I' := 𝓘(ℂ)))
-      |>.liftProp_subtype_val (fun y => differentiableWithinAt_id) U x
+      |>.liftProp_subtypeVal (fun y => differentiableWithinAt_id) U x
 
 /-- Holomorphic functions on an open set form a complex submodule of all functions. -/
 def holoSubmodule (U : Opens X) : Submodule ℂ (U → ℂ) where
@@ -283,6 +285,7 @@ noncomputable def holoRes {U V : Opens X} (h : V ≤ U) :
   map_zero' := by ext x; rfl
   map_add' := by intro f g; ext x; rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Separation for holomorphic functions on a cover. -/
 lemma holo_locality {U : Opens X} {ι : Type} (V : ι → Opens X)
     (hU : (⨆ i, V i) = U) (s t : Holo (X := X) U)
@@ -294,6 +297,7 @@ lemma holo_locality {U : Opens X} {ι : Type} (V : ι → Opens X)
   have hloc := congrFun (congrArg (fun f : Holo (X := X) (V i) => (f : V i → ℂ)) (h i)) ⟨x, hxi⟩
   simpa [holoRes] using hloc
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Gluing for holomorphic functions on a cover. -/
 lemma holo_glue {U : Opens X} {ι : Type} (V : ι → Opens X)
     (hU : (⨆ i, V i) = U) (s : ∀ i, Holo (X := X) (V i))
@@ -327,7 +331,7 @@ lemma holo_glue {U : Opens X} {ι : Type} (V : ι → Opens X)
       MDifferentiableAt.comp (f := Subtype.val) x (g := Fi) hFi
         (mdifferentiable_subtype_val (X := X) U x)
     have hev : ∀ᶠ y : U in 𝓝 x, (y : X) ∈ V i :=
-      (continuous_subtype_val.continuousAt.preimage_mem_nhds
+      (continuous_subtypeVal.continuousAt.preimage_mem_nhds
         ((V i).isOpen.mem_nhds (hmem x)))
     have heq : tVal =ᶠ[𝓝 x] (fun y : U => Fi y.1) := by
       filter_upwards [hev] with y hy
@@ -412,6 +416,7 @@ noncomputable def unitHoloToHolo (U : Opens X) (s : UnitHolo (X := X) U) :
     Holo (X := X) U :=
   ⟨fun x => (s.toMul.1 x : ℂ), s.toMul.2⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Forgetting units is injective. -/
 lemma unitHoloToHolo_injective (U : Opens X) :
     Function.Injective (unitHoloToHolo (X := X) U) := by
@@ -423,6 +428,7 @@ lemma unitHoloToHolo_injective (U : Opens X) :
   have hx := congrFun (congrArg (fun f : Holo (X := X) U => (f : U → ℂ)) h) x
   simpa [unitHoloToHolo] using hx
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Forgetting units commutes with restriction. -/
 lemma unitHoloToHolo_res {U V : Opens X} (h : V ≤ U) (s : UnitHolo (X := X) U) :
     unitHoloToHolo (X := X) V (unitHoloRes (X := X) h s) =

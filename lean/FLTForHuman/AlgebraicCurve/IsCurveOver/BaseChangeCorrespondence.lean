@@ -38,7 +38,6 @@ public import Mathlib.RingTheory.Localization.Basic
 
 set_option autoImplicit false
 
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -84,9 +83,9 @@ theorem valuation_restrictAlong_lt_one_iff (χ : F →ₐ[K] F') (h : χ.toRingH
     [HasPrincipalDivisors K F'] (W : Place K F') (z : F) :
     (W.restrictAlong χ h).toValuationSubring.valuation z < 1 ↔
       W.toValuationSubring.valuation (χ z) < 1 := by
-  letI := algebraAlong χ
-  haveI := isScalarTower_along χ
-  haveI := isIntegral_along χ h
+  let := algebraAlong χ
+  have := isScalarTower_along χ
+  have := isIntegral_along χ h
   show (W.restrict F).toValuationSubring.valuation z < 1 ↔ _
   rw [Place.restrict_toValuationSubring]
   exact valuation_comap_lt_one_iff _ _ z
@@ -174,13 +173,13 @@ theorem exists_extension [IsAlgClosed K] [CharZero K]
   let S : Subalgebra E FE := μ.range
   let ε : (E ⊗[K] F) ≃ₐ[E] S := AlgEquiv.ofInjective μ hμ
   have hε : ∀ z, ((ε z : S) : FE) = μ z := fun z => AlgEquiv.ofInjective_apply μ hμ z
-  haveI : FaithfulSMul S FE :=
+  have : FaithfulSMul S FE :=
     (faithfulSMul_iff_algebraMap_injective S FE).mpr Subtype.val_injective
   have hFS : ∀ y : F, algebraMap F FE y ∈ S := fun y =>
     ⟨1 ⊗ₜ y, show μ (1 ⊗ₜ y) = _ by rw [liftMap_tmul, map_one, one_mul]; rfl⟩
   have hadj : Algebra.adjoin E (Set.range (algebraMap F FE)) ≤ S :=
     Algebra.adjoin_le (by rintro _ ⟨y, rfl⟩; exact hFS y)
-  haveI : IsFractionRing S FE := by
+  have : IsFractionRing S FE := by
     refine IsFractionRing.of_field S FE fun z => ?_
     have hz : z ∈ IntermediateField.adjoin E (Set.range (algebraMap F FE)) := by
       rw [hgen]; exact IntermediateField.mem_top
@@ -203,8 +202,8 @@ theorem isIntegral_extension (χ : F →ₐ[K] F') (hχ : χ.toRingHom.IsIntegra
     (hχE : ∀ f : F, χE (algebraMap F FE f) = algebraMap F' F'E (χ f))
     (hgen' : IntermediateField.adjoin E (Set.range (algebraMap F' F'E)) = ⊤) :
     χE.toRingHom.IsIntegral := by
-  letI : Algebra FE F'E := algebraAlong χE
-  haveI : IsScalarTower E FE F'E := isScalarTower_along χE
+  let : Algebra FE F'E := algebraAlong χE
+  have : IsScalarTower E FE F'E := isScalarTower_along χE
   have hS : ∀ y ∈ Set.range (algebraMap F' F'E), IsIntegral FE y := by
     rintro _ ⟨y, rfl⟩
     obtain ⟨p, hp, hpy⟩ := hχ y
@@ -236,10 +235,10 @@ theorem finite_extension (χ : F →ₐ[K] F') (hfin : FiniteAlong K χ) (χE : 
     (hgen' : IntermediateField.adjoin E (Set.range (algebraMap F' F'E)) = ⊤) :
     ∃ _ : FiniteAlong E χE, finrankAlong E χE ≤ finrankAlong K χ := by
   classical
-  letI iF : Algebra F F' := algebraAlong χ
-  haveI : Module.Finite F F' := hfin
-  letI iE : Algebra FE F'E := algebraAlong χE
-  haveI : IsScalarTower E FE F'E := isScalarTower_along χE
+  let iF : Algebra F F' := algebraAlong χ
+  have : Module.Finite F F' := hfin
+  let iE : Algebra FE F'E := algebraAlong χE
+  have : IsScalarTower E FE F'E := isScalarTower_along χE
   set n := Module.finrank F F' with hn
   let b := Module.finBasis F F'
   let b' : Fin n → F'E := fun i => algebraMap F' F'E (b i)
@@ -273,10 +272,10 @@ variable {K F F' : Type*} [Field K] [Field F] [Field F'] [Algebra K F] [Algebra 
 
 theorem finiteAlong_of_isIntegral [Algebra.EssFiniteType K F'] (χ : F →ₐ[K] F')
     (hχ : χ.toRingHom.IsIntegral) : FiniteAlong K χ := by
-  letI : Algebra F F' := algebraAlong χ
-  haveI : IsScalarTower K F F' := isScalarTower_along χ
+  let : Algebra F F' := algebraAlong χ
+  have : IsScalarTower K F F' := isScalarTower_along χ
   obtain ⟨s, hs⟩ := IntermediateField.fg_top K F'
-  haveI : Finite (s : Set F') := s.finite_toSet.to_subtype
+  have : Finite (s : Set F') := s.finite_toSet.to_subtype
   have hfin : FiniteDimensional F (IntermediateField.adjoin F (s : Set F')) :=
     IntermediateField.finiteDimensional_adjoin fun z _ => (hχ z : IsIntegral F z)
   have htop : IntermediateField.adjoin F (s : Set F') = ⊤ := by
@@ -293,23 +292,23 @@ theorem fg_of_finiteAlong (χ : F →ₐ[K] F') (hfin : FiniteAlong K χ) {x : F
       FiniteDimensional (IntermediateField.adjoin K ({χ x} : Set F')) F' := by
   have hinj : Function.Injective χ := χ.toRingHom.injective
   refine ⟨fun h => hx ((isAlgebraic_algHom_iff χ hinj).mp h), ?_⟩
-  letI : Algebra F F' := algebraAlong χ
-  haveI : IsScalarTower K F F' := isScalarTower_along χ
-  haveI : Module.Finite F F' := hfin
+  let : Algebra F F' := algebraAlong χ
+  have : IsScalarTower K F F' := isScalarTower_along χ
+  have : Module.Finite F F' := hfin
   let Kx : IntermediateField K F := IntermediateField.adjoin K ({x} : Set F)
-  haveI : FiniteDimensional Kx F := hfinx
-  letI : Algebra Kx F' := ((algebraMap F F').comp (algebraMap Kx F)).toAlgebra
-  haveI : IsScalarTower Kx F F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : Module.Finite Kx F' := Module.Finite.trans F F'
+  have : FiniteDimensional Kx F := hfinx
+  let : Algebra Kx F' := ((algebraMap F F').comp (algebraMap Kx F)).toAlgebra
+  have : IsScalarTower Kx F F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : Module.Finite Kx F' := Module.Finite.trans F F'
   let L : IntermediateField K F' := IntermediateField.adjoin K ({χ x} : Set F')
   have hmap : ∀ y ∈ IntermediateField.adjoin K ({x} : Set F), χ y ∈ L := by
     intro y hy
     have h1 : χ y ∈ (IntermediateField.adjoin K ({x} : Set F)).map χ := ⟨y, hy, rfl⟩
     rwa [IntermediateField.adjoin_map, Set.image_singleton] at h1
   have hmem : ∀ c : Kx, χ (c : F) ∈ L := fun c => hmap c c.2
-  letI : Algebra Kx L :=
+  let : Algebra Kx L :=
     (((χ : F →+* F').comp (algebraMap Kx F)).codRestrict L fun c => hmem c).toAlgebra
-  haveI : IsScalarTower Kx L F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower Kx L F' := IsScalarTower.of_algebraMap_eq fun _ => rfl
   exact Module.Finite.of_restrictScalars_finite Kx L F'
 
 end Bookkeeping
@@ -334,9 +333,9 @@ theorem centred_restrictAlong {K F F' : Type*} [Field K] [Field F] [Algebra K F]
 theorem inertiaDegAlong_eq_one [IsAlgClosed E] [IsCurveOver E FE] [IsCurveOver E F'E]
     (χE : FE →ₐ[E] F'E) (h : χE.toRingHom.IsIntegral) (W : Place E F'E) :
     W.inertiaDegAlong χE h = 1 := by
-  letI := algebraAlong χE
-  haveI := isScalarTower_along χE
-  haveI := isIntegral_along χE h
+  let := algebraAlong χE
+  have := isScalarTower_along χE
+  have := isIntegral_along χE h
   have h1 := W.deg_restrict_mul_inertiaDeg (F := FE)
   rw [IsCurveOver.deg_eq_one_of_isAlgClosed, IsCurveOver.deg_eq_one_of_isAlgClosed,
     one_mul] at h1
@@ -425,14 +424,14 @@ theorem fibre_centred
     AlgebraicCurve.CentredPlaceRigidity.centre_unique (Qc σ) (hQc σ) (fun y => by
       rw [h]; exact hQc τ y)
 
-  letI iF : Algebra F F' := algebraAlong χ
-  haveI : IsScalarTower K F F' := isScalarTower_along χ
-  haveI : Module.Finite F F' := hfin
+  let iF : Algebra F F' := algebraAlong χ
+  have : IsScalarTower K F F' := isScalarTower_along χ
+  have : Module.Finite F F' := hfin
 
-  letI iE : Algebra F E := e.toRingHom.toAlgebra
-  haveI : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq fun k => (e.commutes k).symm
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
-  haveI : Algebra.IsSeparable F F' := Algebra.IsSeparable.of_integral F F'
+  let iE : Algebra F E := e.toRingHom.toAlgebra
+  have : IsScalarTower K F E := IsScalarTower.of_algebraMap_eq fun k => (e.commutes k).symm
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : Algebra.IsSeparable F F' := Algebra.IsSeparable.of_integral F F'
   have hcard : Fintype.card (F' →ₐ[F] E) = finrankAlong K χ := AlgHom.card F F' E
   let T : Finset (F' →ₐ[K] E) := Finset.univ.image fun σ' : F' →ₐ[F] E => σ'.restrictScalars K
   have hTmem : ∀ σ, σ ∈ T ↔ σ.comp χ = e := by
@@ -456,17 +455,17 @@ theorem fibre_centred
 
   set Z := Place.fiberAlong χE hχEi P with hZ
   have hsum : ∑ W ∈ Z, (W.ramificationIndexAlong χE : ℤ) = (finrankAlong E χE : ℤ) := by
-    letI := algebraAlong χE
-    haveI := isScalarTower_along χE
-    haveI := isIntegral_along χE hχEi
-    haveI : FundamentalIdentity E FE F'E := hFI
+    let := algebraAlong χE
+    have := isScalarTower_along χE
+    have := isIntegral_along χE hχEi
+    have : FundamentalIdentity E FE F'E := hFI
     have h := FundamentalIdentity.sum_ramificationIndex_mul_deg (K := E) (F := FE) (F' := F'E) P
     simp only [IsCurveOver.deg_eq_one_of_isAlgClosed, Nat.cast_one, mul_one] at h
     exact h
   have hpos : ∀ W ∈ Z, 1 ≤ W.ramificationIndexAlong χE := fun W _ => by
-    letI := algebraAlong χE
-    haveI := isScalarTower_along χE
-    haveI := isIntegral_along χE hχEi
+    let := algebraAlong χE
+    have := isScalarTower_along χE
+    have := isIntegral_along χE hχEi
     exact W.ramificationIndex_pos (F := FE)
   obtain ⟨-, hle⟩ := finite_extension χ hfin χE hχE hgen'
 
@@ -647,15 +646,15 @@ theorem exists_baseChange_correspondence_of_constantFieldExtension
   have hfg' : ∃ x' : F', Transcendental K x' ∧
       FiniteDimensional (IntermediateField.adjoin K ({x'} : Set F')) F' :=
     ⟨ψ x, hroof.1, hroof.2⟩
-  haveI : CharZero F' := charZero_of_injective_algebraMap (algebraMap K F').injective
-  haveI hCF' : IsCurveOver K F' := by
-    haveI := hroof.2
-    haveI : Algebra.IsSeparable (IntermediateField.adjoin K ({ψ x} : Set F')) F' :=
+  have : CharZero F' := charZero_of_injective_algebraMap (algebraMap K F').injective
+  have hCF' : IsCurveOver K F' := by
+    have := hroof.2
+    have : Algebra.IsSeparable (IntermediateField.adjoin K ({ψ x} : Set F')) F' :=
       Algebra.IsSeparable.of_integral _ _
     exact isCurveOver_of_transcendental_of_isSeparable K F' (ψ x) hroof.1 hroof.2 inferInstance
-  haveI : Algebra.EssFiniteType K F' := essFiniteType_of_fg hfg'
-  haveI : HasCanonicalDivisor (K := K) (F := F') := by
-    haveI : PerfectField K := PerfectField.ofCharZero
+  have : Algebra.EssFiniteType K F' := essFiniteType_of_fg hfg'
+  have : HasCanonicalDivisor (K := K) (F := F') := by
+    have : PerfectField K := PerfectField.ofCharZero
     exact hasCanonicalDivisor_of_isCurveOver
 
   obtain ⟨F'E, _, _, _, _, _, _, hCE, _, hfgE', hgen'⟩ :=
@@ -668,7 +667,7 @@ theorem exists_baseChange_correspondence_of_constantFieldExtension
   have hfinφ : FiniteAlong K φ := finiteAlong_of_isIntegral φ hφ
   obtain ⟨hfinφE, -⟩ := finite_extension φ hfinφ φE hφE hgen'
   obtain ⟨hfinψE, -⟩ := finite_extension ψ hfin ψE hψE hgen'
-  haveI : CharZero FE := charZero_of_injective_algebraMap (algebraMap K FE).injective
+  have : CharZero FE := charZero_of_injective_algebraMap (algebraMap K FE).injective
   have hsepφE : SeparableAlong E φE := separableAlong_of_charZero φE hφEi
   have hsepψE : SeparableAlong E ψE := separableAlong_of_charZero ψE hψEi
   have hFIφE : FundamentalIdentityAlong E φE hφEi := fundamentalIdentityAlong φE hφEi hfinφE hsepφE

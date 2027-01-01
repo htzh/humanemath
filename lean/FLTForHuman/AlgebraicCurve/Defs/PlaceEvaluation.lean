@@ -12,7 +12,7 @@ eventually discharges.
 
 The pin's `import Mathlib` is replaced by specific imports; the pin's names and
 statements are kept verbatim, and its proofs are transcribed (the only adaptation
-is `dif_pos` → `dite_eq_left`, the v4.34.0 spelling).
+is `dite_eq_left` → `dite_eq_left`, the v4.34.0 spelling).
 
 spec-pin: Definitions/Def_AlgebraicCurve_PlaceEvaluation.lean
 spec-pin: P2M/Sol/S_AlgebraicCurve_Place_evalAt_congr.lean

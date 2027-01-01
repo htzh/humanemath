@@ -51,7 +51,6 @@ set_option autoImplicit false
 
 noncomputable section
 
-set_option linter.style.haveILetI false
 
 open Filter Topology
 open scoped Manifold ContDiff Topology
@@ -91,8 +90,8 @@ theorem exists_nonconst_mem_of_ne [IsAlgClosed K] [PerfectField K]
     ∃ f : F, f ∉ Set.range (algebraMap K F) ∧
       ∀ w : Place K F, w ≠ v₀ → f ∈ w.toValuationSubring := by
   classical
-  haveI : HasCanonicalDivisor (K := K) (F := F) := hasCanonicalDivisor_of_isCurveOver
-  haveI : ∀ v : Place K F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : HasCanonicalDivisor (K := K) (F := F) := hasCanonicalDivisor_of_isCurveOver
+  have : ∀ v : Place K F, v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   obtain ⟨η, hη⟩ := exists_ne (0 : Ω[F⁄K])
   set D : Divisor K F := Finsupp.single v₀ ((genus K F : ℤ) + 1) with hD
   have hRR := functionFieldRiemannRoch (K := K) (F := F) hη D
@@ -109,7 +108,7 @@ theorem exists_nonconst_mem_of_ne [IsAlgClosed K] [PerfectField K]
     have hle' : LSpace D ≤ LinearMap.range (Algebra.linearMap K F) := fun f hf => by
       obtain ⟨c, hc⟩ := hle hf
       exact ⟨c, hc⟩
-    haveI : Module.Finite K (LinearMap.range (Algebra.linearMap K F)) :=
+    have : Module.Finite K (LinearMap.range (Algebra.linearMap K F)) :=
       Module.Finite.range (Algebra.linearMap K F)
     have h1 : Module.finrank K (LSpace D)
         ≤ Module.finrank K (LinearMap.range (Algebra.linearMap K F)) :=
@@ -253,7 +252,7 @@ theorem false_of_isClopen [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
         (𝓝 ((extChartAt 𝓘(ℂ, ℂ) w₀).symm (extChartAt 𝓘(ℂ, ℂ) w₀ w₀)))
         ((extChartAt 𝓘(ℂ, ℂ) w₀).symm (extChartAt 𝓘(ℂ, ℂ) w₀ w₀)) := by
       rw [extChartAt_to_inv]; exact hloc
-    have h2 := h1.comp_tendsto (by rw [extChartAt_to_inv]; exact hsymm)
+    have h2 := h1.comp_of_tendsto (by rw [extChartAt_to_inv]; exact hsymm)
     exact h2
   have han : AnalyticAt ℂ (reading w₀ f) (extChartAt 𝓘(ℂ, ℂ) w₀ w₀) :=
     analyticAt_reading hF w₀ hf0 (hev w₀ hw₀)
@@ -311,20 +310,20 @@ theorem connectedSpace_of_chartedSpace_of_meromorphicOrderAt_eq_ord_complex
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ)) :
     ConnectedSpace (Place ℂ F) := by
   obtain ⟨x, hx, hxfd⟩ := hfg
-  haveI := hxfd
-  haveI : Algebra.EssFiniteType ℂ F :=
+  have := hxfd
+  have : Algebra.EssFiniteType ℂ F :=
     essFiniteType_of_transcendental_of_finiteDimensional hx hxfd
   have hF' : OrderHypothesis F := hF
 
   obtain ⟨v₁, -⟩ := exists_ord_neg_of_transcendental (K := ℂ) x hx
-  haveI : Nonempty (Place ℂ F) := ⟨v₁⟩
+  have : Nonempty (Place ℂ F) := ⟨v₁⟩
 
   have hpre : PreconnectedSpace (Place ℂ F) := by
     rw [preconnectedSpace_iff_clopen]
     intro U hU
     by_contra hcon
     obtain ⟨hne, hnu⟩ := not_or.mp hcon
-    obtain ⟨v₀, hv₀⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨v₀, hv₀⟩ := Set.ne_empty_iff_nonempty.mp hne
     have hcne : Uᶜ.Nonempty := Set.nonempty_compl.mpr hnu
     exact false_of_isClopen hF' hU v₀ hv₀ hcne
   exact { toPreconnectedSpace := hpre, toNonempty := inferInstance }

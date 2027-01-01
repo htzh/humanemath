@@ -35,9 +35,9 @@ Only the three place lemmas the port does not have — `finite_setOf_not_mem`,
 `PrimitiveAlongProof.ChartCompatible` is also public: it is the pin's chart-hypothesis and the one
 home of it (`PeriodLatticeSpan.lean`'s `SpanRealProof` uses this definition rather than a copy).
 
-`v4.33 → v4.34` renames absorbed in the bodies: `if_pos`/`if_neg` →
-`ite_eq_left`/`ite_eq_right`, `Set.mem_setOf_eq` → `Set.mem_ofPred_eq`,
-`Set.mem_diff`/`Set.diff_subset` → `Set.mem_sdiff`/`Set.sdiff_subset`.  The
+`v4.33 → v4.34` renames absorbed in the bodies: `ite_eq_left`/`ite_eq_right` →
+`ite_eq_left`/`ite_eq_right`, `Set.mem_ofPred_eq` → `Set.mem_ofPred_eq`,
+`Set.mem_sdiff`/`Set.sdiff_subset` → `Set.mem_sdiff`/`Set.sdiff_subset`.  The
 pin's `p2m_open`/`p2m_export` scaffolding is dropped (it only re-aliased
 `AlgebraicCurve` names, which resolve directly here).
 

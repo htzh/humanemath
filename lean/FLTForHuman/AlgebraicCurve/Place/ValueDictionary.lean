@@ -48,7 +48,6 @@ public import FLTForHuman.AlgebraicCurve.Defs.HahnSeriesRamificationBound
 set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` walls are kept literal, as in `Defs/PlacesOverDVR.lean`.
-set_option linter.style.haveILetI false
 
 open Polynomial
 open IsLocalRing
@@ -709,7 +708,7 @@ theorem exists_place_centre_comap_eq [IsAlgClosed K] (A : ValuationSubring K) {j
     rw [hSdef, Subring.closure_le]
     rintro y (⟨a, rfl⟩ | rfl)
     exacts [hconst a, hjB]
-  haveI : IsIntegrallyClosed S := A.isIntegrallyClosed_closure hj
+  have : IsIntegrallyClosed S := A.isIntegrallyClosed_closure hj
   have hjS : j ∈ S := Subring.subset_closure (Or.inr rfl)
   have hcS : ∀ a : A, algebraMap K F a ∈ S := fun a => Subring.subset_closure (Or.inl ⟨a, rfl⟩)
 
@@ -725,11 +724,11 @@ theorem exists_place_centre_comap_eq [IsAlgClosed K] (A : ValuationSubring K) {j
     push_cast
     rw [heX, heC]
   let p₀ : Ideal (Polynomial A) := Ideal.span {Polynomial.X - Polynomial.C a₀}
-  haveI hp₀ : p₀.IsPrime := by
+  have hp₀ : p₀.IsPrime := by
     rw [← Ideal.Quotient.isDomain_iff_prime]
     exact (Polynomial.quotientSpanXSubCAlgEquiv a₀).toMulEquiv.isDomain_iff.mpr inferInstance
   let p : Ideal S := p₀.map e.toRingHom
-  haveI hp : p.IsPrime := Ideal.map_isPrime_of_equiv e
+  have hp : p.IsPrime := Ideal.map_isPrime_of_equiv e
   have hp_span : p = Ideal.span {(⟨j, hjS⟩ : S) - ⟨algebraMap K F a₀, hcS a₀⟩} := by
     change Ideal.map e.toRingHom (Ideal.span _) = _
     rw [Ideal.map_span, Set.image_singleton]
@@ -743,7 +742,7 @@ theorem exists_place_centre_comap_eq [IsAlgClosed K] (A : ValuationSubring K) {j
 
   obtain ⟨𝔭, h𝔭𝔮, h𝔭, h𝔭p⟩ :=
     Subring.exists_ideal_le_comap_eq_of_isIntegral hSB hint hpq 𝔮 rfl
-  haveI := h𝔭
+  have := h𝔭
 
   have hj𝔭 : (⟨j, hjB⟩ : B) - ⟨algebraMap K F a₀, hconst a₀⟩ ∈ 𝔭 := by
     have : (⟨j, hjS⟩ : S) - ⟨algebraMap K F a₀, hcS a₀⟩ ∈ 𝔭.comap (Subring.inclusion hSB) := by
@@ -783,8 +782,8 @@ theorem exists_place_centre_comap_eq [IsAlgClosed K] (A : ValuationSubring K) {j
     Subring.algebraMap_mem_of_dominating A hconst hle hdom hbot
 
   let R := integralClosure (Algebra.adjoin K ({j} : Set F)) F
-  haveI : IsDedekindDomain R := isDedekindDomain_integralClosure_adjoin_of_transcendental hj
-  haveI : IsFractionRing R F := isFractionRing_integralClosure_adjoin_of_transcendental hj
+  have : IsDedekindDomain R := isDedekindDomain_integralClosure_adjoin_of_transcendental hj
+  have : IsFractionRing R F := isFractionRing_integralClosure_adjoin_of_transcendental hj
   have hO : ∀ r : R, algebraMap R F r ∈ O := fun r =>
     integralClosure_adjoin_le_valuationSubring O hK (hle hjB) r
   let w : Place K F := Place.ofValuationSubringOver O hO hne hK
@@ -835,10 +834,10 @@ theorem finite_residueField_of_adjoin_simple_eq_top_of_mem {x : E} (hx : Transce
     (hxv : x ∈ v.toValuationSubring) : Module.Finite K v.ResidueField := by
   classical
 
-  haveI : IsDedekindDomain (Algebra.adjoin K ({x} : Set E)) := isDedekindDomain_adjoin_singleton hx
-  haveI : FaithfulSMul (Algebra.adjoin K ({x} : Set E)) E :=
+  have : IsDedekindDomain (Algebra.adjoin K ({x} : Set E)) := isDedekindDomain_adjoin_singleton hx
+  have : FaithfulSMul (Algebra.adjoin K ({x} : Set E)) E :=
     (faithfulSMul_iff_algebraMap_injective _ E).mpr Subtype.val_injective
-  haveI : IsFractionRing (Algebra.adjoin K ({x} : Set E)) E := by
+  have : IsFractionRing (Algebra.adjoin K ({x} : Set E)) E := by
     refine IsFractionRing.of_field (Algebra.adjoin K ({x} : Set E)) E (fun z => ?_)
     have hz : z ∈ IntermediateField.adjoin K ({x} : Set E) := by
       rw [htop]
@@ -884,7 +883,7 @@ theorem finite_residueField_of_adjoin_simple_eq_top_of_mem {x : E} (hx : Transce
     exact (O.mem_centreOver_iff hO).mp hf𝔭
   have halg : IsAlgebraic K xbar := ⟨g, hg0, hgbar⟩
   have hint : IsIntegral K xbar := halg.isIntegral
-  haveI : FiniteDimensional K K⟮xbar⟯ := IntermediateField.adjoin.finiteDimensional hint
+  have : FiniteDimensional K K⟮xbar⟯ := IntermediateField.adjoin.finiteDimensional hint
 
   have htop' : K⟮xbar⟯ = ⊤ := by
     rw [eq_top_iff]
@@ -1076,7 +1075,7 @@ theorem exists_of_orderMap {K F : Type*} [Field K] [Field F] [Algebra K F]
 
   obtain ⟨x₀, hx₀pos, hx₀top⟩ := h_nontriv
   have hx₀ne : x₀ ≠ 0 := fun h => hx₀top ((h_top x₀).mpr h)
-  haveI hnt : v.IsNontrivial := by
+  have hnt : v.IsNontrivial := by
     refine ⟨x₀, ?_, ?_⟩
     · rw [v_apply]
       obtain ⟨n, hn⟩ := WithTop.ne_top_iff_exists.mp hx₀top
@@ -1085,12 +1084,12 @@ theorem exists_of_orderMap {K F : Type*} [Field K] [Field F] [Algebra K F]
       intro h
       have h1 := (w_le 0 (μ x₀)).mp h.ge
       exact absurd (lt_of_lt_of_le hx₀pos h1) (lt_irrefl _)
-  haveI : Nontrivial (v : F →*₀ ℤᵐ⁰).valueGroup :=
+  have : Nontrivial (v : F →*₀ ℤᵐ⁰).valueGroup :=
     Valuation.instNontrivialSubtypeUnitsMemSubgroupValueGroupOfIsNontrivial (v := v) (hv := hnt)
-  haveI : IsCyclic (v : F →*₀ ℤᵐ⁰).valueGroup := inferInstance
-  haveI hPIR : IsPrincipalIdealRing v.valuationSubring :=
+  have : IsCyclic (v : F →*₀ ℤᵐ⁰).valueGroup := inferInstance
+  have hPIR : IsPrincipalIdealRing v.valuationSubring :=
     Valuation.valuationSubring_isPrincipalIdealRing v
-  haveI : IsDiscreteValuationRing v.valuationSubring :=
+  have : IsDiscreteValuationRing v.valuationSubring :=
     Valuation.valuationSubring_isDiscreteValuationRing v
 
   have hK : ∀ a : K, algebraMap K F a ∈ v.valuationSubring := by

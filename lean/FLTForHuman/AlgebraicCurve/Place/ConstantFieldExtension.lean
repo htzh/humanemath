@@ -290,7 +290,7 @@ private theorem exists_comap_eq_toValuationSubring_core (v : Place K F) :
     rw [map_inv₀, map_inv₀] at hlt
     have hx0 : w₀.valuation F' (algebraMap F F' f) ≠ 0 :=
       (Valuation.ne_zero_iff _).mpr ((_root_.map_ne_zero (algebraMap F F')).mpr hf0)
-    have : 1 < w₀.valuation F' (algebraMap F F' f) := (inv_lt_one₀ (zero_lt_iff.mpr hx0)).mp hlt
+    have : 1 < w₀.valuation F' (algebraMap F F' f) := (inv_lt_one₀ (pos_iff_ne_zero.mpr hx0)).mp hlt
     exact absurd hle (not_le.mpr this)
   · intro hfA
     rw [show algebraMap F F' f = algebraMap C F' (algebraMap A C ⟨f, hfA⟩) from (hAC ⟨f, hfA⟩).symm]
@@ -514,7 +514,7 @@ theorem ne_zero_and_inv_mem_of_add {L : Type*} [Field L] (V : ValuationSubring L
     refine le_antisymm ((V.valuation_le_one_iff a).2 ha) ?_
     have h := (V.valuation_le_one_iff _).2 hai
     rw [map_inv₀] at h
-    exact (inv_le_one₀ (zero_lt_iff.2 ((Valuation.ne_zero_iff _).2 ha0))).1 h
+    exact (inv_le_one₀ (pos_iff_ne_zero.2 ((Valuation.ne_zero_iff _).2 ha0))).1 h
   have hvp : V.valuation p < 1 :=
     lt_of_le_of_ne ((V.valuation_le_one_iff p).2 hp)
       (fun h => hpi (by rw [← V.valuation_le_one_iff, map_inv₀, h, inv_one]))
@@ -715,7 +715,6 @@ end LinDisj
 
 end ConstantFieldPlaceLift
 
-set_option linter.style.haveILetI false in
 open ConstantFieldPlaceLift in
 /-- The pin's `S_AlgebraicCurve_Place_exists_comap_algebraMap_eq_of_constantFieldExtension_of_isAlgClosed`
 row: the char-free place lift. The pin's file is its char-0 twin with `[CharZero K]` dropped; the
@@ -896,8 +895,8 @@ theorem AlgebraicCurve.Place.exists_comap_algebraMap_eq_of_constantFieldExtensio
   obtain ⟨t', hfin', hsep'⟩ :=
     AlgebraicCurve.exists_finiteDimensional_isSeparable_adjoin_of_constantFieldExtension_of_isAlgClosed
       K F K' F' hfg hfg' hgen
-  haveI := hfin'
-  haveI := hsep'
+  have := hfin'
+  have := hsep'
   obtain ⟨P', hP'⟩ :=
     AlgebraicCurve.Place.exists_toValuationSubring_eq_comap_ringHom_of_isSeparable
       (K := K') t' (RingHom.id F') V (fun a => hAV' _ (algebraMap_mem_rangePsi F' B P a))

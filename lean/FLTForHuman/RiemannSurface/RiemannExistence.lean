@@ -25,8 +25,6 @@ public import FLTForHuman.RiemannSurface.CechBound
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -46,6 +44,7 @@ section ODSectionLinear
 
 variable {D : AnalyticDivisor X} {U : Opens X}
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRead_smul (V : Opens X) (P : X) (c : ℂ) (f : Holo (X := X) V) :
     holoRead V P (c • f) = c • holoRead V P f := by
   funext z
@@ -55,6 +54,7 @@ lemma holoRead_smul (V : Opens X) (P : X) (c : ℂ) (f : Holo (X := X) V) :
     rfl
   · simp only [extendByZero_apply_of_not_mem hz, Pi.smul_apply, smul_eq_mul, mul_zero]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma chartExpr_smul (D : AnalyticDivisor X) (U : Opens X)
     (f : Holo (X := X) (punctured D U)) (P : X) (c : ℂ) :
     chartExpr D U (c • f) P = c • chartExpr D U f P := by
@@ -78,6 +78,7 @@ noncomputable instance ODSection.instSMul (D : AnalyticDivisor X) (U : Opens X) 
     SMul ℂ (ODSection D U) :=
   ⟨fun c s => ODSection.smul D U c s⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma ODSection.toHolo_smul (c : ℂ) (s : ODSection D U) :
     (c • s : ODSection D U).toHolo = c • s.toHolo := rfl
 
@@ -105,6 +106,7 @@ noncomputable instance ODSection.instModule (D : AnalyticDivisor X) (U : Opens X
     apply ODSection.ext
     simp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma ODSection.total_smul (c : ℂ) (s : ODSection D U) (x : X) :
     (c • s).total x = c * s.total x := by
   unfold ODSection.total
@@ -115,12 +117,14 @@ lemma ODSection.total_smul (c : ℂ) (s : ODSection D U) (x : X) :
   · rw [extendByZero_apply_of_not_mem hx, extendByZero_apply_of_not_mem hx,
       mul_zero]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holoRes_smul' {U V : Opens X} (h : V ≤ U) (c : ℂ) (f : Holo (X := X) U) :
     holoRes (X := X) h (c • f) = c • holoRes (X := X) h f := by
   apply Subtype.ext
   funext x
   rfl
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma ODSection.restrict_smul {V : Opens X} (h : V ≤ U) (c : ℂ) (s : ODSection D U) :
     (c • s).restrict h = c • s.restrict h := by
   apply ODSection.ext
@@ -136,6 +140,7 @@ noncomputable instance linearSheaf_analyticODSheaf (D : AnalyticDivisor X) :
     intro U V h c s
     exact ODSection.restrict_smul h c s
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- `holoCongr` commutes with scalar multiplication. -/
 lemma holoCongr_smul {V W : Opens X} (h : V = W) (c : ℂ) (f : Holo (X := X) W) :
     holoCongr h (c • f) = c • holoCongr h f := by
@@ -170,6 +175,7 @@ noncomputable instance skyscraperSectionSMul (P : X) (U : Opens X) :
     intro hnot
     rw [s.2 hnot, mul_zero]⟩⟩
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma skyscraperSection_smul_val (P : X) (U : Opens X) (c : ℂ)
     (s : SkyscraperSection P U) : (c • s).1 = c * s.1 := rfl
 
@@ -182,6 +188,7 @@ noncomputable instance skyscraperSectionModule (P : X) (U : Opens X) :
   add_smul a b s := by apply Subtype.ext; simp [add_mul]
   zero_smul s := by apply Subtype.ext; simp
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma skyscraperRes_smul (P : X) {U V : Opens X} (h : V ≤ U) (c : ℂ)
     (s : SkyscraperSection P U) :
     skyscraperRes P h (c • s) = c • skyscraperRes P h s := by
@@ -199,6 +206,7 @@ noncomputable instance linearSheaf_skyscraperSheaf (P : X) :
     intro U V h c s
     exact skyscraperRes_smul P h c s
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma multiSkyscraperRes_smul (S : Finset X) {U V : Opens X} (h : V ≤ U) (c : ℂ)
     (s : MultiSkyscraperSection S U) :
     multiSkyscraperRes S h (c • s) = c • multiSkyscraperRes S h s := by
@@ -226,6 +234,7 @@ instance finiteDimensional_skyscraperTop (P : X) :
     FiniteDimensional ℂ (SkyscraperSection P (⊤ : Opens X)) :=
   (skyscraperTopLinearEquiv P).symm.finiteDimensional
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finrank_skyscraperTop (P : X) :
     Module.finrank ℂ (SkyscraperSection P (⊤ : Opens X)) = 1 := by
   rw [(skyscraperTopLinearEquiv P).finrank_eq]
@@ -245,6 +254,7 @@ instance finiteDimensional_multiSkyscraperTop (S : Finset X) :
     FiniteDimensional ℂ (MultiSkyscraperSection S (⊤ : Opens X)) :=
   (multiSkyscraperTopLinearEquiv S).symm.finiteDimensional
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finrank_multiSkyscraperTop (S : Finset X) :
     Module.finrank ℂ (MultiSkyscraperSection S (⊤ : Opens X)) = S.card := by
   rw [(multiSkyscraperTopLinearEquiv S).finrank_eq]
@@ -258,6 +268,7 @@ end SkyscraperLinear
 
 section LinearMaps
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValueAt_smul (E : AnalyticDivisor X) (P : X) (U : Opens X)
     (c : ℂ) (s : ODSection E U) :
     principalPartValueAt E P U (c • s) = c • principalPartValueAt E P U s := by
@@ -283,6 +294,7 @@ lemma principalPartValueAt_smul (E : AnalyticDivisor X) (P : X) (U : Opens X)
       principalPartValueAt_of_not_mem E P U s hP]
     simp
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma principalPartValue_smul (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (c : ℂ) (s : ODSection (D + pointDivisor P) U) :
     principalPartValue D P U (c • s) = c • principalPartValue D P U s := by
@@ -290,6 +302,7 @@ lemma principalPartValue_smul (D : AnalyticDivisor X) (P : X) (U : Opens X)
     ← principalPartValueAt_add_pointDivisor D P U s]
   exact principalPartValueAt_smul (D + pointDivisor P) P U c s
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma divisorInclSection_smul (D : AnalyticDivisor X) (P : X) (U : Opens X)
     (c : ℂ) (s : ODSection D U) :
     divisorInclSection D P U (c • s) = c • divisorInclSection D P U s := by
@@ -305,6 +318,7 @@ lemma divisorInclSection_smul (D : AnalyticDivisor X) (P : X) (U : Opens X)
   rw [divisorInclSection_toHolo_apply (D := D) (P := P) (U := U) s hx]
   exact ODSection.total_smul c s x
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma divisorInclFinsetSection_smul (D : AnalyticDivisor X) (S : Finset X)
     (U : Opens X) (c : ℂ) (s : ODSection D U) :
     divisorInclFinsetSection D S U (c • s) =
@@ -438,11 +452,13 @@ noncomputable def cechH0SkyscraperLinearEquiv (P : X) :
   (RiemannSurface.EulerCharacteristic.cechH0LinearEquiv (ℱ := skyscraperSheaf (X := X) P) 𝒰).trans
     (skyscraperTopLinearEquiv (X := X) P)
 
+omit [CompactSpace X] [ConnectedSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finrank_cechH0_skyscraper (P : X) :
     Module.finrank ℂ (CechH0 (skyscraperSheaf (X := X) P) 𝒰) = 1 := by
   rw [(cechH0SkyscraperLinearEquiv (X := X) (𝒰 := 𝒰) P).finrank_eq]
   simp
 
+omit [CompactSpace X] [ConnectedSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finiteDimensional_cechH0_skyscraper (P : X) :
     FiniteDimensional ℂ (CechH0 (skyscraperSheaf (X := X) P) 𝒰) :=
   (cechH0SkyscraperLinearEquiv (X := X) (𝒰 := 𝒰) P).symm.finiteDimensional
@@ -452,16 +468,19 @@ noncomputable def cechH0MultiSkyscraperLinearEquiv (S : Finset X) :
   (RiemannSurface.EulerCharacteristic.cechH0LinearEquiv (ℱ := multiSkyscraperSheaf (X := X) S) 𝒰).trans
     (multiSkyscraperTopLinearEquiv (X := X) S)
 
+omit [CompactSpace X] [ConnectedSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finrank_cechH0_multiSkyscraper (S : Finset X) :
     Module.finrank ℂ (CechH0 (multiSkyscraperSheaf (X := X) S) 𝒰) = S.card := by
   rw [(cechH0MultiSkyscraperLinearEquiv (X := X) (𝒰 := 𝒰) S).finrank_eq]
   rw [Module.finrank_pi]
   simp
 
+omit [CompactSpace X] [ConnectedSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finiteDimensional_cechH0_multiSkyscraper (S : Finset X) :
     FiniteDimensional ℂ (CechH0 (multiSkyscraperSheaf (X := X) S) 𝒰) :=
   (cechH0MultiSkyscraperLinearEquiv (X := X) (𝒰 := 𝒰) S).symm.finiteDimensional
 
+omit [CompactSpace X] [ConnectedSpace X] in
 /-- The induced map on `H¹` from `O_X(0)` to `O_X` is bijective with inverse
 induced by `holoToZeroHom`. -/
 lemma cechH1Map_holoToZero_zeroToHolo (q : CechH1 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) :
@@ -477,6 +496,7 @@ lemma cechH1Map_holoToZero_zeroToHolo (q : CechH1 (analyticODSheaf (0 : Analytic
       (zeroSectionEquiv (𝒰.U i ⊓ 𝒰.U j) (z.1 i j)) = z.1 i j
     exact (zeroSectionEquiv (𝒰.U i ⊓ 𝒰.U j)).symm_apply_apply (z.1 i j)
 
+omit [CompactSpace X] [ConnectedSpace X] in
 lemma cechH1Map_zeroToHolo_holoToZero
     (q : CechH1 (holomorphicSheaf (X := X)) 𝒰) :
     RiemannSurface.SixTerm.cechH1Map (zeroToHoloHom (X := X)) 𝒰
@@ -517,6 +537,7 @@ end CechComparison
 section SkyscraperH1
 
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma skyscraperRes_val_of_mem (P : X) {U V : Opens X} (h : V ≤ U) (hP : P ∈ V)
     (s : SkyscraperSection P U) :
     (skyscraperRes P h s).1 = s.1 := by
@@ -524,6 +545,7 @@ lemma skyscraperRes_val_of_mem (P : X) {U V : Opens X} (h : V ≤ U) (hP : P ∈
   unfold skyscraperRes skyscraperResFun
   simp [hP]
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma skyscraperRes_val_of_not_mem (P : X) {U V : Opens X} (h : V ≤ U) (hP : P ∉ V)
     (s : SkyscraperSection P U) :
     (skyscraperRes P h s).1 = 0 := by
@@ -531,6 +553,7 @@ lemma skyscraperRes_val_of_not_mem (P : X) {U V : Opens X} (h : V ≤ U) (hP : P
   unfold skyscraperRes skyscraperResFun
   simp [hP]
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma skyscraperSections_subsingleton_of_not_mem (P : X) {U : Opens X} (hP : P ∉ U) :
     Subsingleton (SkyscraperSection P U) := by
   constructor
@@ -538,11 +561,13 @@ lemma skyscraperSections_subsingleton_of_not_mem (P : X) {U : Opens X} (hP : P �
   apply Subtype.ext
   rw [x.2 hP, y.2 hP]
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma skyscraper_sheaf_sections_subsingleton_of_not_mem (P : X) {U : Opens X}
     (hP : P ∉ U) : Subsingleton ((skyscraperSheaf (X := X) P).sections U) := by
   change Subsingleton (SkyscraperSection P U)
   exact skyscraperSections_subsingleton_of_not_mem P hP
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The Čech `H¹` of the generic skyscraper sheaf vanishes on a cover with a unique chart
 containing the support point `P`. -/
 lemma cechH1_skyscraper_subsingleton_of_unique (P : X) (𝒰 : FiniteCover X)
@@ -586,10 +611,10 @@ lemma cechH1_skyscraper_subsingleton_of_unique (P : X) (𝒰 : FiniteCover X)
           exact hz0
         · subst i
           have hnot : P ∉ 𝒰.U i0 ⊓ 𝒰.U j := fun h => hother j hj h.2
-          haveI := skyscraper_sheaf_sections_subsingleton_of_not_mem P hnot
+          have := skyscraper_sheaf_sections_subsingleton_of_not_mem P hnot
           exact Subsingleton.elim (z.1 i0 j) 0
       · have hnot : P ∉ 𝒰.U i ⊓ 𝒰.U j := fun h => hother i hi h.1
-        haveI := skyscraper_sheaf_sections_subsingleton_of_not_mem P hnot
+        have := skyscraper_sheaf_sections_subsingleton_of_not_mem P hnot
         exact Subsingleton.elim (z.1 i j) 0
     rw [hz, QuotientAddGroup.mk_zero]
   induction a using QuotientAddGroup.induction_on with
@@ -615,15 +640,17 @@ noncomputable def appLinear {ℱ 𝒢 : AbSheaf X} [RiemannSurface.EulerCharacte
 
 variable [CompactSpace X] [ConnectedSpace X]
 
+omit [T2Space X] in
 lemma finiteDimensional_holoTop :
     FiniteDimensional ℂ (Holo (X := X) (⊤ : Opens X)) :=
   (RiemannSurface.CechMontel.holoTopLinearEquiv (X := X)).symm.finiteDimensional
 
 lemma finiteDimensional_ODSection_top_zero :
     FiniteDimensional ℂ (ODSection (0 : AnalyticDivisor X) (⊤ : Opens X)) := by
-  haveI := finiteDimensional_holoTop (X := X)
+  have := finiteDimensional_holoTop (X := X)
   exact (zeroSectionLinearEquiv (⊤ : Opens X)).symm.finiteDimensional
 
+omit [CompactSpace X] [ConnectedSpace X] in
 /-- Global sections of `O_X(D + P)` are finite-dimensional whenever those of `O_X(D)` are,
 because `H⁰(O_X(D + P))` embeds into a quotient of `H⁰(O_X(D))` together with one complex
 principal-part direction. -/
@@ -642,7 +669,7 @@ lemma finiteDimensional_ODSection_top_add_point (D : AnalyticDivisor X) (P : X)
       s ∈ ((principalPartHom D P).app (⊤ : Opens X)).ker
     rw [principalPartHom_exact_mid D P (⊤ : Opens X)]
   have hNfin : FiniteDimensional ℂ N := by
-    haveI : FiniteDimensional ℂ (LinearMap.range f) :=
+    have : FiniteDimensional ℂ (LinearMap.range f) :=
       FiniteDimensional.of_surjective f.rangeRestrict (LinearMap.surjective_rangeRestrict f)
     simpa [N] using (inferInstance : FiniteDimensional ℂ (LinearMap.range f))
   have hQfin : FiniteDimensional ℂ (V ⧸ N) := by
@@ -650,30 +677,33 @@ lemma finiteDimensional_ODSection_top_add_point (D : AnalyticDivisor X) (P : X)
     -- transport the quotient along the equality of submodules
     have e : (V ⧸ N) ≃ₗ[ℂ] (V ⧸ LinearMap.ker g) :=
       Submodule.quotEquivOfEq N (LinearMap.ker g) hN
-    haveI : FiniteDimensional ℂ (V ⧸ LinearMap.ker g) := by
+    have : FiniteDimensional ℂ (V ⧸ LinearMap.ker g) := by
       have hRange : FiniteDimensional ℂ (LinearMap.range g) := inferInstance
       exact (LinearMap.quotKerEquivRange g).symm.finiteDimensional
     exact e.symm.finiteDimensional
   exact Module.Finite.of_submodule_quotient N
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finiteDimensional_cechH0_of_ODSection_top (D : AnalyticDivisor X) (𝒰 : FiniteCover X)
     [FiniteDimensional ℂ (ODSection D (⊤ : Opens X))] :
     FiniteDimensional ℂ (CechH0 (analyticODSheaf D) 𝒰) := by
-  haveI : FiniteDimensional ℂ ((analyticODSheaf D).sections (⊤ : Opens X)) := by
+  have : FiniteDimensional ℂ ((analyticODSheaf D).sections (⊤ : Opens X)) := by
     change FiniteDimensional ℂ (ODSection D (⊤ : Opens X))
     infer_instance
   exact (RiemannSurface.EulerCharacteristic.cechH0LinearEquiv
     (ℱ := analyticODSheaf D) 𝒰).symm.finiteDimensional
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finiteDimensional_ODSection_top_of_cechH0 (D : AnalyticDivisor X) (𝒰 : FiniteCover X)
     [FiniteDimensional ℂ (CechH0 (analyticODSheaf D) 𝒰)] :
     FiniteDimensional ℂ (ODSection D (⊤ : Opens X)) := by
-  haveI : FiniteDimensional ℂ ((analyticODSheaf D).sections (⊤ : Opens X)) :=
+  have : FiniteDimensional ℂ ((analyticODSheaf D).sections (⊤ : Opens X)) :=
     (RiemannSurface.EulerCharacteristic.cechH0LinearEquiv
       (ℱ := analyticODSheaf D) 𝒰).finiteDimensional
   change FiniteDimensional ℂ ((analyticODSheaf D).sections (⊤ : Opens X))
   exact inferInstance
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma finiteDimensional_cechH1_add_point (D : AnalyticDivisor X) (P : X) (𝒰 : FiniteCover X)
     (hSes : RiemannSurface.SixTerm.ShortExactOnCover 𝒰
       (divisorInclHom D P) (principalPartHom D P))
@@ -714,18 +744,21 @@ noncomputable def fixedChartDiskCover : ChartDiskCover X :=
 noncomputable def analyticGenus : ℕ :=
   Module.finrank ℂ (H1Bdd (fixedChartDiskCover (X := X)))
 
+omit [ConnectedSpace X] in
 /-- Concrete finiteness of ordinary holomorphic Čech `H¹` on every chart-disk cover,
 transported from bounded Čech cohomology through the isomorphism `jBdd`. -/
 theorem finiteDimensional_cechH1_concrete (𝒟 : ChartDiskCover X) :
     FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) :=
   RiemannSurface.CechBound.finiteDimensional_cechH1_holomorphic 𝒟
 
+omit [ConnectedSpace X] in
 lemma finiteDimensional_cechH1_ODZero (𝒟 : ChartDiskCover X) :
     FiniteDimensional ℂ (CechH1 (analyticODSheaf (0 : AnalyticDivisor X))
       𝒟.innerFiniteCover) := by
-  haveI := finiteDimensional_cechH1_concrete (X := X) 𝒟
+  have := finiteDimensional_cechH1_concrete (X := X) 𝒟
   exact (cechH1ODZeroLinearEquiv (X := X) (𝒰 := 𝒟.innerFiniteCover)).symm.finiteDimensional
 
+omit [ConnectedSpace X] in
 /-- Finite-dimensionality of `H¹` on a cover refining the fixed chart-disk cover, with
 dimension bounded by the genus. -/
 lemma finrank_cechH1_ODZero_le_genus
@@ -733,8 +766,8 @@ lemma finrank_cechH1_ODZero_le_genus
       (fixedChartDiskCover (X := X)) 𝒟) :
     Module.finrank ℂ (CechH1 (analyticODSheaf (0 : AnalyticDivisor X))
       𝒟.innerFiniteCover) ≤ analyticGenus (X := X) := by
-  haveI := finiteDimensional_cechH1_concrete (X := X) 𝒟
-  haveI := RiemannSurface.CechBound.finiteDimensional_H1Bdd_chartDisk
+  have := finiteDimensional_cechH1_concrete (X := X) 𝒟
+  have := RiemannSurface.CechBound.finiteDimensional_H1Bdd_chartDisk
     (fixedChartDiskCover (X := X))
   rw [(cechH1ODZeroLinearEquiv (X := X) (𝒰 := 𝒟.innerFiniteCover)).finrank_eq]
   rw [RiemannSurface.CechBound.finrank_cechH1_eq_finrank_H1Bdd]
@@ -748,6 +781,7 @@ section Infinitude
 
 variable [Nonempty X]
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma infinite_of_chartedSpace : Infinite X := by
   classical
   let p : X := Classical.arbitrary X
@@ -796,10 +830,11 @@ lemma infinite_of_chartedSpace : Infinite X := by
   have hrange : (Set.range f).Infinite := Set.infinite_range_of_injective hinj
   exact Set.infinite_univ_iff.mp (hrange.mono (Set.subset_univ _))
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Every nonnegative integer occurs as the cardinality of a finite subset of a connected
 complex manifold. -/
 lemma exists_finset_card_eq (n : ℕ) : ∃ S : Finset X, S.card = n := by
-  haveI : Infinite X := infinite_of_chartedSpace (X := X)
+  have : Infinite X := infinite_of_chartedSpace (X := X)
   have hinf : (Set.univ : Set X).Infinite := Set.infinite_univ
   obtain ⟨S, -, hcard⟩ := hinf.exists_subset_card_eq n
   exact ⟨S, hcard⟩
@@ -810,6 +845,7 @@ end Infinitude
 
 section GluingNaturality
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma cechH0ToSections_map {ℱ 𝒢 : AbSheaf X} (φ : SheafHom ℱ 𝒢) (𝒰 : FiniteCover X)
     (h : CechH0 ℱ 𝒰) :
     cechH0ToSections 𝒢 𝒰 (cechH0Map φ 𝒰 h) =
@@ -857,6 +893,7 @@ section NonconstantMeromorphic
 
 variable [CompactSpace X] [ConnectedSpace X]
 
+omit [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A section with a nonzero principal part at a point `P` in its pole divisor has
 nonconstant total function. -/
 lemma nonconstant_section_of_principalPartValueAt_ne_zero {E : AnalyticDivisor X} {P : X}
@@ -889,6 +926,7 @@ lemma nonconstant_section_of_principalPartValueAt_ne_zero {E : AnalyticDivisor X
     simp [principalPartValueAt_zero]
   exact hpp hpp0
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [CompactSpace X] [ConnectedSpace X] in
 lemma exists_component_ne_zero_of_multiSkyscraper_ne_zero {S : Finset X}
     (t : MultiSkyscraperSection S (⊤ : Opens X)) (ht : t ≠ 0) :
     ∃ P : S, (t P).1 ≠ 0 := by
@@ -930,20 +968,20 @@ theorem exists_nonzero_principal_part_section
     rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
     by_contra hQS
     apply hQ
-    rw [Finsupp.add_apply, Finsupp.zero_apply, zero_add, sumPointDivisor_apply,
+    rw [add_apply, zero_apply, zero_add, sumPointDivisor_apply,
       ite_eq_right hQS]
   let 𝒰 : FiniteCover X := 𝒟.innerFiniteCover
-  haveI hfinHolo : FiniteDimensional ℂ
+  have hfinHolo : FiniteDimensional ℂ
       (CechH1 (holomorphicSheaf (X := X)) 𝒰) :=
     finiteDimensional_cechH1_concrete (X := X) 𝒟
-  haveI hfinOD : FiniteDimensional ℂ
+  have hfinOD : FiniteDimensional ℂ
       (CechH1 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) :=
     finiteDimensional_cechH1_ODZero (X := X) 𝒟
-  haveI hfinH0OD : FiniteDimensional ℂ
+  have hfinH0OD : FiniteDimensional ℂ
       (CechH0 (analyticODSheaf (0 : AnalyticDivisor X)) 𝒰) := by
-    haveI := finiteDimensional_ODSection_top_zero (X := X)
+    have := finiteDimensional_ODSection_top_zero (X := X)
     exact finiteDimensional_cechH0_of_ODSection_top (X := X) 0 𝒰
-  haveI hfinH0Multi : FiniteDimensional ℂ
+  have hfinH0Multi : FiniteDimensional ℂ
       (CechH0 (multiSkyscraperSheaf (X := X) S) 𝒰) :=
     finiteDimensional_cechH0_multiSkyscraper (X := X) (𝒰 := 𝒰) S
   let ι := multiPointInclHom (X := X) S
@@ -1006,13 +1044,13 @@ theorem exists_nonconstant_meromorphic_function :
       (∃ x y : X, s.total x ≠ s.total y) := by
   classical
   obtain ⟨S, hS⟩ := exists_finset_card_eq (X := X) (analyticGenus (X := X) + 1)
-  haveI : Infinite X := infinite_of_chartedSpace (X := X)
+  have : Infinite X := infinite_of_chartedSpace (X := X)
   obtain ⟨s, P, hpp⟩ := exists_nonzero_principal_part_section (X := X) S hS
   have hnonconst := nonconstant_section_of_principalPartValueAt_ne_zero
     (E := 0 + sumPointDivisor S) (P := (P : X)) ?_ s hpp
   · exact ⟨S, s, P, hS, hpp, hnonconst⟩
   · rw [Finsupp.mem_support_iff]
-    rw [Finsupp.add_apply, Finsupp.zero_apply, zero_add, sumPointDivisor_apply]
+    rw [add_apply, zero_apply, zero_add, sumPointDivisor_apply]
     simp [P.2]
 
 end NonconstantMeromorphic
@@ -1023,12 +1061,13 @@ section PointSeparation
 
 variable [CompactSpace X] [ConnectedSpace X]
 
+omit [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [CompactSpace X] [ConnectedSpace X] in
 lemma mem_singleton_of_mem_support_nsmul_pointDivisor (n : ℕ) {P Q : X}
     (hQ : Q ∈ ((n • pointDivisor P).support : Set X)) : Q = P := by
   by_contra hne
   rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
   apply hQ
-  rw [Finsupp.smul_apply, pointDivisor_apply_of_ne hne]
+  rw [smul_apply, pointDivisor_apply_of_ne hne]
   simp
 
 /-- **Main theorem 2 (pole at a prescribed point).**  For every point `P` of `X` there is a
@@ -1081,7 +1120,7 @@ theorem exists_meromorphic_function_pole_at (P : X) :
       exact hneS (by simp [Sset, hQP])
     rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
     apply hQ
-    rw [Finsupp.add_apply, Finsupp.smul_apply, pointDivisor_apply_of_ne hne,
+    rw [add_apply, smul_apply, pointDivisor_apply_of_ne hne,
       smul_zero]
     simp
   have hfin : ∀ k : ℕ,
@@ -1096,11 +1135,11 @@ theorem exists_meromorphic_function_pole_at (P : X) :
         exact finiteDimensional_cechH1_ODZero (X := X) 𝒟
       · have hzero : (0 : ℕ) • pointDivisor P = (0 : AnalyticDivisor X) := by simp
         rw [hzero]
-        haveI := finiteDimensional_ODSection_top_zero (X := X)
+        have := finiteDimensional_ODSection_top_zero (X := X)
         exact finiteDimensional_cechH0_of_ODSection_top (X := X) 0 𝒰
     | succ k ih =>
       constructor
-      · haveI hH1k := ih.1
+      · have hH1k := ih.1
         have h := finiteDimensional_cechH1_add_point (X := X)
           (k • pointDivisor P) P 𝒰 (hSes_k k) hZero
         have hsucc : (k + 1) • pointDivisor P =
@@ -1108,8 +1147,8 @@ theorem exists_meromorphic_function_pole_at (P : X) :
           AddMonoid.nsmul_succ k (pointDivisor P)
         rw [hsucc]
         exact h
-      · haveI hH0k := ih.2
-        haveI hH0topk : FiniteDimensional ℂ
+      · have hH0k := ih.2
+        have hH0topk : FiniteDimensional ℂ
             (ODSection (k • pointDivisor P) (⊤ : Opens X)) :=
           finiteDimensional_ODSection_top_of_cechH0 (X := X)
             (k • pointDivisor P) 𝒰
@@ -1119,7 +1158,7 @@ theorem exists_meromorphic_function_pole_at (P : X) :
             k • pointDivisor P + pointDivisor P :=
           AddMonoid.nsmul_succ k (pointDivisor P)
         rw [hsucc]
-        haveI := htop
+        have := htop
         exact finiteDimensional_cechH0_of_ODSection_top (X := X)
           (k • pointDivisor P + pointDivisor P) 𝒰
   let l : ℕ → ℕ := fun k =>
@@ -1137,21 +1176,21 @@ theorem exists_meromorphic_function_pole_at (P : X) :
     induction n with
     | zero => rw [hl0]; ring
     | succ n ih =>
-      haveI hH0source : FiniteDimensional ℂ
+      have hH0source : FiniteDimensional ℂ
           (CechH0 (analyticODSheaf (n • pointDivisor P)) 𝒰) := (hfin n).2
-      haveI hH1source : FiniteDimensional ℂ
+      have hH1source : FiniteDimensional ℂ
           (CechH1 (analyticODSheaf (n • pointDivisor P)) 𝒰) := (hfin n).1
-      haveI hH0target : FiniteDimensional ℂ
+      have hH0target : FiniteDimensional ℂ
           (CechH0 (skyscraperSheaf (X := X) P) 𝒰) :=
         finiteDimensional_cechH0_skyscraper (X := X) (𝒰 := 𝒰) P
-      haveI hH0middle : FiniteDimensional ℂ
+      have hH0middle : FiniteDimensional ℂ
           (CechH0 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) := by
         have hsucc : (n + 1) • pointDivisor P =
             n • pointDivisor P + pointDivisor P :=
           AddMonoid.nsmul_succ n (pointDivisor P)
         rw [← hsucc]
         exact (hfin (n + 1)).2
-      haveI hH1middle : FiniteDimensional ℂ
+      have hH1middle : FiniteDimensional ℂ
           (CechH1 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) := by
         have hsucc : (n + 1) • pointDivisor P =
             n • pointDivisor P + pointDivisor P :=
@@ -1206,13 +1245,13 @@ theorem exists_meromorphic_function_pole_at (P : X) :
   have hsucc : (k + 1) • pointDivisor P = Dk + pointDivisor P :=
     AddMonoid.nsmul_succ k (pointDivisor P)
   have hback : Dk + pointDivisor P = (k + 1) • pointDivisor P := hsucc.symm
-  haveI hH0Dk : FiniteDimensional ℂ (CechH0 (analyticODSheaf Dk) 𝒰) := (hfin k).2
-  haveI hH1Dk : FiniteDimensional ℂ (CechH1 (analyticODSheaf Dk) 𝒰) := (hfin k).1
-  haveI hH0DkP : FiniteDimensional ℂ
+  have hH0Dk : FiniteDimensional ℂ (CechH0 (analyticODSheaf Dk) 𝒰) := (hfin k).2
+  have hH1Dk : FiniteDimensional ℂ (CechH1 (analyticODSheaf Dk) 𝒰) := (hfin k).1
+  have hH0DkP : FiniteDimensional ℂ
       (CechH0 (analyticODSheaf (Dk + pointDivisor P)) 𝒰) := by
     rw [hback]
     exact (hfin (k + 1)).2
-  haveI hH1DkP : FiniteDimensional ℂ
+  have hH1DkP : FiniteDimensional ℂ
       (CechH1 (analyticODSheaf (Dk + pointDivisor P)) 𝒰) := by
     rw [hback]
     exact (hfin (k + 1)).1
@@ -1313,7 +1352,7 @@ theorem exists_separating_meromorphic_function {P Q : X} (hPQ : P ≠ Q) :
     ⟨trivial, hPQnot⟩
   have hPmem : P ∈ ((n • pointDivisor P).support : Set X) := by
     have hn : n ≠ 0 := Nat.pos_iff_ne_zero.mp hnpos
-    rw [Finset.mem_coe, Finsupp.mem_support_iff, Finsupp.smul_apply, pointDivisor_self]
+    rw [Finset.mem_coe, Finsupp.mem_support_iff, smul_apply, pointDivisor_self]
     have hsmul : n • (1 : ℤ) = (n : ℤ) := by
       rw [nsmul_eq_mul, mul_one]
     rw [hsmul]

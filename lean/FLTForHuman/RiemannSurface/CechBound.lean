@@ -37,8 +37,6 @@ public import FLTForHuman.RiemannSurface.CoverBound
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology BoundedContinuousFunction
 open TopologicalSpace Filter Metric
@@ -55,15 +53,18 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
 
 /-! ## Completeness of bounded holomorphic spaces on inner overlaps -/
 
+omit [T2Space X] in
 lemma completeSpace_innerDisk (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     CompleteSpace (BddHolo (X := X) (𝒟.innerDisk i)) :=
   BddHolo.completeSpace (X := X) (p := 𝒟.center i) (𝒟.inner_subset_chart_source i)
 
+omit [T2Space X] in
 lemma completeSpace_innerInter (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     CompleteSpace (BddHolo (X := X) (𝒟.innerDisk i ⊓ 𝒟.innerDisk j)) := by
   refine BddHolo.completeSpace (X := X) (p := 𝒟.center i) ?_
   exact (Set.inter_subset_left).trans (𝒟.inner_subset_chart_source i)
 
+omit [T2Space X] in
 lemma completeSpace_innerTriple (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n) :
     CompleteSpace (BddHolo (X := X)
       (((𝒟.innerDisk i ⊓ 𝒟.innerDisk j) ⊓ 𝒟.innerDisk k))) := by
@@ -101,20 +102,20 @@ noncomputable instance cochain2NormedSpace (𝒟 : ChartDiskCover X) :
 
 noncomputable instance cochain0CompleteSpace (𝒟 : ChartDiskCover X) :
     CompleteSpace (BddCochain0 𝒟) := by
-  haveI : ∀ i, CompleteSpace (BddHolo (X := X) (𝒟.innerDisk i)) :=
+  have : ∀ i, CompleteSpace (BddHolo (X := X) (𝒟.innerDisk i)) :=
     fun i => completeSpace_innerDisk 𝒟 i
   infer_instance
 
 noncomputable instance cochain1CompleteSpace (𝒟 : ChartDiskCover X) :
     CompleteSpace (BddCochain1 𝒟) := by
-  haveI : ∀ i j, CompleteSpace (BddHolo (X := X)
+  have : ∀ i j, CompleteSpace (BddHolo (X := X)
       (𝒟.innerDisk i ⊓ 𝒟.innerDisk j)) :=
     fun i j => completeSpace_innerInter 𝒟 i j
   infer_instance
 
 noncomputable instance cochain2CompleteSpace (𝒟 : ChartDiskCover X) :
     CompleteSpace (BddCochain2 𝒟) := by
-  haveI : ∀ i j k, CompleteSpace (BddHolo (X := X)
+  have : ∀ i j k, CompleteSpace (BddHolo (X := X)
       ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j) ⊓ 𝒟.innerDisk k)) :=
     fun i j k => completeSpace_innerTriple 𝒟 i j k
   infer_instance
@@ -174,6 +175,7 @@ noncomputable def delta1 (𝒟 : ChartDiskCover X) :
     BddCochain1 𝒟 →L[ℂ] BddCochain2 𝒟 :=
   bddDelta1 𝒟.innerDisk
 
+omit [T2Space X] in
 @[simp] theorem delta0_apply (𝒟 : ChartDiskCover X) (c : BddCochain0 𝒟)
     (i j : Fin 𝒟.n) :
     delta0 𝒟 c i j =
@@ -182,6 +184,7 @@ noncomputable def delta1 (𝒟 : ChartDiskCover X) :
         - BddHolo.restrict (X := X)
           (inf_le_left : 𝒟.innerDisk i ⊓ 𝒟.innerDisk j ≤ 𝒟.innerDisk i) (c i) := rfl
 
+omit [T2Space X] in
 @[simp] theorem delta1_apply (𝒟 : ChartDiskCover X) (s : BddCochain1 𝒟)
     (i j k : Fin 𝒟.n) :
     delta1 𝒟 s i j k =
@@ -197,6 +200,7 @@ noncomputable def delta1 (𝒟 : ChartDiskCover X) :
             inf_le_right) (s i k)
         + BddHolo.restrict (X := X) inf_le_left (s i j) := rfl
 
+omit [T2Space X] in
 /-- `δ¹ ∘ δ⁰ = 0` on the inner cover. -/
 theorem delta1_comp_delta0 (𝒟 : ChartDiskCover X) :
     (delta1 𝒟).comp (delta0 𝒟) = 0 := by
@@ -231,6 +235,7 @@ noncomputable instance h1BddModule (𝒟 : ChartDiskCover X) : Module ℂ (H1Bdd
 noncomputable def h1BddMk (𝒟 : ChartDiskCover X) (z : Z1Bdd 𝒟) : H1Bdd 𝒟 :=
   Submodule.Quotient.mk z
 
+omit [T2Space X] in
 @[simp] theorem h1BddMk_eq (𝒟 : ChartDiskCover X) (z : Z1Bdd 𝒟) :
     h1BddMk 𝒟 z = Submodule.Quotient.mk z := rfl
 
@@ -245,6 +250,7 @@ noncomputable instance cochain1OuterNormedAddCommGroup (𝒟 : ChartDiskCover X)
 noncomputable instance cochain1OuterNormedSpace (𝒟 : ChartDiskCover X) :
     NormedSpace ℂ (BddCochain1Outer 𝒟) := inferInstance
 
+omit [T2Space X] in
 lemma completeSpace_outerInter (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     CompleteSpace (BddHolo (X := X) (𝒟.U i ⊓ 𝒟.U j)) := by
   refine BddHolo.completeSpace (X := X) (p := 𝒟.center i) ?_
@@ -252,7 +258,7 @@ lemma completeSpace_outerInter (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
 
 noncomputable instance cochain1OuterCompleteSpace (𝒟 : ChartDiskCover X) :
     CompleteSpace (BddCochain1Outer 𝒟) := by
-  haveI : ∀ i j, CompleteSpace (BddHolo (X := X) (𝒟.U i ⊓ 𝒟.U j)) :=
+  have : ∀ i j, CompleteSpace (BddHolo (X := X) (𝒟.U i ⊓ 𝒟.U j)) :=
     fun i j => completeSpace_outerInter 𝒟 i j
   infer_instance
 
@@ -268,6 +274,7 @@ noncomputable def Z1BddOuter (𝒟 : ChartDiskCover X) :
     Submodule ℂ (BddCochain1Outer 𝒟) :=
   LinearMap.ker (delta1Outer 𝒟).toLinearMap
 
+omit [T2Space X] in
 /-- Inner and outer overlaps: `V_i ∩ V_j ≤ U_i ∩ U_j`. -/
 lemma innerInter_le_outerInter (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X) ≤ (𝒟.U i ⊓ 𝒟.U j : Opens X) :=
@@ -290,11 +297,13 @@ noncomputable def rhoCochain (𝒟 : ChartDiskCover X) :
         (φ := fun a : Fin 𝒟.n =>
           ∀ b : Fin 𝒟.n, BddHolo (X := X) (𝒟.U a ⊓ 𝒟.U b)) i)
 
+omit [T2Space X] in
 @[simp] theorem rhoCochain_apply (𝒟 : ChartDiskCover X)
     (s : BddCochain1Outer 𝒟) (i j : Fin 𝒟.n) :
     rhoCochain 𝒟 s i j =
       BddHolo.restrict (X := X) (innerInter_le_outerInter 𝒟 i j) (s i j) := rfl
 
+omit [T2Space X] in
 /-- Restriction carries outer cocycles to inner cocycles. -/
 theorem rhoCochain_mem_Z1Bdd (𝒟 : ChartDiskCover X)
     (s : BddCochain1Outer 𝒟) (hs : delta1Outer 𝒟 s = 0) :
@@ -413,6 +422,7 @@ noncomputable def rhoBddOuter (𝒟 : ChartDiskCover X) :
   ((rhoCochain 𝒟).comp (Z1BddOuter 𝒟).subtypeL).codRestrict (Z1Bdd 𝒟)
     fun s => rhoCochain_mem_Z1Bdd 𝒟 s.1 s.2
 
+omit [T2Space X] in
 @[simp] theorem rhoBddOuter_apply_coe (𝒟 : ChartDiskCover X)
     (s : Z1BddOuter 𝒟) :
     (rhoBddOuter 𝒟 s : BddCochain1 𝒟) = rhoCochain 𝒟 s.1 := rfl
@@ -482,9 +492,11 @@ noncomputable def bddToHolo {U : Opens X} :
     ext x
     rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] theorem bddToHolo_apply {U : Opens X} (f : BddHolo (X := X) U) :
     bddToHolo f = f.toHolo := rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma bddToHolo_restrict {U V : Opens X} (h : V ≤ U) (f : BddHolo (X := X) U) :
     bddToHolo (BddHolo.restrict (X := X) h f) =
       holoRes (X := X) h (bddToHolo f) :=
@@ -526,6 +538,7 @@ noncomputable def bddCochain2ToHolo (𝒟 : ChartDiskCover X) :
     ext i j k x
     rfl
 
+omit [T2Space X] in
 /-- The inclusion of bounded cochains commutes with `δ⁰`. -/
 theorem bddCochain1ToHolo_delta0 (𝒟 : ChartDiskCover X)
     (c : BddCochain0 𝒟) :
@@ -537,6 +550,7 @@ theorem bddCochain1ToHolo_delta0 (𝒟 : ChartDiskCover X)
     AddMonoidHom.coe_mk]
   rfl
 
+omit [T2Space X] in
 /-- The inclusion of bounded cochains commutes with `δ¹`. -/
 theorem bddCochain2ToHolo_delta1 (𝒟 : ChartDiskCover X)
     (s : BddCochain1 𝒟) :
@@ -583,15 +597,18 @@ noncomputable def jBdd (𝒟 : ChartDiskCover X) :
   rw [bddCochain1ToHolo_delta0]
 
 
+omit [T2Space X] in
 @[simp] theorem bddZ1ToCechZ1_apply_coe (𝒟 : ChartDiskCover X) (z : Z1Bdd 𝒟) :
     ((bddZ1ToCechZ1 𝒟 z) :
       Cochain1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) =
       bddCochain1ToHolo 𝒟 z.1 := rfl
 
+omit [T2Space X] in
 @[simp] theorem jBdd_mk (𝒟 : ChartDiskCover X) (z : Z1Bdd 𝒟) :
     jBdd 𝒟 (h1BddMk 𝒟 z) =
       QuotientAddGroup.mk (bddZ1ToCechZ1 𝒟 z) := rfl
 
+omit [T2Space X] in
 /-- Every ordinary cocycle class represented by a bounded cocycle lies in the image of `j`. -/
 theorem class_mem_range_jBdd_of_bounded_cocycle (𝒟 : ChartDiskCover X)
     (z : BddCochain1 𝒟) (hz : delta1 𝒟 z = 0) :
@@ -607,18 +624,21 @@ theorem class_mem_range_jBdd_of_bounded_cocycle (𝒟 : ChartDiskCover X)
   rw [jBdd_mk]
   congr 1
 
+omit [T2Space X] in
 /-- The image of `j` is finite-dimensional whenever `Ȟ¹_bdd` is. -/
 theorem finiteDimensional_range_jBdd (𝒟 : ChartDiskCover X)
     [FiniteDimensional ℂ (H1Bdd 𝒟)] :
     FiniteDimensional ℂ (LinearMap.range (jBdd 𝒟)) := by
   infer_instance
 
+omit [T2Space X] in
 /-- The rank bound `dim range(j) ≤ dim Ȟ¹_bdd`. -/
 theorem finrank_range_jBdd_le (𝒟 : ChartDiskCover X)
     [FiniteDimensional ℂ (H1Bdd 𝒟)] :
     Module.finrank ℂ (LinearMap.range (jBdd 𝒟)) ≤ Module.finrank ℂ (H1Bdd 𝒟) :=
   LinearMap.finrank_range_le (jBdd 𝒟)
 
+omit [T2Space X] in
 /-- **Connecting cocycles with a bounded representative lie in `range j`.**  If a connecting
 cocycle of a short exact sequence on the inner cover has each component equal (as a holomorphic
 function) to the image of a bounded cocycle `z`, then its Čech class is `j` of the bounded class
@@ -688,16 +708,19 @@ noncomputable def refineCochain1 :
     ext j k
     simp only [Pi.smul_apply, BddHolo.restrict_smul, RingHom.id_apply]
 
+omit [T2Space X] in
 @[simp] theorem refineCochain0_apply (c : BddCochain0 𝒟₀) (j : Fin 𝒟₁.n) :
     ρ.refineCochain0 c j =
       BddHolo.restrict (X := X) (ρ.hsub j) (c (ρ.r j)) := rfl
 
+omit [T2Space X] in
 @[simp] theorem refineCochain1_apply (x : BddCochain1 𝒟₀)
     (j k : Fin 𝒟₁.n) :
     ρ.refineCochain1 x j k =
       BddHolo.restrict (X := X)
         (inf_le_inf (ρ.hsub j) (ρ.hsub k)) (x (ρ.r j) (ρ.r k)) := rfl
 
+omit [T2Space X] in
 /-- Refinement pullback preserves bounded cocycles. -/
 theorem refineCochain1_mem_Z1Bdd (x : BddCochain1 𝒟₀)
     (hx : delta1 𝒟₀ x = 0) :
@@ -721,6 +744,7 @@ theorem refineCochain1_mem_Z1Bdd (x : BddCochain1 𝒟₀)
   rw [hcomm] at hres
   simpa using hres
 
+omit [T2Space X] in
 /-- Refinement pullback commutes with `δ⁰`. -/
 theorem refineCochain1_delta0 (c : BddCochain0 𝒟₀) :
     ρ.refineCochain1 (delta0 𝒟₀ c) =
@@ -736,6 +760,7 @@ noncomputable def refineZ1Bdd : Z1Bdd 𝒟₀ →ₗ[ℂ] Z1Bdd 𝒟₁ :=
   ((ρ.refineCochain1).domRestrict (Z1Bdd 𝒟₀)).codRestrict (Z1Bdd 𝒟₁)
     fun x => ρ.refineCochain1_mem_Z1Bdd x.1 x.2
 
+omit [T2Space X] in
 @[simp] theorem refineZ1Bdd_coe (x : Z1Bdd 𝒟₀) :
     (ρ.refineZ1Bdd x : BddCochain1 𝒟₁) = ρ.refineCochain1 x.1 := rfl
 
@@ -749,12 +774,14 @@ noncomputable def refineH1Bdd : H1Bdd 𝒟₀ →ₗ[ℂ] H1Bdd 𝒟₁ := by
   change ρ.refineCochain1 (delta0 𝒟₀ c) = delta0 𝒟₁ (ρ.refineCochain0 c)
   exact ρ.refineCochain1_delta0 c
 
+omit [T2Space X] in
 @[simp] theorem refineH1Bdd_mk (z : Z1Bdd 𝒟₀) :
     ρ.refineH1Bdd (h1BddMk 𝒟₀ z) =
       h1BddMk 𝒟₁ (ρ.refineZ1Bdd z) := rfl
 
 end BddRefinement
 
+omit [T2Space X] in
 /-- **Refinement upper bound.**  If the bounded refinement pullback
 `Ȟ¹_bdd(𝒟₀) → Ȟ¹_bdd(𝒟₁)` is surjective and the coarse bounded cohomology is
 finite-dimensional, then `finrank Ȟ¹_bdd(𝒟₁) ≤ finrank Ȟ¹_bdd(𝒟₀)`.
@@ -766,13 +793,15 @@ theorem finrank_H1Bdd_le_of_refinement_surjective
     [FiniteDimensional ℂ (H1Bdd 𝒟₀)]
     (hsurj : Function.Surjective ρ.refineH1Bdd) :
     Module.finrank ℂ (H1Bdd 𝒟₁) ≤ Module.finrank ℂ (H1Bdd 𝒟₀) := by
-  haveI : FiniteDimensional ℂ (H1Bdd 𝒟₁) :=
+  have : FiniteDimensional ℂ (H1Bdd 𝒟₁) :=
     FiniteDimensional.of_surjective ρ.refineH1Bdd hsurj
   exact LinearMap.finrank_le_finrank_of_surjective hsurj
 
 
+omit [T2Space X] in
 /-! ## Single-disk planar vanishing on a chart disk of the cover -/
 
+omit [T2Space X] in
 lemma chartImage_outerDisk (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     chartImage (𝒟.center k) (𝒟.U k) =
       Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center k) (𝒟.center k))
@@ -791,6 +820,7 @@ lemma chartImage_outerDisk (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     rw [e.right_inv hzt]
     exact hz
 
+omit [T2Space X] in
 lemma chartImage_innerDisk (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     chartImage (𝒟.center k) (𝒟.innerDisk k) =
       Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center k) (𝒟.center k))
@@ -809,6 +839,7 @@ lemma chartImage_innerDisk (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     rw [e.right_inv hzt]
     exact hz
 
+omit [T2Space X] in
 lemma chartImage_innerInter_eq (𝒟 : ChartDiskCover X) (k i : Fin 𝒟.n) :
     chartImage (𝒟.center k) (𝒟.innerDisk i ⊓ 𝒟.innerDisk k) =
       chartImage (𝒟.center k) (𝒟.innerDisk i ⊓ 𝒟.U k) ∩
@@ -824,6 +855,7 @@ lemma chartImage_innerInter_eq (𝒟 : ChartDiskCover X) (k i : Fin 𝒟.n) :
     rw [𝒟.mem_innerDisk_iff]
     exact ⟨(𝒟.mem_U_iff.mp hxU).1, hzbal⟩
 
+omit [T2Space X] in
 /-- **Single-disk planar vanishing (`PlanarCousin.planar_cousin_split`).**  Around an inner
 chart disk `V_k` of a `ChartDiskCover`, a holomorphic cocycle on the cover by `V_i ∩ U_k`
 splits holomorphically on the induced inner cover `V_i ∩ V_k`.  This is the disk-acyclicity
@@ -928,7 +960,7 @@ theorem finiteDimensional_H1Bdd_of_refinement_of_leray
     (hL : BddLeraySurj 𝒟₀)
     (hsurj : Function.Surjective ρ.refineH1Bdd) :
     FiniteDimensional ℂ (H1Bdd 𝒟₁) := by
-  haveI : FiniteDimensional ℂ (H1Bdd 𝒟₀) := finiteDimensional_H1Bdd_of_leray 𝒟₀ hL
+  have : FiniteDimensional ℂ (H1Bdd 𝒟₀) := finiteDimensional_H1Bdd_of_leray 𝒟₀ hL
   exact FiniteDimensional.of_surjective ρ.refineH1Bdd hsurj
 
 /-- **Refinement upper bound** using only the coarse Leray witness and surjectivity of the
@@ -938,7 +970,7 @@ theorem finrank_H1Bdd_le_of_leray_and_refinement_surjective
     (hL : BddLeraySurj 𝒟₀)
     (hsurj : Function.Surjective ρ.refineH1Bdd) :
     Module.finrank ℂ (H1Bdd 𝒟₁) ≤ Module.finrank ℂ (H1Bdd 𝒟₀) := by
-  haveI : FiniteDimensional ℂ (H1Bdd 𝒟₀) := finiteDimensional_H1Bdd_of_leray 𝒟₀ hL
+  have : FiniteDimensional ℂ (H1Bdd 𝒟₀) := finiteDimensional_H1Bdd_of_leray 𝒟₀ hL
   exact finrank_H1Bdd_le_of_refinement_surjective ρ hsurj
 
 
@@ -948,6 +980,7 @@ section RefinementExtensionApplications
 
 open RiemannSurface.CoverBound
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Pointwise evaluation of the bounded Čech differential `δ¹`. -/
 lemma bddDelta1_eval {n : ℕ} (U : Fin n → Opens X)
     (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) (i j k : Fin n)
@@ -959,6 +992,7 @@ lemma bddDelta1_eval {n : ℕ} (U : Fin n → Opens X)
         (s i j).1.1 ⟨x, mem_inf_mk hi hj⟩ := by
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Pointwise evaluation of `δ¹` at a point of the triple intersection. -/
 lemma bddDelta1_eval_at {n : ℕ} (U : Fin n → Opens X)
     (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) (i j k : Fin n)
@@ -970,6 +1004,7 @@ lemma bddDelta1_eval_at {n : ℕ} (U : Fin n → Opens X)
           (mem_inf_right (mem_inf_left x.2))⟩ := by
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The pointwise cocycle predicate agrees with `δ¹ = 0`. -/
 theorem isBddCocycle_iff_delta1_eq_zero {n : ℕ} (U : Fin n → Opens X)
     (s : ∀ i j, BddHolo (X := X) (U i ⊓ U j)) :
@@ -1191,6 +1226,7 @@ theorem surjective_refineH1Bdd [CompactSpace X]
     exact hneg.symm
 
 
+omit [T2Space X] in
 /-- Pointwise cocycle condition for an ordinary holomorphic `1`-cocycle on the inner cover. -/
 lemma isHoloCocycle_of_cechDelta1_eq_zero (𝒟 : ChartDiskCover X)
     (z : Cochain1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)
@@ -1425,7 +1461,7 @@ theorem finiteDimensional_H1Bdd_chartDisk [CompactSpace X] (𝒟 : ChartDiskCove
 /-- Finiteness of ordinary holomorphic Čech cohomology on every chart-disk cover. -/
 theorem finiteDimensional_cechH1_holomorphic [CompactSpace X] (𝒟 : ChartDiskCover X) :
     FiniteDimensional ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) := by
-  haveI := finiteDimensional_H1Bdd_chartDisk 𝒟
+  have := finiteDimensional_H1Bdd_chartDisk 𝒟
   exact FiniteDimensional.of_surjective (jBdd 𝒟) (jBdd_surjective 𝒟)
 
 /-- The natural map `jBdd` identifies bounded and ordinary holomorphic Čech `H¹` for every
@@ -1438,8 +1474,8 @@ theorem jBdd_bijective [CompactSpace X] (𝒟 : ChartDiskCover X) :
 theorem finrank_cechH1_eq_finrank_H1Bdd [CompactSpace X] (𝒟 : ChartDiskCover X) :
     Module.finrank ℂ (CechH1 (holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) =
       Module.finrank ℂ (H1Bdd 𝒟) := by
-  haveI := finiteDimensional_H1Bdd_chartDisk 𝒟
-  haveI := finiteDimensional_cechH1_holomorphic 𝒟
+  have := finiteDimensional_H1Bdd_chartDisk 𝒟
+  have := finiteDimensional_cechH1_holomorphic 𝒟
   exact (LinearEquiv.ofBijective (jBdd 𝒟) (jBdd_bijective 𝒟)).symm.finrank_eq
 
 /-- Refinement upper bound for bounded Čech cohomology of any chart-disk refinement. -/
@@ -1463,15 +1499,15 @@ homeomorphism, hence `M` is closed. -/
 theorem isClosed_range_deltaBdd [CompactSpace X] (𝒟 : ChartDiskCover X) :
     IsClosed (LinearMap.range (deltaBdd 𝒟).toLinearMap : Set (Z1Bdd 𝒟)) := by
   set M : Submodule ℂ (Z1Bdd 𝒟) := LinearMap.range (deltaBdd 𝒟).toLinearMap
-  haveI : FiniteDimensional ℂ (H1Bdd 𝒟) := finiteDimensional_H1Bdd_chartDisk 𝒟
+  have : FiniteDimensional ℂ (H1Bdd 𝒟) := finiteDimensional_H1Bdd_chartDisk 𝒟
   obtain ⟨W, hW⟩ := Submodule.exists_isCompl M
-  haveI : FiniteDimensional ℂ W :=
+  have : FiniteDimensional ℂ W :=
     (Submodule.quotientEquivOfIsCompl M W hW).finiteDimensional
   set K : Submodule ℂ (BddCochain0 𝒟) := (deltaBdd 𝒟).ker
   have hKclosed : IsClosed (K : Set (BddCochain0 𝒟)) := (deltaBdd 𝒟).isClosed_ker
-  haveI : CompleteSpace (BddCochain0 𝒟 ⧸ K) := inferInstance
+  have : CompleteSpace (BddCochain0 𝒟 ⧸ K) := inferInstance
   have hWclosed : IsClosed (W : Set (Z1Bdd 𝒟)) := W.isClosed_of_finiteDimensional
-  haveI : CompleteSpace W := hWclosed.completeSpace_coe
+  have : CompleteSpace W := hWclosed.completeSpace_coe
   let δbar : (BddCochain0 𝒟 ⧸ K) →L[ℂ] Z1Bdd 𝒟 :=
     K.liftQL (deltaBdd 𝒟) (le_rfl)
   have hδbar_range : δbar.range = M := by

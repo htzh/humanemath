@@ -500,7 +500,7 @@ theorem AlgebraicCurve.Place.readDifferential_eventuallyEq_div_add_of_ordDiffere
   have hGa : AnalyticAt ℂ G z₀ := by
     have hdsl : AnalyticAt ℂ (dslope (v.chartRead u) z₀) z₀ := by
       obtain ⟨p, hp⟩ := hRua
-      exact ⟨_, hp.has_fpower_series_dslope_fslope⟩
+      exact ⟨_, hp.dslope_fslope⟩
     exact hdsl.add ((hRua.mul hqa.deriv).div hqa hq0)
   refine ⟨G, hGa, ?_⟩
   filter_upwards [hdiv, hπfull.filter_mono nhdsWithin_le_nhds,

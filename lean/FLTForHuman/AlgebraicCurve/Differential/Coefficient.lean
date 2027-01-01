@@ -129,7 +129,6 @@ public import Mathlib.RingTheory.Kaehler.Basic
 set_option autoImplicit false
 
 -- The separating-uniformiser instance is introduced locally, as in the pin's proofs.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -146,7 +145,7 @@ theorem exists_mem_D_eq_smul_D_of_isCurveOver
     (v : AlgebraicCurve.Place K F) {π : F} (hπ : v.ord π = 1) {x : F} (hx : x ∈ v.toValuationSubring) :
     ∃ c : F, c ∈ v.toValuationSubring ∧ KaehlerDifferential.D K F x = c • KaehlerDifferential.D K F π := by
   have hspan := valSubringKaehlerSpanTop_of_isCurveOver_of_perfectField (K := K) (F := F)
-  haveI : v.DCoordGenerates := Place.dCoordGenerates_of_valSubringKaehlerSpanTop hspan v
+  have : v.DCoordGenerates := Place.dCoordGenerates_of_valSubringKaehlerSpanTop hspan v
   obtain ⟨c, hc, hDx⟩ := v.exists_mem_D_eq_smul_dCoord hspan hx
   obtain ⟨w, hw0, hw, hDπ⟩ := v.exists_unit_D_eq_smul_dCoord hspan hπ
   refine ⟨c / w, ?_, ?_⟩
@@ -286,8 +285,8 @@ def pullbackDiff (φ : F →ₐ[K] F') : Ω[F⁄K] →ₗ[K] Ω[F'⁄K] :=
 /-- Pin `pullbackDiff_D` (`Definitions/Def_AlgebraicCurve_Differentials.lean:75`). -/
 theorem pullbackDiff_D (φ : F →ₐ[K] F') (x : F) :
     pullbackDiff φ (D K F x) = D K F' (φ x) := by
-  letI : Algebra F F' := φ.toRingHom.toAlgebra
-  haveI : IsScalarTower K F F' := IsScalarTower.of_algebraMap_eq fun k => (φ.commutes k).symm
+  let : Algebra F F' := φ.toRingHom.toAlgebra
+  have : IsScalarTower K F F' := IsScalarTower.of_algebraMap_eq fun k => (φ.commutes k).symm
   exact KaehlerDifferential.map_D K K F F' x
 
 end Pullback
@@ -304,7 +303,7 @@ theorem AlgebraicCurve.Place.diffCoeff_smul_D_of_ord_eq_one {K F : Type*} [Field
     [Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F] (v : AlgebraicCurve.Place K F) {t : F}
     (ht : v.ord t = 1) (ω : Ω[F⁄K]) :
     AlgebraicCurve.Place.diffCoeff t ω • KaehlerDifferential.D K F t = ω := by
-  haveI := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
+  have := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
   have hspan := KaehlerDifferential.span_D_eq_top_of_transcendental K t
     (v.transcendental_of_ord_ne_zero (by rw [ht]; exact one_ne_zero))
   have hω : ω ∈ Submodule.span F {KaehlerDifferential.D K F t} := by
@@ -318,7 +317,7 @@ theorem AlgebraicCurve.Place.diffCoeff_smul_D_eq_of_ord_eq_one {K F : Type*} [Fi
     (ht : v.ord t = 1) (g : F) :
     AlgebraicCurve.Place.diffCoeff t (g • KaehlerDifferential.D K F t) = g := by
   have hDt : KaehlerDifferential.D K F t ≠ 0 := by
-    haveI := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
+    have := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
     exact KaehlerDifferential.D_ne_zero_of_transcendental K t
       (v.transcendental_of_ord_ne_zero (by rw [ht]; exact one_ne_zero))
   have hmul : AlgebraicCurve.Place.diffCoeff t (g • KaehlerDifferential.D K F t)
@@ -365,9 +364,9 @@ order already separates, with no perfectness and no `p`-th-power argument. -/
 theorem AlgebraicCurve.Place.isSeparable_adjoin_of_ord_ne_zero (v : AlgebraicCurve.Place K F) {t : F}
     (ht : v.ord t ≠ 0) :
     Algebra.IsSeparable (IntermediateField.adjoin K ({t} : Set F)) F := by
-  haveI : Algebra.IsAlgebraic (IntermediateField.adjoin K ({t} : Set F)) F :=
+  have : Algebra.IsAlgebraic (IntermediateField.adjoin K ({t} : Set F)) F :=
     AlgebraicCurve.isAlgebraic_adjoin_of_transcendental x (v.transcendental_of_ord_ne_zero ht)
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   infer_instance
 
 end SeparableAdjoin
@@ -381,7 +380,7 @@ theorem AlgebraicCurve.Place.D_ne_zero_of_ord_ne_zero {K F : Type*} [Field K] [F
 theorem AlgebraicCurve.Place.exists_eq_smul_D_of_ord_ne_zero {K F : Type*} [Field K] [Field F] [Algebra K F] [CharZero K] (x : F)
     [Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F] (v : AlgebraicCurve.Place K F) {t : F} (ht : v.ord t ≠ 0) (ω : Ω[F⁄K]) :
     ∃ g : F, ω = g • KaehlerDifferential.D K F t := by
-  haveI := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_ne_zero x v ht
+  have := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_ne_zero x v ht
   have hspan := KaehlerDifferential.span_D_eq_top_of_transcendental K t
     (v.transcendental_of_ord_ne_zero ht)
   have hω : ω ∈ Submodule.span F {KaehlerDifferential.D K F t} := by
@@ -435,7 +434,7 @@ theorem AlgebraicCurve.Place.ordDiff_smul_D_uniformizer_of_perfectField {K F : T
     [Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F] (v : AlgebraicCurve.Place K F) (g : F) :
     v.ordDiff (g • KaehlerDifferential.D K F v.uniformizer_alt) = v.ord g := by
   have h1 : v.ord v.uniformizer_alt = 1 := v.ord_uniformizer_alt ⟨v.uniformizer, v.ord_uniformizer⟩
-  haveI := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v h1
+  have := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v h1
   have hDt : KaehlerDifferential.D K F v.uniformizer_alt ≠ 0 :=
     KaehlerDifferential.D_ne_zero_of_transcendental K v.uniformizer_alt
       (v.transcendental_of_ord_ne_zero (by rw [h1]; exact one_ne_zero))
@@ -517,11 +516,11 @@ theorem AlgebraicCurve.Place.ord_diffCoeff_D_nonneg_of_isSeparable {K F : Type*}
     AlgebraicCurve.finiteDimensional_adjoin_of_transcendental x htr
   have hDt : KaehlerDifferential.D K F t ≠ 0 :=
     KaehlerDifferential.D_ne_zero_of_transcendental K t htr
-  haveI : AlgebraicCurve.IsCurveOver K F :=
+  have : AlgebraicCurve.IsCurveOver K F :=
     AlgebraicCurve.isCurveOver_of_transcendental htr hfd inferInstance
-  haveI : Algebra.EssFiniteType K F :=
+  have : Algebra.EssFiniteType K F :=
     AlgebraicCurve.essFiniteType_of_transcendental_of_finiteDimensional htr hfd
-  haveI : v.DCoordGenerates :=
+  have : v.DCoordGenerates :=
     AlgebraicCurve.Place.dCoordGenerates_of_valSubringKaehlerSpanTop
       (AlgebraicCurve.valSubringKaehlerSpanTop_of_isCurveOver_of_perfectField) v
   obtain ⟨c, hc, hDf⟩ :=
@@ -554,8 +553,8 @@ theorem AlgebraicCurve.Place.ord_diffCoeff_D_nonneg_of_perfectField {K F : Type*
     [FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F] (v : AlgebraicCurve.Place K F) {t : F}
     (ht : v.ord t = 1) {f : F} (hf : 0 ≤ v.ord f) :
     0 ≤ v.ord (AlgebraicCurve.Place.diffCoeff t (KaehlerDifferential.D K F f)) := by
-  haveI : Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F := Algebra.IsAlgebraic.of_finite _ _
-  haveI := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
+  have : Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F := Algebra.IsAlgebraic.of_finite _ _
+  have := AlgebraicCurve.Place.isSeparable_adjoin_of_ord_eq_one x v ht
   exact AlgebraicCurve.Place.ord_diffCoeff_D_nonneg_of_isSeparable x v ht hf
 
 /-- **The integrality headline over a field of characteristic zero.** The pin proves it in
@@ -654,7 +653,7 @@ theorem ordDiff_D_of_ord_pos (v : Place K F) {f : F} (hf : 0 < v.ord f) :
   obtain ⟨n, hn⟩ : ∃ n : ℕ, v.ord f = n := ⟨(v.ord f).toNat, (Int.toNat_of_nonneg hf.le).symm⟩
   have hn0 : n ≠ 0 := by rintro rfl; simp [hn] at hf
   rw [hn, zpow_natCast] at hu
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   set uF : F := ((u : v.toValuationSubring) : F) with huF
   have huF0 : uF ≠ 0 := by
     intro h; apply hf0; rw [hu, h, zero_mul]
@@ -732,7 +731,7 @@ theorem localUnitDerivativeRegular_of_isCurveOver {K : Type*} {F' : Type*} [Fiel
       w.differentialCoeff (KaehlerDifferential.D K F' u) = 0
         ∨ 0 ≤ w.ord (w.differentialCoeff (KaehlerDifferential.D K F' u)) := by
   intro w u hu h0
-  haveI : Nontrivial Ω[F'⁄K] :=
+  have : Nontrivial Ω[F'⁄K] :=
     Module.nontrivial_of_finrank_eq_succ (IsCurveOver.kaehler_free_rank_one (K := K) (F := F')).2
   have hu_mem : u ∈ w.toValuationSubring := w.mem_of_ord_nonneg hu (by rw [h0])
   obtain ⟨c, hc, hcu⟩ :=

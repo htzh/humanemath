@@ -25,8 +25,6 @@ public import FLTForHuman.RiemannSurface.PlanarCousin
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology BoundedContinuousFunction
 open TopologicalSpace Filter Metric
@@ -46,6 +44,7 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
 
 section ChartGeometry
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The chart image of a coordinate disk is the corresponding planar ball, provided the
 closed ball of the same radius lies in the chart target. -/
 lemma chartImage_chartDiskOpen (p : X) {R : ℝ} (_hR : 0 ≤ R)
@@ -68,6 +67,7 @@ lemma chartImage_chartDiskOpen (p : X) {R : ℝ} (_hR : 0 ≤ R)
     rw [e.right_inv hzt]
     exact hz
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Chart images of two open sets contained in a common chart source intersect as expected. -/
 lemma chartImage_inf (p : X) {U V : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source)
@@ -89,6 +89,7 @@ lemma chartImage_inf (p : X) {U V : Opens X}
     subst hxy
     exact ⟨x, ⟨hxU, hyV⟩, hzx⟩
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- A closed coordinate ball of radius `r` is compactly contained in the open coordinate
 disk of any strictly larger radius whose closed ball still lies in the chart target. -/
 lemma closure_chartDisk_subset_chartDisk (p : X) {r R : ℝ} (_hr : 0 ≤ r) (hrR : r < R)
@@ -124,6 +125,7 @@ lemma closure_chartDisk_subset_chartDisk (p : X) {r R : ℝ} (_hr : 0 ≤ r) (hr
   refine ⟨hxsrc, ?_⟩
   exact Metric.closedBall_subset_ball hrR hxball
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Compactness of the closure of a coordinate disk inside any larger chart disk. -/
 lemma isCompact_closure_chartDisk (p : X) {r R : ℝ} (_hr : 0 ≤ r) (hrR : r < R)
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) p p) R ⊆
@@ -191,6 +193,7 @@ noncomputable def holoOfPlanar (p : X) {U : Opens X}
         (mdifferentiable_subtype_val (X := X) U x)
     simpa [e] using h2⟩
 
+omit [T2Space X] in
 @[simp] lemma holoOfPlanar_apply (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source)
     (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g (chartImage p U))
@@ -198,6 +201,7 @@ noncomputable def holoOfPlanar (p : X) {U : Opens X}
     (holoOfPlanar p hU g hg).1 x = g (extChartAt 𝓘(ℂ) p x) := rfl
 
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Evaluation of a restricted holomorphic function at equal points. -/
 lemma holoRes_apply_eq_value {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U)
     {x y : X} (hxy : x = y) (hx : x ∈ V) (hy : y ∈ U) :
@@ -205,6 +209,7 @@ lemma holoRes_apply_eq_value {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U)
   subst hxy
   rfl
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- On its chart image, `holoRead` is just evaluation of the holomorphic function. -/
 lemma holoRead_eq_value (p : X) {V : Opens X} (f : Holo (X := X) V) {z : ℂ}
     (hz : (extChartAt 𝓘(ℂ) p).symm z ∈ V) :
@@ -238,7 +243,7 @@ noncomputable def bddHoloOfHoloCompact {U V : Opens X} (hVU : V ≤ U)
         (fun x : ↥(closure (V : Set X)) => (⟨x.1, hcl x.2⟩ : U)) :=
       Continuous.subtype_mk continuous_subtypeVal (fun x => hcl x.2)
     exact f.2.continuous.comp hmap
-  haveI : CompactSpace ↥(closure (V : Set X)) := isCompact_iff_compactSpace.mp hcpt
+  have : CompactSpace ↥(closure (V : Set X)) := isCompact_iff_compactSpace.mp hcpt
   obtain ⟨C, hC⟩ :=
     (isCompact_univ : IsCompact (Set.univ : Set ↥(closure (V : Set X)))).exists_bound_of_continuousOn
       hgcont.continuousOn
@@ -255,30 +260,37 @@ end BddFromHolo
 
 
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-! ## Membership helpers for intersections of opens -/
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma mem_inf_left {U V : Opens X} {x : X} (h : x ∈ U ⊓ V) : x ∈ U := by
   rcases h with ⟨h, _⟩
   exact h
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma mem_inf_right {U V : Opens X} {x : X} (h : x ∈ U ⊓ V) : x ∈ V := by
   rcases h with ⟨_, h⟩
   exact h
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma mem_inf_mk {U V : Opens X} {x : X} (hu : x ∈ U) (hv : x ∈ V) : x ∈ U ⊓ V :=
   ⟨hu, hv⟩
 
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma holo_ext_pointwise {U : Opens X} {f g : Holo (X := X) U}
     (h : ∀ x (hx : x ∈ U), f.1 ⟨x, hx⟩ = g.1 ⟨x, hx⟩) : f = g := by
   apply Subtype.ext
   funext x
   exact h x.1 x.2
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma holoRes_apply_value {U V : Opens X} (h : V ≤ U)
     (f : Holo (X := X) U) (x : X) (hx : x ∈ V) :
     (holoRes (X := X) h f).1 ⟨x, hx⟩ = f.1 ⟨x, h hx⟩ := rfl
 
+omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 lemma iSup_inf_eq {ι : Type*} (W : ι → Opens X) (Q : Opens X) :
     (⨆ α, (W α ⊓ Q)) = (⨆ α, W α) ⊓ Q := by
   apply Opens.ext
@@ -292,6 +304,7 @@ lemma iSup_inf_eq {ι : Type*} (W : ι → Opens X) (Q : Opens X) :
 
 
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma BddHolo.restrict_apply {U V : Opens X} (h : V ≤ U)
     (f : BddHolo (X := X) U) (x : V) :
     (BddHolo.restrict (X := X) h f).1.1 x = f.1.1 ⟨x.1, h x.2⟩ := rfl
@@ -305,6 +318,7 @@ noncomputable def BddHolo.congr {U V : Opens X} (h : U = V)
   rw [holoCongr_apply]
   exact hC ⟨x, by rw [h]; exact x.2⟩
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp] lemma BddHolo.congr_apply {U V : Opens X} (h : U = V)
     (f : BddHolo (X := X) U) {x : X} (hx : x ∈ V) :
     (BddHolo.congr h f).1.1 ⟨x, hx⟩ =
@@ -338,6 +352,7 @@ end Cocycles
 
 section BoundedDifferences
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- **Finite-cover boundary argument.**  On a compact Hausdorff complex manifold, a
 holomorphic 0-cochain on a finite cover whose differences on overlaps are uniformly
 bounded is itself uniformly bounded on every member of the cover. -/
@@ -383,7 +398,7 @@ lemma bounded_of_bounded_differences [CompactSpace X] {m : ℕ}
             (⟨y.1, hNcl x y.2⟩ : W (β x))) :=
         Continuous.subtype_mk continuous_subtypeVal (fun y => hNcl x y.2)
       exact (u (β x)).2.continuous.comp hmap
-    haveI : CompactSpace ↥(closure (N x)) :=
+    have : CompactSpace ↥(closure (N x)) :=
       isCompact_iff_compactSpace.mp isClosed_closure.isCompact
     obtain ⟨C, hC⟩ :=
       (isCompact_univ : IsCompact (Set.univ : Set ↥(closure (N x)))).exists_bound_of_continuousOn
@@ -443,6 +458,7 @@ end BoundedDifferences
 
 section LocalSplitting
 
+omit [T2Space X] in
 /-- **Planar splitting on one chart disk.**  Let `W` be a finite open cover of `X` and
 let `z` be a holomorphic cocycle on `W`.  On the chart disk of radius `r` around `p`,
 `z` admits holomorphic primitives `b_α` on `W_α ∩ chartDisk p r`, provided the closed

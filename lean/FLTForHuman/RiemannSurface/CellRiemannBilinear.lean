@@ -15,8 +15,6 @@ public import Mathlib.MeasureTheory.Measure.OpenPos
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -212,7 +210,7 @@ private theorem edge_pair_jump (C C' : Cell F) (k : Fin C.R.N) (k' : Fin C'.R.N)
   have hψanti' : AntitoneOn ψ (Icc a' b') := hψanti.antitoneOn
   have hψd_cont : Continuous (RadialGreen.radialDeriv ψ a' b' hab'.le) :=
     (hψC1.continuousOn_derivWithin (uniqueDiffOn_Icc hab') le_rfl).comp_continuous
-      (continuous_subtype_val.comp continuous_projIcc) fun t => (projIcc a' b' hab'.le t).2
+      (continuous_subtypeVal.comp continuous_projIcc) fun t => (projIcc a' b' hab'.le t).2
   have hψd_deriv : ∀ t ∈ Ioo a' b',
       HasDerivAt ψ (RadialGreen.radialDeriv ψ a' b' hab'.le t) t := by
     intro t ht
@@ -535,6 +533,7 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma bdryIntegrand_add (C : Cell F) {θ₁ θ₂ : Ω[F⁄ℂ]}
     (hθ₁ : θ₁ ∈ regularDifferentials ℂ F) (hθ₂ : θ₂ ∈ regularDifferentials ℂ F) (s : ℝ) :
     C.bdryIntegrand (θ₁ + θ₂) s =
@@ -544,6 +543,7 @@ private lemma bdryIntegrand_add (C : Cell F) {θ₁ θ₂ : Ω[F⁄ℂ]}
   rw [coeffIn_add_of_mem C.ζ hθ₁ hθ₂ hz]
   ring
 
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma bdryIntegrand_smul (C : Cell F) (c : ℂ) {θ : Ω[F⁄ℂ]}
     (hθ : θ ∈ regularDifferentials ℂ F) (s : ℝ) :
     C.bdryIntegrand (c • θ) s = c * C.bdryIntegrand θ s := by
@@ -583,7 +583,7 @@ theorem edgeInt_add (𝒟 : CellDissection F)
   · rw [Submodule.coe_add]
     exact bdryIntegrand_add C θ₁.2 θ₂.2 s
 
-include hfg hF in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Homogeneity of the edge integral in the differential slot. -/
 theorem edgeInt_smul (𝒟 : CellDissection F) (c : ℂ)
     (θ : ↥(regularDifferentials ℂ F)) (e : 𝒟.ιE) :
@@ -607,12 +607,12 @@ private lemma per_edgeInt_add (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.�
       per Z (fun e => edgeInt 𝒟 (θ₂ : Ω[F⁄ℂ]) e) j := by
   simp only [per, edgeInt_add hfg hF, mul_add, Finset.sum_add_distrib]
 
-include hfg hF in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma per_edgeInt_smul (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ) (c : ℂ)
     (θ : ↥(regularDifferentials ℂ F)) (j : 𝒟.ιE) :
     per Z (fun e => edgeInt 𝒟 (((c • θ : ↥(regularDifferentials ℂ F)) : Ω[F⁄ℂ])) e) j =
       c * per Z (fun e => edgeInt 𝒟 (θ : Ω[F⁄ℂ]) e) j := by
-  simp only [per, edgeInt_smul hfg hF, Finset.mul_sum]
+  simp only [per, edgeInt_smul, Finset.mul_sum]
   refine Finset.sum_congr rfl fun e _ => ?_
   ring
 
@@ -627,11 +627,11 @@ lemma period_add (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     period 𝒟 Z (θ₁ + θ₂) j = period 𝒟 Z θ₁ j + period 𝒟 Z θ₂ j := by
   simpa only [period, Submodule.coe_add] using per_edgeInt_add hfg hF 𝒟 Z θ₁ θ₂ j
 
-include hfg hF in
+omit hfg hF [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 lemma period_smul (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ) (c : ℂ)
     (θ : ↥(regularDifferentials ℂ F)) (j : 𝒟.ιE) :
     period 𝒟 Z (c • θ) j = c * period 𝒟 Z θ j := by
-  simpa only [period, Submodule.coe_smul] using per_edgeInt_smul hfg hF 𝒟 Z c θ j
+  simpa only [period, Submodule.coe_smul] using per_edgeInt_smul 𝒟 Z c θ j
 
 include hfg hF in
 private lemma cellPair_add_right (𝒟 : CellDissection F)
@@ -648,7 +648,7 @@ private lemma cellPair_add_right (𝒟 : CellDissection F)
     _ = cellPair 𝒟 θ₁ θ₂ + cellPair 𝒟 θ₁ θ₂' := by
       rw [cellPair_conj_symm 𝒟 θ₂ θ₁, cellPair_conj_symm 𝒟 θ₂' θ₁]
 
-include hfg hF in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] hfg hF in
 private lemma cellPair_smul_right (𝒟 : CellDissection F) (c : ℂ)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 θ₁ (c • θ₂) = conj c * cellPair 𝒟 θ₁ θ₂ := by
@@ -658,7 +658,7 @@ private lemma cellPair_smul_right (𝒟 : CellDissection F) (c : ℂ)
     _ = conj (cellPair 𝒟 (c • θ₂) θ₁) := by
       rw [← cellPair_conj_symm 𝒟 θ₁ (c • θ₂)]
     _ = conj (c * cellPair 𝒟 θ₂ θ₁) := by
-      rw [cellPair_smul_left hfg hF]
+      rw [cellPair_smul_left]
     _ = conj c * conj (cellPair 𝒟 θ₂ θ₁) := map_mul _ _ _
     _ = conj c * cellPair 𝒟 θ₁ θ₂ := by
       rw [cellPair_conj_symm 𝒟 θ₂ θ₁]
@@ -686,6 +686,7 @@ variable
           (fun z : ℂ => Place.evalAt ((extChartAt 𝓘(ℂ, ℂ) v).symm z) f)
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma zv_conj {κ : Type*} [Fintype κ] {𝒟 : CellDissection F}
     {Z : 𝒟.ιE → 𝒟.ιE → ℤ} (I : 𝒟.ιE → κ → ℂ) (l : 𝒟.ιE) (i : κ) :
     conj (zv Z I l i) = zv Z (fun e i => conj (I e i)) l i := by
@@ -694,6 +695,7 @@ private lemma zv_conj {κ : Type*} [Fintype κ] {𝒟 : CellDissection F}
   refine Finset.sum_congr rfl fun e _ => ?_
   rw [map_mul, show (starRingEnd ℂ) (Z l e : ℂ) = (Z l e : ℂ) from map_intCast _ _]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma isJump_conj {n : ℕ} {𝒟 : CellDissection F}
     {Ψ : Fin n → 𝒟.ιC → ℂ → ℂ} {J : 𝒟.ιE → Fin n → ℂ}
     (hJ : IsJump 𝒟 Ψ J) :
@@ -702,6 +704,7 @@ private lemma isJump_conj {n : ℕ} {𝒟 : CellDissection F}
   have h := hJ i e s hs
   rw [← map_sub, h]
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private lemma jumpFormula_conj {κ : Type*} [Fintype κ] {𝒟 : CellDissection F}
     {𝒯 𝒯s : Finset 𝒟.ιE} {Z : 𝒟.ιE → 𝒟.ιE → ℤ}
     {I : 𝒟.ιE → κ → ℂ} {J : 𝒟.ιE → κ → ℂ} {P : 𝒟.ιE → 𝒟.ιE → ℤ}
@@ -768,12 +771,12 @@ private theorem two_mul_I_mul_cellPair_eq_bilinear_basis
 
 
 
-include hfg hF in
+omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] hfg hF in
 private lemma cellPair_zero_right (𝒟 : CellDissection F)
     (θ₁ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 θ₁ 0 = 0 := by
   have h0 : cellPair 𝒟 (0 : ↥(regularDifferentials ℂ F)) θ₁ = 0 := by
-    have h := cellPair_smul_left hfg hF 𝒟 (0 : ℂ)
+    have h := cellPair_smul_left 𝒟 (0 : ℂ)
       (0 : ↥(regularDifferentials ℂ F)) θ₁
     simpa using h
   have h := cellPair_conj_symm 𝒟 θ₁ (0 : ↥(regularDifferentials ℂ F))
@@ -792,15 +795,16 @@ private lemma cellPair_sum_right {n : ℕ}
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
-    exact cellPair_zero_right hfg hF 𝒟 θ₁
+    exact cellPair_zero_right 𝒟 θ₁
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    rw [cellPair_add_right hfg hF, cellPair_smul_right hfg hF, ih]
+    rw [cellPair_add_right hfg hF, cellPair_smul_right, ih]
 
 include hfg hF in
+omit hfg hF [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 lemma period_zero (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     (j : 𝒟.ιE) : period 𝒟 Z 0 j = 0 := by
-  have h := period_smul hfg hF 𝒟 Z (0 : ℂ) (0 : ↥(regularDifferentials ℂ F)) j
+  have h := period_smul 𝒟 Z (0 : ℂ) (0 : ↥(regularDifferentials ℂ F)) j
   simpa using h
 
 include hfg hF in
@@ -814,10 +818,10 @@ lemma period_sum {n : ℕ}
   induction s using Finset.induction_on with
   | empty =>
     simp only [Finset.sum_empty]
-    exact period_zero hfg hF 𝒟 Z j
+    exact period_zero 𝒟 Z j
   | insert a s ha ih =>
     rw [Finset.sum_insert ha, Finset.sum_insert ha]
-    rw [period_add hfg hF, period_smul hfg hF, ih]
+    rw [period_add hfg hF, period_smul, ih]
 
 include hfg hF in
 /-- The conjugate Riemann bilinear identity for arbitrary regular differentials. -/

@@ -214,10 +214,9 @@ private theorem mul_uniformizer_mem_maximalIdeal (v : Place K F) {d : F}
   rw [(irreducible_uniformizerSubring v).maximalIdeal_eq, Ideal.mem_span_singleton']
   exact ⟨⟨d, hd⟩, Subtype.ext rfl⟩
 
-set_option linter.style.haveILetI false in
 private theorem isUnit_natCast [CharZero K] (v : Place K F) (n : ℕ) (hn : n ≠ 0) :
     IsUnit (⟨((n : ℕ) : F), natCast_mem v.toValuationSubring n⟩ : v.toValuationSubring) := by
-  haveI : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
+  have : CharZero F := charZero_of_injective_algebraMap (algebraMap K F).injective
   have hne : ((n : ℕ) : F) ≠ 0 := Nat.cast_ne_zero.2 hn
   have hinv_mem : ((n : ℕ) : F)⁻¹ ∈ v.toValuationSubring := by
     have h : ((n : ℕ) : F)⁻¹ = algebraMap K F ((n : K)⁻¹) := by
@@ -352,7 +351,6 @@ end Coeff
 section BasisD
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 open KaehlerDifferential IntermediateField
 
@@ -367,10 +365,10 @@ private theorem exists_basis_D (K : Type*) (F : Type*) [Field K] [Field F] [Alge
     {t : F} (ht : Transcendental K t) :
     ∃ b : Module.Basis (Fin 1) F (Ω[F⁄K]), b 0 = D K F t := by
   obtain ⟨x₀, -, hx₀fin⟩ := hfg
-  haveI := hx₀fin
-  haveI hfin : FiniteDimensional (IntermediateField.adjoin K ({t} : Set F)) F :=
+  have := hx₀fin
+  have hfin : FiniteDimensional (IntermediateField.adjoin K ({t} : Set F)) F :=
     AlgebraicCurve.finiteDimensional_adjoin_of_transcendental (K := K) (F := F) x₀ ht
-  haveI : Algebra.IsSeparable (IntermediateField.adjoin K ({t} : Set F)) F :=
+  have : Algebra.IsSeparable (IntermediateField.adjoin K ({t} : Set F)) F :=
     Algebra.IsSeparable.of_integral _ F
   have hli : LinearIndependent F (fun _ : Fin 1 => D K F t) := by
     rw [linearIndependent_unique_iff]
@@ -402,7 +400,6 @@ end BasisD
 section MainTheorem
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 open KaehlerDifferential IntermediateField
 
@@ -425,11 +422,11 @@ theorem Place.ordDifferential_D_eq_zero_of_constantFieldExtension_of_forall_mem
     w.differentialCoeff (KaehlerDifferential.D K' F' (algebraMap F F' x)) ≠ 0 ∧
       w.ordDifferential (KaehlerDifferential.D K' F' (algebraMap F F' x)) = 0 := by
   classical
-  haveI : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
-  haveI : Algebra.EssFiniteType K' F' := by
+  have : CharZero K' := charZero_of_injective_algebraMap (algebraMap K K').injective
+  have : Algebra.EssFiniteType K' F' := by
     obtain ⟨y, hy, hyfin⟩ := hfg'
     exact essFiniteType_of_transcendental_of_finiteDimensional hy hyfin
-  haveI hDC' : ∀ w : Place K' F', w.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have hDC' : ∀ w : Place K' F', w.DCoordGenerates := dCoordGenerates_of_isCurveOver
   have hxK : Transcendental K x := fun halg =>
     hx ((halg.algHom (IsScalarTower.toAlgHom K F F')).tower_top K')
   set x' := algebraMap F F' x with hx'_def
@@ -540,13 +537,12 @@ namespace S12R
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-set_option linter.style.haveILetI false in
 /-- The pin's `regularDiffs_eq`: pointwise nonnegativity of `ordDiff` is the same as
 lying in the span of the regular-diff forms. -/
 theorem regularDiffs_eq [CharZero K] [Algebra.EssFiniteType K F] [IsCurveOver K F] :
     regularDiffs K F = regularDifferentials K F := by
-  haveI : PerfectField K := inferInstance
-  haveI hgen : ∀ v : Place K F, v.DCoordGenerates :=
+  have : PerfectField K := inferInstance
+  have hgen : ∀ v : Place K F, v.DCoordGenerates :=
     AlgebraicCurve.dCoordGenerates_of_isCurveOver
 
   have key : ∀ (ω : Ω[F⁄K]) (v : Place K F),

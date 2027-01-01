@@ -31,7 +31,6 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 
 -- `overlappingInstances`: the redundant instance binders in the headline below are part of the
 -- pin's statement (`IsCurveOver` already supplies `HasPrincipalDivisors` in this port), so they stay.
-set_option linter.overlappingInstances false
 
 set_option autoImplicit false
 
@@ -132,7 +131,7 @@ private theorem repLinMap_mem_repartitionsOf_zero (e : F₁ ≃ₐ[K] F₂)
     (α : ↥(repartitions K F₁)) (hα : α ∈ repartitionsOf (0 : Divisor K F₁)) :
     repLinMap e α ∈ repartitionsOf (0 : Divisor K F₂) := by
   intro w
-  simp only [Finsupp.coe_zero, Pi.zero_apply, exp_zero, repLinMap_apply_coe, piMap_apply]
+  simp only [FunLike.coe_zero, Pi.zero_apply, exp_zero, repLinMap_apply_coe, piMap_apply]
   have key := pce_adicValuation_le_one e ((pce e).symm w)
     ((α : Place K F₁ → F₁) ((pce e).symm w))
   rw [(pce e).apply_symm_apply w] at key
@@ -198,9 +197,9 @@ theorem AlgebraicCurve.degree_canonicalDivisor_eq_of_isAlgClosed
     [AlgebraicCurve.IsCurveOver K F] [AlgebraicCurve.IsCurveOver K (RatFunc K)]
     [∀ u : AlgebraicCurve.Place K (RatFunc K), u.FiniteResidue]
     [AlgebraicCurve.HasCanonicalLocalResidueKStar K F]
-    [AlgebraicCurve.HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
+    [Algebra.IsSeparable (RatFunc K) F]
     [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : AlgebraicCurve.Place K (RatFunc K), v.DCoordGenerates]
-    [FiniteDimensional (RatFunc K) F] [AlgebraicCurve.HasSeparableResidue K F]
+    [AlgebraicCurve.HasSeparableResidue K F]
     {ω : Ω[F⁄K]} (hω : ω ≠ 0) :
     AlgebraicCurve.Divisor.degree (AlgebraicCurve.canonicalDivisorOf hω) = 2 * (AlgebraicCurve.genus K F : ℤ) - 2 :=
   AlgebraicCurve.degree_canonicalDivisor_eq_of_riemannRoch

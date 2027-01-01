@@ -84,7 +84,6 @@ public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisorUniformizer
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -473,7 +472,7 @@ theorem eventually_abelJacobiDiv_fibre_sub_mem_pathPeriodLattice
 
   have hD : KaehlerDifferential.D ℂ F f ≠ 0 := D_ne_zero hF' hgen hfg P₀ hfc
   have hcoef : ∀ i, ∃ hi : F, hi • KaehlerDifferential.D ℂ F f = bb i := fun i =>
-    (finrank_eq_one_iff_of_nonzero' _ hD).1 IsCurveOver.finrank_kaehler (bb i)
+    (finrank_eq_one_iff_of_ne_zero' _ hD).1 IsCurveOver.finrank_kaehler (bb i)
   choose h hh' using hcoef
   have hh : ∀ i, bb i = h i • KaehlerDifferential.D ℂ F f := fun i => (hh' i).symm
   have hhreg : ∀ i, h i • KaehlerDifferential.D ℂ F f ∈ regularDifferentials ℂ F := fun i => by

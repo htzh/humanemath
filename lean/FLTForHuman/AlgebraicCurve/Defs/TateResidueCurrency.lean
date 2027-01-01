@@ -15,7 +15,7 @@ consumer of the definitions does not import the proof theory
 The pin's `import Mathlib` and its nine `Definitions/` imports are replaced by the
 port's `Defs` modules; the statements are transcribed textually.  The pin's
 `p2m_*` scaffolding and its unused `variable` blocks are dropped.  The two proof-level
-v4.34 drifts are recorded in `logs/riemann-roch-friction.md`: `Set.mem_setOf_eq` is
+v4.34 drifts are recorded in `logs/riemann-roch-friction.md`: `Set.mem_ofPred_eq` is
 `Set.mem_ofPred_eq` in `regularSubmodule`, and the pin's `FunctionField` open is
 dropped (the port has no such namespace); the adic-completion `Algebra K` instance is
 the port's own `instAlgebraKAdicCompletionIntegers` rather than a re-declaration.
@@ -33,13 +33,12 @@ public import Mathlib.RingTheory.Kaehler.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open LinearMap Submodule
 
 noncomputable section
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section FinrankTrace
 
@@ -107,9 +106,8 @@ theorem tateComm_eq_of_commute {pA φ ψ : V →ₗ[K] V}
 
 end TateFactoring
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
-set_option linter.unusedSectionVars false
 
 open AlgebraicCurve.Place
 
@@ -231,12 +229,11 @@ end CompletionTraceSumMint
 
 end AlgebraicCurve
 
-set_option linter.unusedSectionVars false
 
 open AlgebraicCurve AlgebraicCurve.Place LinearMap Submodule
-open ModularCurve.Tate
+open AlgebraicCurve.Tate
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section TateProj
 
@@ -338,13 +335,12 @@ def TateTraceCompat (hfinF : TateCommFinite K F)
 
 end TateAtoms
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
-set_option linter.unusedSectionVars false
 
 open AlgebraicCurve AlgebraicCurve.Place KaehlerDifferential
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section Mint
 
@@ -356,10 +352,12 @@ variable [HasCanonicalLocalResidueKStar K E] [HasCanonicalLocalResidueKStar K F]
 /-- The K-currency Kähler cotrace identity: the residue of the pulled-back
 differential equals the trace of the completion residue. -/
 def ResidueTraceCompletionCommute : Prop :=
-  ∀ [HasPrincipalDivisors K E] [HasPrincipalDivisors K F]
+  ∀ (hE : HasPrincipalDivisors K E) (hF : HasPrincipalDivisors K F)
     [∀ w : Place K F, w.FiniteResidue] [FiniteDimensional E F]
     [Nontrivial Ω[E⁄K]] (v : Place K E) [v.DCoordGenerates]
     (w : Place K F) [w.DCoordGenerates] (_ : w ∈ v.fiber F) (g : F),
+    letI := hE
+    letI := hF
     kaehlerResidueTerm (kaehlerPullback K F E v.dCoord) (diagonalHom K F g) w
       = Algebra.trace K v.ResidueField
           (localResidueCompletion v
@@ -367,9 +365,8 @@ def ResidueTraceCompletionCommute : Prop :=
 
 end Mint
 
-end ModularCurve
+end AlgebraicCurve
 
-set_option linter.unusedSectionVars false
 
 namespace AlgebraicCurve
 

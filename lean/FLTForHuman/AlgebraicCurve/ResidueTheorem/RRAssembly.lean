@@ -81,13 +81,11 @@ public import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 -- Pin-shaped instance binders: `functionFieldRiemannRoch_of_isAlgClosed*` and
 -- `residuePairingSurjective_of_riemannIndexFormula` list their instances out, and those
 -- binders are part of the statement `spec/check_port.py` diffs — dropping a redundant one
 -- would be a `MISMATCH` against the pin, not a cleanup. Measured: removing this line
 -- brings back exactly four warnings and changes nothing else.
-set_option linter.overlappingInstances false
 
 
 noncomputable section
@@ -320,7 +318,7 @@ theorem mem_lSpace_of_weilSmul_mem_omegaSpace [HasPrincipalDivisors K F]
   · exact (LSpace (W - D)).zero_mem
   · obtain ⟨P, hPord, _⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf
     have hPinv : ∀ v : Place K F, (-P) v = v.ord f⁻¹ := fun v => by
-      rw [Finsupp.neg_apply, hPord, v.ord_inv]
+      rw [neg_apply, hPord, v.ord_inv]
     have hφshift : φ ∈ omegaSpace (D - P) := by
       have hinv : weilSmul K F f⁻¹ (weilSmul K F f φ) = φ := by
         rw [← LinearMap.comp_apply, ← weilSmul_mul, mul_inv_cancel₀ hf, weilSmul_one,
@@ -330,8 +328,8 @@ theorem mem_lSpace_of_weilSmul_mem_omegaSpace [HasPrincipalDivisors K F]
     have hle := hWmax (D - P) hφshift
     refine mem_lSpace_iff_ord.mpr (Or.inr fun v => ?_)
     have hlev := hle v
-    rw [Finsupp.sub_apply, hPord v] at hlev
-    rw [Finsupp.sub_apply]
+    rw [sub_apply, hPord v] at hlev
+    rw [sub_apply]
     linarith
 
 /-- The pin's `AlgebraicCurve.residuePairing_surjective` (pin 4682). -/
@@ -368,6 +366,7 @@ section WeilOfKaehlerK
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalDivisor (K := K) (F := F)]
   [∀ v : Place K F, v.DCoordGenerates]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- The K twin of `weilOfKaehler_mem_omegaSpace_of_residueTheorem` (pin 4758). -/
 theorem weilOfKaehlerK_mem_omegaSpace_of_residueTheoremK [HasPrincipalDivisors K F]
     (hRT : ResidueTheoremK K F) (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -408,7 +407,7 @@ open AlgebraicCurve
 The pin states `ConstantsAreBase` for an algebraically closed constant field twice: as the
 RR route's internal copy and as this public wrapper. The port keeps one, this copy — the
 stronger statement, since the internal one carries a `HasCanonicalLocalResidueKStar`
-hypothesis its proof never uses. Declared here because the `ModularCurve` assembly below
+hypothesis its proof never uses. Declared here because the `AlgebraicCurve` assembly below
 consumes it; `dedup.py --tier shape` reported the pair before the merge. -/
 
 /-- Constants are the base field over an algebraically closed constant field (pin 5931). -/
@@ -420,9 +419,9 @@ theorem AlgebraicCurve.constantsAreBase_of_isAlgClosed (K F : Type*) [Field K] [
   obtain ⟨v⟩ := RationalFunctionField.nonempty_place_of_ratFunc_tower K F
   exact constantsAreBase_of_deg_eq_one v (IsCurveOver.deg_eq_one_of_isAlgClosed v)
 
-/-! ## The `ModularCurve` assembly (pin 5931 and 5971–6257) -/
+/-! ## The `AlgebraicCurve` assembly (pin 5931 and 5971–6257) -/
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
@@ -430,6 +429,7 @@ section CanonicalProbe
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- A single-place Kähler residue term vanishes away from its place (pin 5971). -/
 theorem wkc_kaehlerResidueTermKFam_single_of_ne
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) (ω : Ω[F⁄K])
@@ -438,6 +438,7 @@ theorem wkc_kaehlerResidueTermKFam_single_of_ne
   rw [kaehlerResidueTermKFam_apply, Pi.single_eq_of_ne hw, zero_mul, _root_.map_zero,
     _root_.map_zero]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- The residue of `c * uniformizer⁻¹` is the residue of `c` (pin 5977). -/
 theorem wkc_localResidueData_res_mul_uniformizer_inv
     {v : Place K F} (R : v.LocalResidueData) (c : v.toValuationSubring) :
@@ -452,6 +453,7 @@ theorem wkc_localResidueData_res_mul_uniformizer_inv
 
 variable [HasCanonicalDivisor (K := K) (F := F)] [∀ v : Place K F, v.DCoordGenerates]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- The Weil–Kähler functional on one adele: the trace of its local residue (pin 5992). -/
 theorem wkc_weilOfKaehlerK_single
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -463,6 +465,7 @@ theorem wkc_weilOfKaehlerK_single
     fun w hw => wkc_kaehlerResidueTermKFam_single_of_ne Rfam ω g hw).trans ?_
   rw [kaehlerResidueTermKFam_apply, Pi.single_eq_same]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- The simple-pole probe pairs to the trace of the residue class (pin 6002). -/
 theorem wkc_weilOfKaehlerK_simplePoleProbe
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -482,6 +485,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResid
 variable [HasCanonicalDivisor (K := K) (F := F)] [∀ v : Place K F, v.DCoordGenerates]
 variable [Nontrivial Ω[F⁄K]]
 
+omit [Nontrivial Ω[F⁄K]] [HasCanonicalLocalResidueKStar K F] in
 /-- The Weil–Kähler functional is nonzero (pin 6020). -/
 theorem wkc_weilOfKaehlerK_ne_zero [HasSeparableResidue K F] [Nonempty (Place K F)]
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -492,6 +496,7 @@ theorem wkc_weilOfKaehlerK_ne_zero [HasSeparableResidue K F] [Nonempty (Place K 
   apply hc
   rw [← wkc_weilOfKaehlerK_simplePoleProbe Rfam hω v c, h, LinearMap.zero_apply]
 
+omit [Nontrivial Ω[F⁄K]] [HasCanonicalLocalResidueKStar K F] in
 /-- The trace form vanishes at a place where `D` lies below the pole divisor (pin 6029). -/
 theorem wkc_trace_eq_zero_of_weilOfKaehlerK_mem
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -504,6 +509,7 @@ theorem wkc_trace_eq_zero_of_weilOfKaehlerK_mem
   rw [LinearMap.zero_apply, ← wkc_weilOfKaehlerK_simplePoleProbe Rfam hω v c]
   exact omegaSpace_vanishBdd hD (simplePoleProbe_mem_adeleBdd hω v c hDv)
 
+omit [Nontrivial Ω[F⁄K]] [HasCanonicalLocalResidueKStar K F] in
 /-- A nonzero functional of `Ω(D)` forces `D ≤ (ω)` (pin 6040). -/
 theorem wkc_weilOfKaehlerK_omegaSpace_le_canonical [HasSeparableResidue K F]
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK)
@@ -524,6 +530,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResid
 variable [HasCanonicalDivisor (K := K) (F := F)] [∀ v : Place K F, v.DCoordGenerates]
 variable [Nontrivial Ω[F⁄K]]
 
+omit [Nontrivial Ω[F⁄K]] [HasCanonicalLocalResidueKStar K F] in
 /-- Weil maximality of the canonical divisor, from the K residue theorem (pin 6059). -/
 theorem wkc_exists_weilMax_of_residueTheoremK
     [HasSeparableResidue K F] [Nonempty (Place K F)] [HasPrincipalDivisors K F]
@@ -545,6 +552,7 @@ variable [IsCurveOver K F] [HasCanonicalDivisor (K := K) (F := F)]
 variable [∀ v : Place K F, v.DCoordGenerates]
 variable [Nonempty (Place K F)] [FiniteDimensional K (LSpace (0 : Divisor K F))]
 
+omit [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- `dim Ω(D) = ℓ((ω) - D)` from a maximal functional and a reached genus (pin 6080). -/
 theorem wkc_finrank_omegaSpace_eq_ell_of_genusReached_of_weilMax
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀)
@@ -559,6 +567,7 @@ theorem wkc_finrank_omegaSpace_eq_ell_of_genusReached_of_weilMax
     (weilDifferentialRankOne_of_genusReached h) hmem hne hmax D
   exact (LinearEquiv.ofBijective _ ⟨hinj, hsurj⟩).finrank_eq.symm
 
+omit [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- `ℓ((ω)) = γ` from the maximal-functional hypothesis (pin 6093). -/
 theorem wkc_ell_canonicalDivisor_eq_gamma_of_weilMax
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀)
@@ -577,6 +586,7 @@ theorem wkc_ell_canonicalDivisor_eq_gamma_of_weilMax
   push_cast at hi0
   linarith
 
+omit [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- `deg((ω)) = 2γ - 2` from the same hypothesis (pin 6110). -/
 theorem wkc_degree_canonicalDivisor_eq_of_weilMax
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀)
@@ -596,6 +606,7 @@ theorem wkc_degree_canonicalDivisor_eq_of_weilMax
   push_cast at hiW
   linarith
 
+omit [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- The Stichtenoth genus `γ` is `genus` (pin 6128). -/
 theorem wkc_stichtenothGenus_eq_genus_of_weilMax
     {γ : ℤ} {D₀ : Divisor K F} (h : RiemannGenusReachedAt γ D₀)
@@ -623,6 +634,7 @@ variable [FiniteDimensional (RatFunc K) F] [Algebra.IsSeparable (RatFunc K) F]
 variable [IsCurveOver K F] [HasCanonicalDivisor (K := K) (F := F)]
 variable [∀ v : Place K F, v.DCoordGenerates]
 
+omit [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- `RiemannGenusReachedAt` at `genus`, from the maximal-functional hypothesis (pin 6155). -/
 theorem wkc_riemannGenusReached_of_weilMax
     (hsup : ∀ {ω : Ω[F⁄K]} (hω : ω ≠ 0), ∃ φ : Module.Dual K (adeleSpace K F),
@@ -636,6 +648,7 @@ theorem wkc_riemannGenusReached_of_weilMax
   have hγeq := wkc_stichtenothGenus_eq_genus_of_weilMax hD₀ hsup hC
   exact ⟨hne, hL0, D₀, hγeq ▸ hD₀⟩
 
+omit [IsCurveOver K F] [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- The Riemann index formula from the maximal-functional hypothesis (pin 6167). -/
 theorem wkc_riemannIndexFormula_of_weilMax
     (hsup : ∀ {ω : Ω[F⁄K]} (hω : ω ≠ 0), ∃ φ : Module.Dual K (adeleSpace K F),
@@ -647,6 +660,7 @@ theorem wkc_riemannIndexFormula_of_weilMax
   intro _ _
   exact wkc_riemannGenusReached_of_weilMax K F hsup hC
 
+omit [DecidableEq (RatFunc K)] [HasCanonicalLocalResidueKStar K F] [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F] [FiniteDimensional (RatFunc K) F] [Algebra.IsSeparable (RatFunc K) F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- `Ω(D)` and `ℓ` agree on the canonical side (pin 6177). -/
 theorem wkc_weilOmegaEllAgrees_of_weilMax [Nonempty (Place K F)]
     (hRI : RiemannIndexFormula K F)
@@ -663,6 +677,7 @@ theorem wkc_weilOmegaEllAgrees_of_weilMax [Nonempty (Place K F)]
   exact_mod_cast (LinearEquiv.ofBijective
     (residuePairing K F (canonicalDivisorOf hω) D hmem) ⟨hinj, hsurj⟩).finrank_eq.symm
 
+omit [IsCurveOver K F] [HasCanonicalLocalResidueKStar K F] [∀ (v : Place K F), v.DCoordGenerates] in
 /-- Riemann–Roch from Weil maximality and `ConstantsAreBase` (pin 6192). -/
 theorem wkc_functionFieldRiemannRoch_of_weilMax_of_constantsAreBase
     (hsup : ∀ {ω : Ω[F⁄K]} (hω : ω ≠ 0), ∃ φ : Module.Dual K (adeleSpace K F),
@@ -680,6 +695,7 @@ theorem wkc_functionFieldRiemannRoch_of_weilMax_of_constantsAreBase
   intro _ _ _ ω hω D
   exact functionFieldRiemannRoch_of_riemann_and_duality K F hWD hω D
 
+omit [IsCurveOver K F] [HasCanonicalLocalResidueKStar K F] in
 /-- Riemann–Roch from the K residue theorem and `ConstantsAreBase` (pin 6208). -/
 theorem wkc_functionFieldRiemannRoch_of_residueTheoremK
     [HasSeparableResidue K F]
@@ -692,7 +708,7 @@ theorem wkc_functionFieldRiemannRoch_of_residueTheoremK
 
 end MirrorAssembly
 
-end ModularCurve
+end AlgebraicCurve
 
 /-! ## The public headline -/
 
@@ -709,13 +725,13 @@ theorem AlgebraicCurve.functionFieldRiemannRoch_of_residueTheoremK_of_isAlgClose
     [AlgebraicCurve.IsCurveOver K F] [AlgebraicCurve.IsCurveOver K (RatFunc K)]
     [∀ u : AlgebraicCurve.Place K (RatFunc K), u.FiniteResidue]
     [AlgebraicCurve.HasCanonicalLocalResidueKStar K F]
-    [AlgebraicCurve.HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
+    [Algebra.IsSeparable (RatFunc K) F]
     [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : AlgebraicCurve.Place K (RatFunc K), v.DCoordGenerates]
-    [FiniteDimensional (RatFunc K) F] [AlgebraicCurve.HasSeparableResidue K F]
+    [AlgebraicCurve.HasSeparableResidue K F]
     (hRTK : AlgebraicCurve.ResidueTheoremK K F) :
     AlgebraicCurve.FunctionFieldRiemannRoch K F := by
   intro _ _ _
-  exact ModularCurve.wkc_functionFieldRiemannRoch_of_residueTheoremK K F
+  exact AlgebraicCurve.wkc_functionFieldRiemannRoch_of_residueTheoremK K F
     (hRTK := hRTK) (hC := AlgebraicCurve.constantsAreBase_of_isAlgClosed K F)
 
 /-! ## The `ℙ¹` `genusFF` closure (ds-head rider)
@@ -763,20 +779,22 @@ theorem AlgebraicCurve.genus_eq_genusFF
 theorem AlgebraicCurve.functionFieldRiemannRoch_of_isAlgClosed
     {K F : Type*} [Field K] [IsAlgClosed K] [DecidableEq (RatFunc K)]
     [Field F] [Algebra K F]
-    [HasCanonicalDivisor (K := K) (F := F)] [∀ w : Place K F, w.DCoordGenerates]
     [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
     [Algebra.IsIntegral (RatFunc K) F] [Module.Finite (RatFunc K) F]
     [HasLocalResidue K F] [∀ w : Place K F, w.FiniteResidue]
     [Nontrivial Ω[F⁄K]]
-    [IsCurveOver K F] [IsCurveOver K (RatFunc K)]
-    [∀ u : Place K (RatFunc K), u.FiniteResidue]
+    [IsCurveOver K (RatFunc K)] [∀ u : Place K (RatFunc K), u.FiniteResidue]
     [HasCanonicalLocalResidueKStar K F]
-    [HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
+    [Algebra.IsSeparable (RatFunc K) F]
     [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
-    [FiniteDimensional (RatFunc K) F] [HasSeparableResidue K F] :
-    FunctionFieldRiemannRoch K F :=
-  functionFieldRiemannRoch_of_residueTheoremK_of_isAlgClosed
-    (hRTK := residueTheoremK_of_isAlgClosed)
+    [HasSeparableResidue K F] :
+    FunctionFieldRiemannRoch K F := by
+  intro hIC hCan hDC ω hω D
+  have : IsCurveOver K F := hIC
+  have : HasCanonicalDivisor (K := K) (F := F) := hCan
+  have : ∀ w : Place K F, w.DCoordGenerates := hDC
+  exact functionFieldRiemannRoch_of_residueTheoremK_of_isAlgClosed
+    (hRTK := residueTheoremK_of_isAlgClosed) hω D
 
 theorem AlgebraicCurve.functionFieldRiemannRoch_of_isAlgClosed_of_isCurveOver
     {K F : Type*} [Field K] [IsAlgClosed K] [DecidableEq (RatFunc K)]
@@ -788,9 +806,8 @@ theorem AlgebraicCurve.functionFieldRiemannRoch_of_isAlgClosed_of_isCurveOver
     [Nontrivial Ω[F⁄K]]
     [IsCurveOver K F] [IsCurveOver K (RatFunc K)]
     [∀ u : Place K (RatFunc K), u.FiniteResidue]
-    [HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
-    [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : Place K (RatFunc K), v.DCoordGenerates]
-    [FiniteDimensional (RatFunc K) F] :
+    [Algebra.IsSeparable (RatFunc K) F]
+    [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : Place K (RatFunc K), v.DCoordGenerates] :
     FunctionFieldRiemannRoch K F := by
   have : HasCanonicalLocalResidueKStar K F := instHasCanonicalLocalResidueKStar
   have : HasSeparableResidue K F := HasSeparableResidue.of_perfectField_of_isCurveOver

@@ -49,7 +49,6 @@ public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` walls are kept literal, as in `Defs/PlacesOverDVR.lean`.
-set_option linter.style.haveILetI false
 
 open Polynomial
 open IsLocalRing
@@ -144,13 +143,13 @@ theorem exists_ideal_le_comap_eq_of_isIntegral {S B : Subring F} (hSB : S ≤ B)
     {p q : Ideal S} [p.IsPrime] [q.IsPrime] (hpq : p ≤ q)
     (Q : Ideal B) [Q.IsPrime] (hQ : Q.comap (Subring.inclusion hSB) = q) :
     ∃ P : Ideal B, P ≤ Q ∧ P.IsPrime ∧ P.comap (Subring.inclusion hSB) = p := by
-  letI : Algebra S B := (Subring.inclusion hSB).toAlgebra
+  let : Algebra S B := (Subring.inclusion hSB).toAlgebra
   have halg : ∀ s : S, algebraMap S B s = Subring.inclusion hSB s := fun _ => rfl
-  haveI : FaithfulSMul S B := (faithfulSMul_iff_algebraMap_injective S B).mpr fun a b h => by
+  have : FaithfulSMul S B := (faithfulSMul_iff_algebraMap_injective S B).mpr fun a b h => by
     rw [halg, halg] at h
     have h' : (a : F) = (b : F) := congrArg (fun y : B => (y : F)) h
     exact Subtype.ext h'
-  haveI : Algebra.IsIntegral S B := ⟨fun b => by
+  have : Algebra.IsIntegral S B := ⟨fun b => by
     obtain ⟨f, hf, hfb⟩ := hint b
     refine ⟨f, hf, ?_⟩
     apply Subtype.val_injective
@@ -158,7 +157,7 @@ theorem exists_ideal_le_comap_eq_of_isIntegral {S B : Subring F} (hSB : S ≤ B)
     have hc : B.subtype.comp (algebraMap S B) = S.subtype := RingHom.ext fun _ => rfl
     rw [Polynomial.hom_eval₂, hc]
     exact hfb⟩
-  haveI : Q.LiesOver q := ⟨by rw [Ideal.under_def, ← hQ]; rfl⟩
+  have : Q.LiesOver q := ⟨by rw [Ideal.under_def, ← hQ]; rfl⟩
   obtain ⟨P, hPQ, hP, hPp⟩ := Ideal.exists_ideal_le_liesOver_of_le (p := p) (q := q) Q hpq
   exact ⟨P, hPQ, hP, by rw [hPp.over, Ideal.under_def]; rfl⟩
 
@@ -174,7 +173,7 @@ theorem _root_.ValuationSubring.algebraMap_bijective_of_isIntegral_of_isAlgClose
     [Algebra.IsIntegral A R] : Function.Bijective (algebraMap A R) := by
   have hinj : Function.Injective (algebraMap A R) := FaithfulSMul.algebraMap_injective A R
   refine ⟨hinj, fun r => ?_⟩
-  haveI : Algebra.IsAlgebraic A R := Algebra.IsIntegral.isAlgebraic
+  have : Algebra.IsAlgebraic A R := Algebra.IsIntegral.isAlgebraic
 
   let φ : R →ₐ[A] K := IsAlgClosed.lift
 
@@ -231,7 +230,7 @@ theorem exists_sub_constants_mem [IsAlgClosed K] {x : F} {B : Subring F}
     exacts [hconst a, hxB]
 
   let cB : A →+* B := (A.constants (F := F)).codRestrict B hconst
-  letI alg : Algebra A (B ⧸ 𝔭) := ((Ideal.Quotient.mk 𝔭).comp cB).toAlgebra
+  let alg : Algebra A (B ⧸ 𝔭) := ((Ideal.Quotient.mk 𝔭).comp cB).toAlgebra
   have halg : ∀ a : A, algebraMap A (B ⧸ 𝔭) a = Ideal.Quotient.mk 𝔭 (cB a) := fun _ => rfl
 
   let ψ : S →+* B ⧸ 𝔭 := (Ideal.Quotient.mk 𝔭).comp (Subring.inclusion hSB)
@@ -271,7 +270,7 @@ theorem exists_sub_constants_mem [IsAlgClosed K] {x : F} {B : Subring F}
       exact Subring.mul_mem _ ihy ihz
   have step1' : ∀ s : S, ψ s ∈ (algebraMap A (B ⧸ 𝔭)).range := fun s => step1 s s.2
 
-  haveI hintq : Algebra.IsIntegral A (B ⧸ 𝔭) := by
+  have hintq : Algebra.IsIntegral A (B ⧸ 𝔭) := by
     refine ⟨fun y => ?_⟩
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨f, hf, hfb⟩ := hint b
@@ -297,7 +296,7 @@ theorem exists_sub_constants_mem [IsAlgClosed K] {x : F} {B : Subring F}
     refine ⟨q, hqm, ?_⟩
     rw [← eval_map, hqmap, hgqb]
 
-  haveI : FaithfulSMul A (B ⧸ 𝔭) := by
+  have : FaithfulSMul A (B ⧸ 𝔭) := by
     rw [faithfulSMul_iff_algebraMap_injective, injective_iff_map_eq_zero]
     intro a ha
     rw [halg, Ideal.Quotient.eq_zero_iff_mem] at ha

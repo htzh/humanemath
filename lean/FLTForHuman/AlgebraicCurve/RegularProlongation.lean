@@ -207,7 +207,7 @@ theorem coeff_mem_of_aeval_mem_integers
     rw [hc']; ext j
     simp only [Polynomial.map_sum, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
       Polynomial.map_X, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
-      Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero, Polynomial.coeff_smul, smul_eq_mul]
+      Polynomial.coeff_X_pow, mul_ite, mul_one, mul_zero, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul]
     rw [Finset.sum_ite_eq c.support j]
     by_cases hj : j ∈ c.support
     · simp [hj]
@@ -352,7 +352,6 @@ private theorem aux_mem_integers_iff
       rw [← hep, mul_inv_cancel_right₀ hqf]
     rw [heq]; exact mul_mem hpmem hqinv
 
-set_option linter.unusedVariables false in
 /-- **The pointwise dictionary for a regular prolongation.**  Verbatim from
 `Theorems/Thm_AlgebraicCurve_RegularProlongation_mem_adjoin_iff_mem_integers_iff_of_transcendental_residue.lean`;
 the pin's `S_` proof is transcribed. -/

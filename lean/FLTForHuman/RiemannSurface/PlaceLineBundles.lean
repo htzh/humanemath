@@ -10,7 +10,6 @@ public import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -267,18 +266,18 @@ theorem mem_vanishingSubmodule_ofDivisor_iff (D : Divisor ℂ F) (v : Place ℂ 
       right
       by_cases hwv : w = v
       · subst w
-        simp only [Finsupp.sub_apply, Finsupp.single_eq_same]
+        simp only [sub_apply, Finsupp.single_eq_same]
         by_contra hnot
         have heq0 : v.ord (f.1 * d.localFn i) = 0 := by
           have h1 : -(D v) ≤ v.ord f.1 := ((mem_riemannRochSpace_iff).mp f.2 v).resolve_left hf0
           omega
         exact Place.evalAt_ne_zero v (Place.isRational_of_isCurveOver v) hprod_ne heq0 hev
-      · rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
+      · rw [sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
         exact ((mem_riemannRochSpace_iff).mp f.2 w).resolve_left hf0
     · intro hf_sub
       have hle_v : -(D v - 1) ≤ v.ord f.1 := by
         have h := ((mem_riemannRochSpace_iff).mp hf_sub v).resolve_left hf0
-        simpa [Finsupp.sub_apply, Finsupp.single_eq_same] using h
+        simpa [sub_apply, Finsupp.single_eq_same] using h
       have hpos : 0 < v.ord (f.1 * d.localFn i) := by
         rw [hprod_ord]
         omega
@@ -298,7 +297,7 @@ noncomputable def vanishingSubmoduleOfDivisorEquiv (D : Divisor ℂ F) (v : Plac
     · refine Or.inr ?_
       by_cases hwv : w = v
       · subst w
-        simp only [Finsupp.sub_apply, Finsupp.single_eq_same] at hw
+        simp only [sub_apply, Finsupp.single_eq_same] at hw
         omega
       · simp [Ne.symm hwv] at hw
         exact hw⟩,
@@ -358,10 +357,10 @@ theorem sturm_vanishing_place (D : Divisor ℂ F) (v : Place ℂ F) (f : F)
     right
     by_cases hwv : w = v
     · subst hwv
-      simp only [D', Finsupp.sub_apply, Finsupp.single_eq_same, m]
+      simp only [D', sub_apply, Finsupp.single_eq_same, m]
       omega
     · have hw := ((mem_riemannRochSpace_iff.mp hf) w).resolve_left hf0
-      simp only [D', Finsupp.sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
+      simp only [D', sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
       exact hw
   have hdeg_single : Divisor.degree (Finsupp.single v m) = m := by
     rw [Divisor.degree_single, IsCurveOver.deg_eq_one_of_isAlgClosed v]
@@ -478,12 +477,12 @@ theorem sturm_vanishing (D : AnalyticDivisor X) (P : X)
     right
     by_cases hvp : v = placeAt P
     · subst hvp
-      simp only [D', Finsupp.sub_apply, mapDivisor_placeAt, Finsupp.single_eq_same, m]
+      simp only [D', sub_apply, mapDivisor_placeAt, Finsupp.single_eq_same, m]
       omega
     · have hQ : ∃ Q : X, placeAt Q = v := toPlace_surjective v
       rcases hQ with ⟨Q, rfl⟩
       dsimp only [D']
-      rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hvp, sub_zero, mapDivisor_placeAt]
+      rw [sub_apply, Finsupp.single_eq_of_ne hvp, sub_zero, mapDivisor_placeAt]
       exact hD_le Q
   have hdeg_single : Divisor.degree (Finsupp.single (placeAt P) m) = m := by
     rw [Divisor.degree_single, IsCurveOver.deg_eq_one_of_isAlgClosed (placeAt P)]

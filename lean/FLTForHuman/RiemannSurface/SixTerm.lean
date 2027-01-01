@@ -36,7 +36,6 @@ public import Mathlib.Topology.LocallyConstant.Basic
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -778,10 +777,12 @@ variable {F : Type} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 /-- The point divisor `P` with multiplicity one. -/
 noncomputable def pointDivisor (P : Place ℂ F) : Divisor ℂ F := Finsupp.single P 1
 
+omit [IsFunctionField ℂ F] in
 @[simp]
 lemma pointDivisor_self (P : Place ℂ F) : pointDivisor P P = 1 := by
   simp [pointDivisor]
 
+omit [IsFunctionField ℂ F] in
 lemma pointDivisor_apply_of_ne {P q : Place ℂ F} (h : q ≠ P) :
     pointDivisor P q = 0 := by
   simp [pointDivisor, Finsupp.single_eq_of_ne h]
@@ -951,9 +952,9 @@ private lemma exists_locallyConstant_glue {α : Type*} [TopologicalSpace α]
       rwa [← hAO] at hmemA
     let W : Set U := {x : U | x.1 ∈ O ∧ x.1 ∈ V i}
     have hWopen : IsOpen W := by
-      have h1 : IsOpen {x : U | x.1 ∈ O} := hOopen.preimage continuous_subtype_val
+      have h1 : IsOpen {x : U | x.1 ∈ O} := hOopen.preimage continuous_subtypeVal
       have h2 : IsOpen {x : U | x.1 ∈ V i} :=
-        (V i).isOpen.preimage continuous_subtype_val
+        (V i).isOpen.preimage continuous_subtypeVal
       exact h1.inter h2
     have hxW : x₀ ∈ W := ⟨hxO, hmem x₀⟩
     refine ⟨W, hWopen, hxW, ?_⟩
@@ -1260,7 +1261,7 @@ noncomputable def divisorInclHom (D : Divisor ℂ F) (P : Place ℂ F) :
                 norm_num
               · rw [pointDivisor_apply_of_ne hq]
             have hle : D q.1 ≤ (D + pointDivisor P) q.1 := by
-              rw [Finsupp.add_apply]
+              rw [add_apply]
               linarith
             have : -(D + pointDivisor P) q.1 ≤ -D q.1 := by linarith
             exact this.trans hb⟩
@@ -1422,7 +1423,7 @@ private lemma evalAt_mul_localParam_pow_eq_zero_of_D_bound (D : Divisor ℂ F)
       · exact absurd h hf0
       · exact h
     have hD' : (D + pointDivisor P) P = D P + 1 := by
-      rw [Finsupp.add_apply, pointDivisor_self]
+      rw [add_apply, pointDivisor_self]
     have ht : localParam P ≠ 0 := localParam_ne_zero P
     have hg_ne : f * localParam P ^ ((D + pointDivisor P) P) ≠ 0 :=
       mul_ne_zero hf0 (zpow_ne_zero _ ht)
@@ -1446,7 +1447,7 @@ private lemma divisorBound_at_P_of_evalAt_zero (D : Divisor ℂ F) (P : Place �
   · exact Or.inl h0
   · right
     have hD' : (D + pointDivisor P) P = D P + 1 := by
-      rw [Finsupp.add_apply, pointDivisor_self]
+      rw [add_apply, pointDivisor_self]
     have hbound : -((D + pointDivisor P) P) ≤ P.ord (s.1 ⟨P, hP⟩) := by
       rcases s.2 ⟨P, hP⟩ with h | h
       · exact absurd h h0
@@ -1535,7 +1536,7 @@ private lemma principalPartHom_exact_mid (D : Divisor ℂ F) (P : Place ℂ F)
             exact absurd hsq0 h0
           · exact h
       · have hDq : (D + pointDivisor P) q.1 = D q.1 := by
-          rw [Finsupp.add_apply, pointDivisor_apply_of_ne hqp, add_zero]
+          rw [add_apply, pointDivisor_apply_of_ne hqp, add_zero]
         rcases s.2 q with h0 | hb
         · exact Or.inl h0
         · right
@@ -1668,7 +1669,7 @@ private lemma principalPartHom_surjective_goodOpen (D : Divisor ℂ F) (P : Plac
         have hDq := goodOpen_D_eq_zero_of_ne D P q.2 hqp
         have hordt := goodOpen_ord_localParam_eq_zero D P q.2 hqp
         have hnq : (D + pointDivisor P) q.1 = 0 := by
-          rw [Finsupp.add_apply, hDq, pointDivisor_apply_of_ne hqp, add_zero]
+          rw [add_apply, hDq, pointDivisor_apply_of_ne hqp, add_zero]
         have hfq : q.1.ord f = 0 := by
           rw [hf_eq, q.1.ord_mul (halg hc) (zpow_ne_zero _ ht),
             q.1.ord_algebraMap, zero_add, q.1.ord_zpow, hordt, mul_zero]
@@ -1724,6 +1725,7 @@ theorem divisorShortExactOnCover (D : Divisor ℂ F) (P : Place ℂ F) :
   exact_mid U := principalPartHom_exact_mid D P U
   epi_cover := principalPartHom_epi_cover D P
 
+omit [IsFunctionField ℂ F] in
 /-- The support of `n • pointDivisor P`, after removing `P`, is empty. -/
 lemma support_nsmul_pointDivisor_erase (n : ℕ) (P : Place ℂ F) :
     (n • pointDivisor P).support.erase P = ∅ := by

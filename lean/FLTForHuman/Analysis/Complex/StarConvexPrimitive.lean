@@ -6,8 +6,8 @@
   radial path integral, differentiated under the integral sign. Generic complex
   analysis; mathlib has the dominated-convergence machinery
   (`intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le`) but not
-  this package. Used by the Eichler–Shimura period map to build the Eichler
-  integral on `ℍ` (via `exists_isEichlerIntegral`).
+  this package. Used by the cell-dissection residue and jump calculus
+  (`AlgebraicCurve/CellDissection/PeriodsResidues.lean`, `Jumps.lean`).
 
   FLT provenance, pinned `aa2d8b3`:
   * `Theorems/Thm_Complex_exists_hasDerivAt_of_starConvex.lean`

@@ -32,7 +32,7 @@ Reused, not re-proved (the premises of the set):
   and the engine lemmas `CellPeriods.{periodic_apply_arg, isCompact_K}`
   (`RadialRegion/Engine/IsOpenStarConvex.lean`) — the star-convex chart neighbourhood `exists_primData`
   integrates over, and the compactness/boundary facts;
-* `Complex.exists_hasDerivAt_of_starConvex` (`ModularForms/Analytic/StarConvexPrimitive.lean`) — the
+* `Complex.exists_hasDerivAt_of_starConvex` (`Analysis/Complex/StarConvexPrimitive.lean`) — the
   primitive on the star-convex chart image;
 * `Cell.hKt` (`Defs/CellDissection.lean`) is the pin's `Cell.hKU`, and its `Cell.hUt` is the identity,
   so the pin's `Cell.U`/`hU`/`hKU`/`hUt` prelude is not carried here (per the `Y4` note it belongs to
@@ -66,7 +66,7 @@ spelling, so they are gone and this module imports `PeriodsResidues` (which carr
 module's own mathematics: the `gvec`/`PrimData`/`IsJump` package, `Avec`/`Bvec`/`Ivec` with its
 linking lemmas, the per-arc fundamental theorem, the Kirchhoff law and the chord-counting matrix.
 
-Adapted to Lean `v4.34.0`: the pin's `dif_pos`/`if_neg`/`if_true` are `dite_eq_left`/`ite_eq_right`/
+Adapted to Lean `v4.34.0`: the pin's `dite_eq_left`/`ite_eq_right`/`if_true` are `dite_eq_left`/`ite_eq_right`/
 `ite_true` (deprecated in this toolchain); the pin's `γ`-based norm identities are read off
 `RadialRegion.loop` directly (`norm_loop_sub`, `r_arg_loop`).  Neither pin file contains a `π` binder,
 so the `π`→`pi` rename does not arise here.  Nothing else in the two bodies needed changing.
@@ -107,7 +107,7 @@ reports the pair as `wordMatrix_of_not_mem` (5 lines) and it is recorded as this
 in that class: they are now imported (`CellPeriods.wordChain`, `CellPeriods.endV/startV`) or, for
 `image_finset_eq_range'`, shared with `CellPeriods.image_finset_eq_range'`.
 
-Adapted for this row: `dif_pos` → `dite_eq_left` in the headline's span step; `if_true` →
+Adapted for this row: `dite_eq_left` → `dite_eq_left` in the headline's span step; `if_true` →
 `ite_true` in `jump_kirchhoff` / `gvec_eq_of_link`; `CellPeriods.arcInt` is named explicitly where
 `minusArc_integral`'s statement is unfolded (`this`'s `arcInt` is the prelude's, not this module's
 `private` twin).
@@ -127,7 +127,7 @@ public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
 public import FLTForHuman.AlgebraicCurve.CellDissection.Residue
 public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
 public import FLTForHuman.AlgebraicCurve.RadialRegion.IsOpenStarConvex
-public import FLTForHuman.ModularForms.Analytic.StarConvexPrimitive
+public import FLTForHuman.Analysis.Complex.StarConvexPrimitive
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg

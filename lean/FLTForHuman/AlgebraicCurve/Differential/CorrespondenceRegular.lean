@@ -60,7 +60,6 @@ set_option autoImplicit false
 
 -- The pin's `letI`/`haveI` instance walls are load-bearing (SET-1 §3): the along-level
 -- `Algebra F F'` must be the local one for `pullbackAlong`/`traceAlong` to unfold.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -99,7 +98,7 @@ private theorem map_le_pow_ramificationIdx
         (IsLocalRing.maximalIdeal v.toValuationSubring) ≤
       P.asIdeal ^ P.asIdeal.ramificationIdx v.toValuationSubring := by
   classical
-  haveI hlies : P.asIdeal.LiesOver (IsLocalRing.maximalIdeal v.toValuationSubring) := by
+  have hlies : P.asIdeal.LiesOver (IsLocalRing.maximalIdeal v.toValuationSubring) := by
     have hunder_ne : P.asIdeal.under v.toValuationSubring ≠ ⊥ :=
       Ideal.IsIntegral.under_ne_bot v.toValuationSubring P.ne_bot
     have hmax : (P.asIdeal.under v.toValuationSubring).IsMaximal :=
@@ -295,8 +294,8 @@ open scoped IntermediateField.algebraAdjoinAdjoin in
 theorem essFiniteType_of_mem [CharZero K] (v : Place K F) {y : F}
     (hyv : y ∈ v.toValuationSubring) [FiniteDimensional K⟮y⟯ F] :
     Algebra.EssFiniteType K v.toValuationSubring := by
-  haveI : CharZero K⟮y⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮y⟯).injective
-  haveI : Algebra.IsSeparable K⟮y⟯ F := inferInstance
+  have : CharZero K⟮y⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮y⟯).injective
+  have : Algebra.IsSeparable K⟮y⟯ F := inferInstance
   have hAr : ∀ p : K[X], aeval y p ∈ Algebra.adjoin K ({y} : Set F) := fun p => by
     rw [Algebra.adjoin_singleton_eq_range_aeval]
     exact ⟨p, rfl⟩
@@ -306,22 +305,22 @@ theorem essFiniteType_of_mem [CharZero K] (v : Place K F) {y : F}
     rw [Algebra.adjoin_singleton_eq_range_aeval] at ha
     obtain ⟨p, rfl⟩ := ha
     exact ⟨p, rfl⟩
-  haveI : IsPrincipalIdealRing (Algebra.adjoin K ({y} : Set F)) :=
+  have : IsPrincipalIdealRing (Algebra.adjoin K ({y} : Set F)) :=
     IsPrincipalIdealRing.of_surjective f hf
-  haveI : IsDedekindDomain (Algebra.adjoin K ({y} : Set F)) := inferInstance
-  haveI : IsDedekindDomain (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
+  have : IsDedekindDomain (Algebra.adjoin K ({y} : Set F)) := inferInstance
+  have : IsDedekindDomain (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
     integralClosure.isDedekindDomain (Algebra.adjoin K ({y} : Set F)) K⟮y⟯ F
-  haveI : IsFractionRing (integralClosure (Algebra.adjoin K ({y} : Set F)) F) F :=
+  have : IsFractionRing (integralClosure (Algebra.adjoin K ({y} : Set F)) F) F :=
     integralClosure.isFractionRing_of_finite_extension K⟮y⟯ F
-  haveI : Module.Finite (Algebra.adjoin K ({y} : Set F))
+  have : Module.Finite (Algebra.adjoin K ({y} : Set F))
       (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
     IsIntegralClosure.finite (Algebra.adjoin K ({y} : Set F)) K⟮y⟯ F _
-  haveI : IsScalarTower K (Algebra.adjoin K ({y} : Set F))
+  have : IsScalarTower K (Algebra.adjoin K ({y} : Set F))
       (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
     IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  haveI : Algebra.FiniteType K (Algebra.adjoin K ({y} : Set F)) :=
+  have : Algebra.FiniteType K (Algebra.adjoin K ({y} : Set F)) :=
     Algebra.FiniteType.adjoin_of_finite (Set.finite_singleton y)
-  haveI : Algebra.FiniteType K (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
+  have : Algebra.FiniteType K (integralClosure (Algebra.adjoin K ({y} : Set F)) F) :=
     Algebra.FiniteType.trans (S := Algebra.adjoin K ({y} : Set F)) inferInstance inferInstance
   refine essFiniteType_of_finiteType v (R := integralClosure (Algebra.adjoin K ({y} : Set F)) F)
     (fun _ => rfl) ?_
@@ -340,14 +339,14 @@ theorem essFiniteType [CharZero K] (v : Place K F)
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     Algebra.EssFiniteType K v.toValuationSubring := by
   obtain ⟨y, hyv, hfin⟩ := exists_mem_finiteDimensional v hfg
-  haveI := hfin
+  have := hfin
   exact essFiniteType_of_mem v hyv
 
 theorem exists_eq_algebraMap_add_mul [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
     {ϖ : v.toValuationSubring} (hϖ : Irreducible ϖ) (a : v.toValuationSubring) :
     ∃ c : K, ∃ b : v.toValuationSubring, a = algebraMap K v.toValuationSubring c + ϖ * b := by
-  haveI : Module.Finite K v.ResidueField := Place.FiniteResidue.finite
-  haveI : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K _
+  have : Module.Finite K v.ResidueField := Place.FiniteResidue.finite
+  have : Algebra.IsIntegral K v.ResidueField := Algebra.IsIntegral.of_finite K _
   obtain ⟨c, hc⟩ :=
     (IsAlgClosed.algebraMap_bijective_of_isIntegral (k := K) (K := v.ResidueField)).2
       (IsLocalRing.residue v.toValuationSubring a)
@@ -400,7 +399,7 @@ theorem exists_D_eq_smul_D [IsAlgClosed K] [CharZero K] (v : Place K F) [v.Finit
     {π f : F} (hπ : v.ord π = 1) (hf : f ∈ v.toValuationSubring) :
     ∃ g ∈ v.toValuationSubring,
       KaehlerDifferential.D K F f = g • KaehlerDifferential.D K F π := by
-  haveI := essFiniteType v hfg
+  have := essFiniteType v hfg
   obtain ⟨ϖ, hϖ, rfl⟩ := exists_irreducible_coe_eq v hπ
 
   have htop := span_D_eq_top v hϖ
@@ -528,20 +527,20 @@ theorem hfg_along (ψ : F →ₐ[K] F') (hψfin : FiniteAlong K ψ)
     apply ψ.toRingHom.injective
     simp only [Polynomial.aeval_algHom_apply] at hpq
     exact hpq
-  · letI : Algebra F F' := algebraAlong ψ
-    haveI : IsScalarTower K F F' := isScalarTower_along ψ
-    haveI : Module.Finite F F' := hψfin
-    letI : Algebra K⟮x⟯ F' := ((algebraMap F F').comp (algebraMap K⟮x⟯ F)).toAlgebra
-    haveI : IsScalarTower K⟮x⟯ F F' := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-    haveI : Module.Finite K⟮x⟯ F' := Module.Finite.trans F F'
+  · let : Algebra F F' := algebraAlong ψ
+    have : IsScalarTower K F F' := isScalarTower_along ψ
+    have : Module.Finite F F' := hψfin
+    let : Algebra K⟮x⟯ F' := ((algebraMap F F').comp (algebraMap K⟮x⟯ F)).toAlgebra
+    have : IsScalarTower K⟮x⟯ F F' := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+    have : Module.Finite K⟮x⟯ F' := Module.Finite.trans F F'
     have hmapeq : (K⟮x⟯.map ψ : IntermediateField K F') = K⟮ψ x⟯ := by
       rw [IntermediateField.adjoin_map, Set.image_singleton]
     have hmap : ∀ a : K⟮x⟯, (ψ.toRingHom.comp (algebraMap K⟮x⟯ F)) a ∈ K⟮ψ x⟯ := fun a => by
       rw [← hmapeq]
       exact ⟨a, a.2, rfl⟩
-    letI : Algebra K⟮x⟯ K⟮ψ x⟯ :=
+    let : Algebra K⟮x⟯ K⟮ψ x⟯ :=
       ((ψ.toRingHom.comp (algebraMap K⟮x⟯ F)).codRestrict K⟮ψ x⟯ hmap).toAlgebra
-    haveI : IsScalarTower K⟮x⟯ K⟮ψ x⟯ F' := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+    have : IsScalarTower K⟮x⟯ K⟮ψ x⟯ F' := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
     exact Module.Finite.of_restrictScalars_finite K⟮x⟯ K⟮ψ x⟯ F'
 
 theorem pullbackAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
@@ -551,9 +550,9 @@ theorem pullbackAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurv
     {ω : Ω[F⁄K]} (hω : ω ∈ regularDifferentials K F) :
     pullbackAlong ψ ω ∈ regularDifferentials K F' := by
   have hfg' := hfg_along ψ hψfin hfg
-  letI : Algebra F F' := algebraAlong ψ
-  haveI : IsScalarTower K F F' := isScalarTower_along ψ
-  haveI : Algebra.IsIntegral F F' := isIntegral_along ψ hψ
+  let : Algebra F F' := algebraAlong ψ
+  have : IsScalarTower K F F' := isScalarTower_along ψ
+  have : Algebra.IsIntegral F F' := isIntegral_along ψ hψ
   rw [mem_regularDifferentials_iff]
   intro w
   obtain ⟨f, hf, hωf⟩ := (mem_regularDifferentials_iff).mp hω (w.restrict F)
@@ -581,9 +580,9 @@ theorem traceAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOv
   swap
   · rw [traceAlong_of_not φ hsep, LinearMap.zero_apply]
     exact zero_mem _
-  letI : Algebra F F' := algebraAlong φ
-  haveI : IsScalarTower K F F' := isScalarTower_along φ
-  haveI : Algebra.IsIntegral F F' := isIntegral_along φ hφ
+  let : Algebra F F' := algebraAlong φ
+  have : IsScalarTower K F F' := isScalarTower_along φ
+  have : Algebra.IsIntegral F F' := isIntegral_along φ hφ
   by_cases hfin : FiniteAlong K φ
   swap
   ·
@@ -597,8 +596,8 @@ theorem traceAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOv
         LinearMap.restrictScalars_zero]
     rw [h0, LinearMap.zero_apply]
     exact zero_mem _
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
   rw [mem_regularDifferentials_iff]
   intro v
   obtain ⟨π, hπ1, hdc⟩ := v.exists_ord_eq_one_and_dCoord_eq

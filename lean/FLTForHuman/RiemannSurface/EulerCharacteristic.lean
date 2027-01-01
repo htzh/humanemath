@@ -33,8 +33,6 @@ public import FLTForHuman.AlgebraicCurve.Genus.Index
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -415,10 +413,10 @@ lemma cechH1_skyscraper_subsingleton_of_unique
           simpa [cechDelta1, skyscraperRes, skyscraperResFun, hi0] using hval
         · subst i
           have hnot : P ∉ 𝒱.U i0 ⊓ 𝒱.U j := fun h => hother j hj h.2
-          haveI := skyscraperSections_subsingleton_of_not_mem P hnot
+          have := skyscraperSections_subsingleton_of_not_mem P hnot
           exact Subsingleton.elim (z.1 i0 j) 0
       · have hnot : P ∉ 𝒱.U i ⊓ 𝒱.U j := fun h => hother i hi h.1
-        haveI := skyscraperSections_subsingleton_of_not_mem P hnot
+        have := skyscraperSections_subsingleton_of_not_mem P hnot
         exact Subsingleton.elim (z.1 i j) 0
     rw [hz, QuotientAddGroup.mk_zero]
   induction a using QuotientAddGroup.induction_on with
@@ -521,7 +519,7 @@ noncomputable instance finiteDimensional_riemannRochSpace (D : Divisor ℂ F) :
     FiniteDimensional ℂ (riemannRochSpace D) := by
   have hC : ConstantsAreBase ℂ F :=
     (riemannRoch_and_constantsAreBase (K := ℂ) (F := F)).2
-  haveI : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ F)) :=
+  have : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ F)) :=
     RationalFunctionField.finiteDimensional_lSpace_zero_of_constantsAreBase ℂ F hC
   exact finiteDimensional_lSpace D
 
@@ -654,7 +652,7 @@ theorem eulerStep_divisorFixedCover_nsmul
       = 1 := by
   have hnsmul : n • pointDivisor P + pointDivisor P = (n + 1) • pointDivisor P :=
     (AddMonoid.nsmul_succ n (pointDivisor P)).symm
-  haveI : FiniteDimensional ℂ (CechH1 (divisorSheaf (n • pointDivisor P + pointDivisor P))
+  have : FiniteDimensional ℂ (CechH1 (divisorSheaf (n • pointDivisor P + pointDivisor P))
       (fixedPrincipalCover P)) := by
     rw [hnsmul]
     infer_instance

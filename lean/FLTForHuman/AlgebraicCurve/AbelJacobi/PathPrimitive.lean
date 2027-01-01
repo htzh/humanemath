@@ -141,10 +141,10 @@ noncomputable def dbl' (t : unitInterval) : unitInterval :=
   projIcc 0 1 zero_le_one (2 * t - 1)
 
 theorem continuous_dbl : Continuous (dbl : unitInterval → unitInterval) :=
-  continuous_projIcc.comp (continuous_const.mul continuous_subtype_val)
+  continuous_projIcc.comp (continuous_const.mul continuous_subtypeVal)
 
 theorem continuous_dbl' : Continuous (dbl' : unitInterval → unitInterval) :=
-  continuous_projIcc.comp ((continuous_const.mul continuous_subtype_val).sub continuous_const)
+  continuous_projIcc.comp ((continuous_const.mul continuous_subtypeVal).sub continuous_const)
 
 omit [ChartedSpace ℂ (Place ℂ F)] in
 /-- The first half of a concatenated path. -/
@@ -185,7 +185,7 @@ theorem isPrimitiveAlong_trans {θ : Ω[F⁄ℂ]} {P Q R : Place ℂ F} {γ : Pa
     obtain ⟨Φ, hΦ, hgΦ⟩ := hg (dbl t₀)
     refine ⟨Φ, by rw [trans_apply_of_le γ γ' t₀ hlt.le]; exact hΦ, ?_⟩
     have E1 : ∀ᶠ t : unitInterval in 𝓝 t₀, (t : ℝ) < 1 / 2 :=
-      (isOpen_lt continuous_subtype_val continuous_const).mem_nhds hlt
+      (isOpen_lt continuous_subtypeVal continuous_const).mem_nhds hlt
     have E2 := (continuous_dbl.continuousAt (x := t₀)).eventually hgΦ
     filter_upwards [E1, E2] with t h1 h2
     rw [trans_apply_of_le γ γ' t₀ hlt.le, trans_apply_of_le γ γ' t h1.le, transPrim, ite_eq_left h1.le]
@@ -231,7 +231,7 @@ theorem isPrimitiveAlong_trans {θ : Ω[F⁄ℂ]} {P Q R : Place ℂ F} {γ : Pa
       filter_upwards [hΦ] with z hz
       exact hz.const_add _
     · have E1 : ∀ᶠ t : unitInterval in 𝓝 t₀, (1 / 2 : ℝ) < t :=
-        (isOpen_lt continuous_const continuous_subtype_val).mem_nhds hgt
+        (isOpen_lt continuous_const continuous_subtypeVal).mem_nhds hgt
       have E2 := (continuous_dbl'.continuousAt (x := t₀)).eventually hgΦ
       filter_upwards [E1, E2] with t h1 h2
       rw [trans_apply_of_not_le γ γ' t₀ hnot, trans_apply_of_not_le γ γ' t (not_le.2 h1),

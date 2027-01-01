@@ -34,16 +34,13 @@ public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 -- The pin's `haveI` instance walls and statement-level instance lists are
 -- transcribed verbatim (as in `RRAssembly.lean` and `P1/Core.lean`): these two
 -- linters flag the pin's style, not the port's.
-set_option linter.style.haveILetI false
-set_option linter.overlappingInstances false
 
 open KaehlerDifferential LinearMap Submodule
 open WithZero IsDedekindDomain IsLocalRing
-open ModularCurve
+open AlgebraicCurve
 
 noncomputable section
 
@@ -122,11 +119,11 @@ theorem sum_ramificationIndexAlong_mul_inertiaDegAlong {K F F' : Type*} [Field K
     ∑ w ∈ Place.fiberAlong φ hφ v,
         (w.ramificationIndexAlong φ : ℤ) * (w.inertiaDegAlong φ hφ : ℤ) =
       (finrankAlong K φ : ℤ) := by
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI := isIntegral_along φ hφ
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
+  let := algebraAlong φ
+  have := isScalarTower_along φ
+  have := isIntegral_along φ hφ
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
   exact Place.sum_ramificationIndex_mul_inertiaDeg v
 
 end SumRamificationInertiaAlong
@@ -212,6 +209,7 @@ variable [HasCanonicalLocalResidueKStar K E] [HasCanonicalDivisor (K := K) (F :=
 variable [∀ v : Place K E, v.DCoordGenerates]
 variable [Algebra E F] [IsScalarTower K E F] [Algebra.IsIntegral E F]
 
+omit [HasCanonicalLocalResidueKStar K E] [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 5578) The fiber-localized cotrace identity transports `ResidueTheoremK`
 from `E` to `F`. -/
 theorem residueTheoremK_of_cotraceResidueIdentityK
@@ -221,7 +219,7 @@ theorem residueTheoremK_of_cotraceResidueIdentityK
     (hIdentK : FiberKaehlerCotraceResidueIdentityK K F E) :
     ResidueTheoremK K F := by
   intro RfamF _ ωF hωF f
-  haveI : Nontrivial Ω[F⁄K] := ⟨ωF, 0, hωF⟩
+  have : Nontrivial Ω[F⁄K] := ⟨ωF, 0, hωF⟩
   rcases isEmpty_or_nonempty (Place K F) with hempty | hne
   ·
     rw [weilOfKaehlerK_apply]
@@ -309,6 +307,7 @@ variable [∀ v : Place K (RatFunc K), v.DCoordGenerates]
 -- second copy differs from it only by section variables its statement never uses, so it is
 -- the same statement and `dedup.py --tier shape` reports the pair.
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 5666) The descent step: the ℙ¹ residue theorem plus the fiber-localized
 cotrace identity gives the residue theorem for `F`. -/
 theorem residueTheoremK_of_cotraceResidueIdentityK_ratFunc_isAlgClosed
@@ -332,6 +331,7 @@ section Additivity
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] [HasCanonicalLocalResidueKStar K F]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 6111) The residue term is additive in the diagonal representative. -/
 theorem kaehlerResidueTermKFam_diagonal_add
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) (ω : Ω[F⁄K])
@@ -342,6 +342,7 @@ theorem kaehlerResidueTermKFam_diagonal_add
   simp only [kaehlerResidueTermKFam_apply, diagonalHom_apply]
   rw [add_mul, map_add, map_add]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 /-- (pin 6120) The residue term vanishes at the zero diagonal representative. -/
 theorem kaehlerResidueTermKFam_diagonal_zero
     (Rfam : ∀ v : Place K F, v.CanonicalLocalResidueDataK) (ω : Ω[F⁄K])
@@ -360,6 +361,7 @@ variable {E : Type*} [Field E] [Algebra K E] [HasCanonicalLocalResidueKStar K E]
 variable [Algebra E F] [IsScalarTower K E F] [Algebra.IsIntegral E F]
 variable [HasLocalResidue K E] [HasLocalResidue K F]
 
+omit [HasLocalResidue K E] [HasLocalResidue K F] [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 6136) The fiber identity at the zero representative. -/
 theorem cotraceFiberIdentityK_zero
     [HasPrincipalDivisors K F]
@@ -372,6 +374,7 @@ theorem cotraceFiberIdentityK_zero
   rw [Finset.sum_eq_zero (fun w _ => kaehlerResidueTermKFam_diagonal_zero RfamF _ w),
     _root_.map_zero (Algebra.trace E F), kaehlerResidueTermKFam_diagonal_zero RfamE ωE v]
 
+omit [HasLocalResidue K E] [HasLocalResidue K F] [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 6147) The fiber identity is additive. -/
 theorem cotraceFiberIdentityK_add
     [HasPrincipalDivisors K F]
@@ -410,6 +413,7 @@ theorem cotraceFiberIdentityK_add
           (diagonalHom K E (Algebra.trace E F (g + p))) v := by
         rw [← map_add]
 
+omit [HasLocalResidue K E] [HasLocalResidue K F] [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 6184) The uniform-layer induction: the fiber identity holds on a common
 regular-pole layer. -/
 theorem cotraceFiberIdentityK_of_uniform_layer
@@ -502,6 +506,7 @@ theorem cotraceFiberIdentityK_of_uniform_layer
     have hcombined := cotraceFiberIdentityK_add RfamF RfamE v hrem_ident hsum_ident
     rwa [sub_add_cancel] at hcombined
 
+omit [HasLocalResidue K E] [HasLocalResidue K F] [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 /-- (pin 6274) Rows A and B assemble the fiber Kähler cotrace residue identity. -/
 theorem fiberKaehlerCotraceResidueIdentityK_of_rowAK_rowB
     (hA : CotraceResidueIdentityOnFiberLocalizedK K F E)
@@ -535,7 +540,7 @@ theorem fiberKaehlerCotraceResidueIdentityK_of_rowAK
     (hA : CotraceResidueIdentityOnFiberLocalizedK K F E) :
     FiberKaehlerCotraceResidueIdentityK K F E :=
   fiberKaehlerCotraceResidueIdentityK_of_rowAK_rowB hA
-    (ModularCurve.GF24a9RRDx.gf24a9r_cotraceFiberLocalizedPolarApprox K F E)
+    (AlgebraicCurve.PolarApproximation.cotraceFiberLocalizedPolarApprox K F E)
 
 end RowBDischarged
 
@@ -678,6 +683,7 @@ variable [HasLocalResidue K F]
 variable [∀ w : Place K F, w.FiniteResidue]
 variable [∀ v : Place K (RatFunc K), v.DCoordGenerates]
 
+omit [Module.Finite (RatFunc K) F] in
 /-- (pin 6657) The fiber Kähler cotrace residue identity closes the residue theorem
 for `F` via the ℙ¹ base case. -/
 theorem residueTheoremK_of_fiberKaehlerCotraceResidueIdentity_ratFunc_isAlgClosed
@@ -746,7 +752,7 @@ end AlgebraicCurve
 
 /-! ## The trace coefficient linearity (pin 7058–7126) -/
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve AlgebraicCurve.Place
 
@@ -757,6 +763,7 @@ variable {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
 variable [Algebra.IsIntegral E F] [HasPrincipalDivisors K E] [HasPrincipalDivisors K F]
 variable [FiniteDimensional E F]
 
+omit [HasPrincipalDivisors K E] [HasPrincipalDivisors K F] in
 /-- (pin 7058) The completion trace is `E`-semilinear. -/
 theorem completionTraceF'_mul_algebraMap (w : Place K F) (g : F) (c : E) :
     completionTraceF' E w (g * algebraMap E F c)
@@ -767,6 +774,7 @@ theorem completionTraceF'_mul_algebraMap (w : Place K F) (g : F) (c : E) :
     mul_comm (algebraMap F w.adicCompletion g) _, ← Algebra.smul_def,
     LinearMap.map_smul, smul_eq_mul, mul_comm]
 
+omit [HasPrincipalDivisors K E] in
 /-- (pin 7067) The fiber completion trace is `E`-semilinear. -/
 theorem completionTraceAt_mul_algebraMap
     (v : Place K E) (w : Place K F) (hw : w ∈ v.fiber F) (g : F) (c : E) :
@@ -782,7 +790,7 @@ theorem completionTraceAt_mul_algebraMap
 
 end CompletionTraceAtLinear
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -805,7 +813,7 @@ theorem fiberKaehlerCotraceResidueIdentity_of_RTCC_CTS
     (hRTCC : ResidueTraceCompletionCommute K F E)
     (hCTS : CompletionTraceSum K F E) :
     FiberKaehlerCotraceResidueIdentity K F E := by
-  intro _ _ ωE _hωE _hωF v f
+  intro hPD_E hPD_F ωE _hωE _hωF v f
   calc ∑ w ∈ v.fiber F,
           kaehlerResidueTerm (kaehlerPullback K F E ωE) (diagonalHom K F f) w
 
@@ -818,7 +826,7 @@ theorem fiberKaehlerCotraceResidueIdentity_of_RTCC_CTS
           (fun w => kaehlerResidueTerm (kaehlerPullback K F E ωE) (diagonalHom K F f) w)]
         refine Finset.sum_congr rfl fun w' _ => ?_
         rw [kaehlerResidueTerm_kaehlerPullback_diagonal_eq_dCoord_shift v w'.1 ωE f,
-          hRTCC v w'.1 w'.2 (f * algebraMap E F (v.differentialCoeff ωE)),
+          hRTCC hPD_E hPD_F v w'.1 w'.2 (f * algebraMap E F (v.differentialCoeff ωE)),
           completionTraceAt_mul_algebraMap v w'.1 w'.2 f
             (v.differentialCoeff ωE)]
 
@@ -890,7 +898,7 @@ end AlgebraicCurve
 
 /-! ## The pin's `solution` body (pin 8082–8104) -/
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
@@ -905,17 +913,18 @@ variable [Nontrivial Ω[F⁄K]]
 variable [IsCurveOver K F] [IsCurveOver K (RatFunc K)]
 variable [∀ u : Place K (RatFunc K), u.FiniteResidue]
 
+omit [IsCurveOver K (RatFunc K)] in
 /-- (pin 8082) The residue theorem for `F`, from the trace-completion commutation of
 the `RatFunc` extension (the pin's `kwTateRR3_RTCC_of_isSeparable`, the port's
 `residueTraceCompletionCommute`). -/
-theorem residueTheoremK_of_isAlgClosed
-    [HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
+theorem residueTheoremK_of_isAlgClosed_aux
+    [Algebra.IsSeparable (RatFunc K) F]
     [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : Place K (RatFunc K), v.DCoordGenerates] :
     ResidueTheoremK K F :=
   residueTheoremK_of_RTCC_isAlgClosed'
     (residueTraceCompletionCommute (E := RatFunc K))
 
-end ModularCurve
+end AlgebraicCurve
 
 /-! ## The public headline (pin `Thm_` wrapper) -/
 
@@ -932,7 +941,7 @@ theorem AlgebraicCurve.residueTheoremK_of_isAlgClosed
     [AlgebraicCurve.IsCurveOver K F] [AlgebraicCurve.IsCurveOver K (RatFunc K)]
     [∀ u : AlgebraicCurve.Place K (RatFunc K), u.FiniteResidue]
     [AlgebraicCurve.HasCanonicalLocalResidueKStar K F]
-    [AlgebraicCurve.HasPrincipalDivisors K F] [Algebra.IsSeparable (RatFunc K) F]
+    [Algebra.IsSeparable (RatFunc K) F]
     [Nontrivial Ω[(RatFunc K)⁄K]] [∀ v : AlgebraicCurve.Place K (RatFunc K), v.DCoordGenerates] :
     AlgebraicCurve.ResidueTheoremK K F :=
-  ModularCurve.residueTheoremK_of_isAlgClosed
+  AlgebraicCurve.residueTheoremK_of_isAlgClosed_aux

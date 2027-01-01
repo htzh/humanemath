@@ -40,8 +40,6 @@ public import Mathlib.FieldTheory.PrimitiveElement
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -118,12 +116,13 @@ private theorem Place.ord_prod' {ι : Type*} (v : Place K F') (s : Finset ι)
         (Finset.prod_ne_zero_iff.mpr fun j hj => hg j (Finset.mem_cons_of_mem hj)),
       ih fun j hj => hg j (Finset.mem_cons_of_mem hj)]
 
+omit [Algebra.IsSeparable F F'] in
 private theorem sum_smul_apply_eq_ord_prod {f : F'} (hf : f ≠ 0)
     {D : Divisor K F'} (hD : ∀ w : Place K F', D w = w.ord f) (w : Place K F') :
     (∑ σ : F' ≃ₐ[F] F', (AlgEquiv.restrictScalars K σ) • D) w
       = w.ord (∏ σ : F' ≃ₐ[F] F', σ f) := by
   classical
-  rw [Place.ord_prod' w _ _ (fun σ _ => by simpa using hf), Finset.sum_apply']
+  rw [Place.ord_prod' w _ _ (fun σ _ => by simpa using hf), sum_apply]
   refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Divisor.smul_apply, hD]
   have h := Place.ord_smul (AlgEquiv.restrictScalars K σ)
@@ -195,22 +194,22 @@ theorem hasPrincipalDivisors_of_finiteDimensional_of_isSeparable {K : Type*} [Fi
     refine IntermediateField.nonempty_algHom_of_adjoin_splits (fun s hs => ?_) hα
     obtain rfl : s = α := by simpa using hs
     exact ⟨hint, Polynomial.SplittingField.splits _⟩
-  letI : Algebra E (minpoly (RatFunc K) α).SplittingField := g.toRingHom.toAlgebra
-  haveI : IsScalarTower (RatFunc K) E (minpoly (RatFunc K) α).SplittingField :=
+  let : Algebra E (minpoly (RatFunc K) α).SplittingField := g.toRingHom.toAlgebra
+  have : IsScalarTower (RatFunc K) E (minpoly (RatFunc K) α).SplittingField :=
     IsScalarTower.of_algebraMap_eq fun x => (g.commutes x).symm
-  haveI : IsScalarTower K E (minpoly (RatFunc K) α).SplittingField :=
+  have : IsScalarTower K E (minpoly (RatFunc K) α).SplittingField :=
     IsScalarTower.of_algebraMap_eq fun x => by
       show algebraMap K (minpoly (RatFunc K) α).SplittingField x = g (algebraMap K E x)
       rw [IsScalarTower.algebraMap_apply K (RatFunc K) E x, g.commutes,
         ← IsScalarTower.algebraMap_apply K (RatFunc K)
           (minpoly (RatFunc K) α).SplittingField x]
-  haveI : IsGalois (RatFunc K) (minpoly (RatFunc K) α).SplittingField :=
+  have : IsGalois (RatFunc K) (minpoly (RatFunc K) α).SplittingField :=
     IsGalois.of_separable_splitting_field hsep
-  haveI : FiniteDimensional E (minpoly (RatFunc K) α).SplittingField :=
+  have : FiniteDimensional E (minpoly (RatFunc K) α).SplittingField :=
     FiniteDimensional.right (RatFunc K) E _
-  haveI : Algebra.IsSeparable E (minpoly (RatFunc K) α).SplittingField :=
+  have : Algebra.IsSeparable E (minpoly (RatFunc K) α).SplittingField :=
     Algebra.isSeparable_tower_top_of_isSeparable (RatFunc K) E _
-  haveI : HasPrincipalDivisors K (RatFunc K) := RationalFunctionField.hasPrincipalDivisors K
+  have : HasPrincipalDivisors K (RatFunc K) := RationalFunctionField.hasPrincipalDivisors K
   refine ⟨fun f hf => ⟨RationalFunctionField.principalDivisorOf hf, fun _ => rfl, ?_⟩⟩
 
   refine degree_eq_zero_of_tower (K := K) (F := E)
@@ -227,9 +226,9 @@ theorem hasPrincipalDivisors_of_transcendental_of_isSeparable {K F : Type*} [Fie
     (hfd : FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     (hsep : Algebra.IsSeparable (IntermediateField.adjoin K ({x} : Set F)) F) :
     HasPrincipalDivisors K F := by
-  haveI := hfd; haveI := hsep
+  have := hfd; have := hsep
   let e : RatFunc K ≃ₐ[K] K⟮x⟯ := RatFunc.algEquivOfTranscendental x htr
-  letI : Algebra (RatFunc K) F :=
+  let : Algebra (RatFunc K) F :=
     ((algebraMap K⟮x⟯ F).comp e.toAlgHom.toRingHom).toAlgebra
   have hsq : RingHom.comp (algebraMap (RatFunc K) F)
         (e.symm.toRingEquiv : K⟮x⟯ →+* RatFunc K)
@@ -237,13 +236,13 @@ theorem hasPrincipalDivisors_of_transcendental_of_isSeparable {K F : Type*} [Fie
     refine RingHom.ext fun a => ?_
     show algebraMap K⟮x⟯ F (e (e.symm a)) = algebraMap K⟮x⟯ F a
     rw [e.apply_symm_apply]
-  haveI : IsScalarTower K (RatFunc K) F :=
+  have : IsScalarTower K (RatFunc K) F :=
     IsScalarTower.of_algebraMap_eq fun a => by
       show algebraMap K F a = algebraMap K⟮x⟯ F (e (algebraMap K (RatFunc K) a))
       rw [e.commutes, ← IsScalarTower.algebraMap_apply]
-  haveI : FiniteDimensional (RatFunc K) F :=
+  have : FiniteDimensional (RatFunc K) F :=
     Module.Finite.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl F) hsq
-  haveI : Algebra.IsSeparable (RatFunc K) F :=
+  have : Algebra.IsSeparable (RatFunc K) F :=
     Algebra.IsSeparable.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl F) hsq
   exact hasPrincipalDivisors_of_finiteDimensional_of_isSeparable F
 

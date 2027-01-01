@@ -37,9 +37,6 @@ public import Mathlib.RingTheory.DedekindDomain.Different
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -161,7 +158,7 @@ theorem exists_ord_eq_zero_D_eq_smul_D_of_isCurveOver
     (v : Place K F) (π π' : F) (hπ : v.ord π = 1) (hπ' : v.ord π' = 1) :
     ∃ u : F, v.ord u = 0 ∧ KaehlerDifferential.D K F π' = u • KaehlerDifferential.D K F π := by
   have hspan := valSubringKaehlerSpanTop_of_isCurveOver_of_perfectField (K := K) (F := F)
-  haveI : v.DCoordGenerates := Place.dCoordGenerates_of_valSubringKaehlerSpanTop hspan v
+  have : v.DCoordGenerates := Place.dCoordGenerates_of_valSubringKaehlerSpanTop hspan v
   exact v.exists_ord_eq_zero_D_eq_smul_D hspan π π' hπ hπ'
 
 end S12WellDefined
@@ -277,22 +274,22 @@ theorem span_D_eq_top_of_isUnramifiedAt (v : Place K F) (T : Subalgebra K F)
     Submodule.span v.toValuationSubring
       ({(KaehlerDifferential.D K v.toValuationSubring
         ⟨t, hT (hRT (Algebra.self_mem_adjoin_singleton K t))⟩)} : Set Ω[v.toValuationSubring⁄K]) = ⊤ := by
-  letI iRT : Algebra ↥(Algebra.adjoin K ({t} : Set F)) T := (Subalgebra.inclusion hRT).toRingHom.toAlgebra
-  letI iTO : Algebra T v.toValuationSubring := v.modelAlgebra T hT
-  letI iRO : Algebra ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
+  let iRT : Algebra ↥(Algebra.adjoin K ({t} : Set F)) T := (Subalgebra.inclusion hRT).toRingHom.toAlgebra
+  let iTO : Algebra T v.toValuationSubring := v.modelAlgebra T hT
+  let iRO : Algebra ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
     ((algebraMap T v.toValuationSubring).comp (algebraMap ↥(Algebra.adjoin K ({t} : Set F)) T)).toAlgebra
-  haveI : IsScalarTower ↥(Algebra.adjoin K ({t} : Set F)) T v.toValuationSubring :=
+  have : IsScalarTower ↥(Algebra.adjoin K ({t} : Set F)) T v.toValuationSubring :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : IsScalarTower K ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
+  have : IsScalarTower K ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
     IsScalarTower.of_algebraMap_eq fun a => Subtype.ext rfl
-  haveI hloc := v.isLocalization_centerIdeal_of_isDedekindDomain T hT
-  haveI : Algebra.FormallyUnramified ↥(Algebra.adjoin K ({t} : Set F))
+  have hloc := v.isLocalization_centerIdeal_of_isDedekindDomain T hT
+  have : Algebra.FormallyUnramified ↥(Algebra.adjoin K ({t} : Set F))
       (Localization.AtPrime (v.centerIdeal T hT)) := hunr
   let e : Localization.AtPrime (v.centerIdeal T hT) ≃ₐ[T] v.toValuationSubring :=
     IsLocalization.algEquiv (v.centerIdeal T hT).primeCompl _ _
-  haveI : Algebra.FormallyUnramified ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
+  have : Algebra.FormallyUnramified ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring :=
     Algebra.FormallyUnramified.of_equiv (e.restrictScalars ↥(Algebra.adjoin K ({t} : Set F)))
-  haveI hsub : Subsingleton Ω[v.toValuationSubring⁄↥(Algebra.adjoin K ({t} : Set F))] :=
+  have hsub : Subsingleton Ω[v.toValuationSubring⁄↥(Algebra.adjoin K ({t} : Set F))] :=
     Algebra.FormallyUnramified.subsingleton_kaehlerDifferential
   have hrange : LinearMap.range
       (KaehlerDifferential.mapBaseChange K ↥(Algebra.adjoin K ({t} : Set F)) v.toValuationSubring) = ⊤ := by
@@ -353,32 +350,32 @@ theorem finite_ordDifferential_D_ne_zero (hspan : ValSubringKaehlerSpanTop K F)
   have ht0 : t ≠ 0 := fun h => htr (h ▸ isAlgebraic_zero)
   have hRT : Algebra.adjoin K ({t} : Set F) ≤ transcendentalChart K t := adjoin_le_transcendentalChart t
   obtain ⟨hft, hded, hfrac⟩ := isAffineChart_transcendentalChart (K := K) htr
-  haveI : IsDedekindDomain ↥(transcendentalChart K t) := hded
-  haveI : IsFractionRing ↥(transcendentalChart K t) F := hfrac
-  letI iRT : Algebra ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
+  have : IsDedekindDomain ↥(transcendentalChart K t) := hded
+  have : IsFractionRing ↥(transcendentalChart K t) F := hfrac
+  let iRT : Algebra ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
     (Subalgebra.inclusion hRT).toRingHom.toAlgebra
-  haveI : IsScalarTower ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) F :=
+  have : IsScalarTower ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) F :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  haveI : IsPrincipalIdealRing ↥(Algebra.adjoin K ({t} : Set F)) := isPrincipalIdealRing_adjoin htr
-  haveI : IsDedekindDomain ↥(Algebra.adjoin K ({t} : Set F)) := isDedekindDomain_adjoin htr
+  have : IsPrincipalIdealRing ↥(Algebra.adjoin K ({t} : Set F)) := isPrincipalIdealRing_adjoin htr
+  have : IsDedekindDomain ↥(Algebra.adjoin K ({t} : Set F)) := isDedekindDomain_adjoin htr
   have hinj : Function.Injective (algebraMap ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t)) :=
     Subalgebra.inclusion_injective hRT
-  haveI : FaithfulSMul ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
+  have : FaithfulSMul ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
-  haveI : Module.IsTorsionFree ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) := by
+  have : Module.IsTorsionFree ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) := by
     rw [Module.isTorsionFree_iff_smul_eq_zero]
     intro c x h
     rw [Algebra.smul_def] at h
     rcases mul_eq_zero.mp h with h | h
     · exact Or.inl (hinj (by rw [h, map_zero]))
     · exact Or.inr h
-  haveI : Module.Finite ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
+  have : Module.Finite ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
     moduleFinite_integralClosure_adjoin (K := K) htr
-  haveI : Algebra.EssFiniteType ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
+  have : Algebra.EssFiniteType ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t) :=
     inferInstance
-  haveI : FaithfulSMul ↥(Algebra.adjoin K ({t} : Set F)) (FractionRing ↥(transcendentalChart K t)) :=
+  have : FaithfulSMul ↥(Algebra.adjoin K ({t} : Set F)) (FractionRing ↥(transcendentalChart K t)) :=
     inferInstance
-  haveI : Algebra.IsSeparable (FractionRing ↥(Algebra.adjoin K ({t} : Set F)))
+  have : Algebra.IsSeparable (FractionRing ↥(Algebra.adjoin K ({t} : Set F)))
       (FractionRing ↥(transcendentalChart K t)) := by
     let e₁ : FractionRing ↥(Algebra.adjoin K ({t} : Set F)) ≃ₐ[↥(Algebra.adjoin K ({t} : Set F))] K⟮t⟯ :=
       FractionRing.algEquiv _ K⟮t⟯
@@ -418,7 +415,7 @@ theorem finite_ordDifferential_D_ne_zero (hspan : ValSubringKaehlerSpanTop K F)
 
   have hS₂ : {v : Place K F | ∃ hv : 0 ≤ v.ord t, (v.centerIdeal (transcendentalChart K t) (hsub v hv)) ∣
       differentIdeal ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t)}.Finite := by
-    haveI := hfinP.to_subtype
+    have := hfinP.to_subtype
     let g : {v : Place K F | ∃ hv : 0 ≤ v.ord t, (v.centerIdeal (transcendentalChart K t) (hsub v hv)) ∣
         differentIdeal ↥(Algebra.adjoin K ({t} : Set F)) ↥(transcendentalChart K t)} →
         {P : IsDedekindDomain.HeightOneSpectrum ↥(transcendentalChart K t) |
@@ -429,7 +426,7 @@ theorem finite_ordDifferential_D_ne_zero (hspan : ValSubringKaehlerSpanTop K F)
       rintro ⟨v₁, hv₁, hd₁⟩ ⟨v₂, hv₂, hd₂⟩ h
       have hP := congrArg (fun P => P.1.asIdeal) h
       exact Subtype.ext (Place.eq_of_centerIdeal_eq (transcendentalChart K t) _ _ hP)
-    haveI := Finite.of_injective g hg
+    have := Finite.of_injective g hg
     exact Set.toFinite _
   refine (hpole.union hS₂).subset ?_
   intro v hv
@@ -451,11 +448,11 @@ theorem hasCanonicalDivisor_of_isCurveOver
     [PerfectField K] [Algebra.EssFiniteType K F] [AlgebraicCurve.IsCurveOver K F] :
     AlgebraicCurve.HasCanonicalDivisor (K := K) (F := F) := by
   have hspan := valSubringKaehlerSpanTop_of_isCurveOver_of_perfectField (K := K) (F := F)
-  haveI : ∀ v : Place K F, v.DCoordGenerates := fun v =>
+  have : ∀ v : Place K F, v.DCoordGenerates := fun v =>
     Place.dCoordGenerates_of_valSubringKaehlerSpanTop hspan v
   obtain ⟨t, htr, hfd, hsep⟩ := IsCurveOver.exists_separating_transcendental (K := K) (F := F)
-  haveI := hfd
-  haveI := hsep
+  have := hfd
+  have := hsep
   exact hasCanonicalDivisor_of_generator_finiteSupport
     (KaehlerDifferential.D_ne_zero_of_transcendental K t htr)
     (KaehlerDifferential.span_D_eq_top_of_transcendental K t htr)

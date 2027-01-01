@@ -35,9 +35,9 @@ Reused, not re-proved: `pathIntegral`, `IsPrimitiveAlong` and the chart reading
 `dCoordGenerates_of_isCurveOver` (`Canonical/DCoordGenerates.lean`);
 `AlgebraicCurve.exists_isPrimitiveAlong_of_forall_ordDifferential_nonneg` (`AbelJacobi/PrimitiveAlong.lean`).
 
-Adapted to mathlib `v4.34.0` (the pin's names, gone or renamed): `dif_pos` / `dif_neg` are
-`dite_eq_left` / `dite_eq_right`, `if_pos` / `if_neg` are `ite_eq_left` / `ite_eq_right`,
-`Set.mem_diff` / `Set.diff_subset` are `Set.mem_sdiff` / `Set.sdiff_subset`, and
+Adapted to mathlib `v4.34.0` (the pin's names, gone or renamed): `dite_eq_left` / `dite_eq_right` are
+`dite_eq_left` / `dite_eq_right`, `ite_eq_left` / `ite_eq_right` are `ite_eq_left` / `ite_eq_right`,
+`Set.mem_sdiff` / `Set.sdiff_subset` are `Set.mem_sdiff` / `Set.sdiff_subset`, and
 `isConnected_sphere` needs `Mathlib.Analysis.Normed.Module.Connected`.
 
 spec-pin: Theorems/Thm_AlgebraicCurve_pathIntegral_finset_sum_smul.lean
@@ -72,7 +72,6 @@ set_option autoImplicit false
 -- `omit … in` form does not silence this linter for auto-included section variables (verified: the six
 -- clauses are ignored), so the remaining honest options are this file-level option or re-cutting the
 -- section around each lemma; the `haveI` bricks themselves are `have` throughout.
-set_option linter.unusedSectionVars false
 
 
 -- The pin's section carries the curve's instances (`Algebra.EssFiniteType`,
@@ -114,6 +113,7 @@ private theorem differentialCoeff_mem {K F : Type*} [Field K] [Field F] [Algebra
   · rw [h0]; exact zero_mem _
   · exact v.mem_toValuationSubring_of_ord_nonneg_alt h0 hθ
 
+omit [Algebra.EssFiniteType ℂ F] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- An element integral at a place is integral at the places near it: the places where an
 element is not integral form a finite set, hence a closed one. -/
 private theorem eventually_mem_toValuationSubring (Q : Place ℂ F) {u : F}
@@ -129,6 +129,7 @@ private theorem eventually_mem_toValuationSubring (Q : Place ℂ F) {u : F}
     exact hu
   exact (continuousAt_extChartAt_symm Q).preimage_mem_nhds (hopen.mem_nhds hmem)
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The chart reading is additive** on forms of nonnegative order: near the image of the
 place both coefficients are integral, and evaluation at a place is additive on integral
 elements. -/
@@ -157,6 +158,7 @@ private theorem readDifferential_add_eventually
   simp only [Place.readDifferential_apply, Place.chartRead_apply, hcoeff,
     Place.evalAt_add _ hrat hz₁ hz₂, add_mul]
 
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The chart reading is homogeneous** on forms of nonnegative order. -/
 private theorem readDifferential_smul_eventually
     (_hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -184,6 +186,7 @@ private theorem readDifferential_smul_eventually
   ring
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **Primitives combine additively**: the sum of two primitives is a primitive of the sum
 of the forms, along a path on which both forms are of nonnegative order. -/
 theorem IsPrimitiveAlong.add' {θ₁ θ₂ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Path P P'}
@@ -203,6 +206,7 @@ theorem IsPrimitiveAlong.add' {θ₁ θ₂ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {
     rw [h1, h2]
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **Primitives combine homogeneously**: a scalar multiple of a primitive is a primitive
 of the scalar multiple of the form, along a path on which the form is of nonnegative
 order. -/
@@ -220,6 +224,7 @@ theorem IsPrimitiveAlong.smul' {θ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Pat
     rw [h1]
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The path integral is additive.** -/
 theorem pathIntegral_add {θ₁ θ₂ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Path P P'}
     (hθ₁ : ∀ t, 0 ≤ (γ t).ordDifferential θ₁) (hθ₂ : ∀ t, 0 ≤ (γ t).ordDifferential θ₂)
@@ -236,6 +241,7 @@ theorem pathIntegral_add {θ₁ θ₂ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : 
   ring
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The path integral is homogeneous.** -/
 theorem pathIntegral_smul {θ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Path P P'}
     (hθ : ∀ t, 0 ≤ (γ t).ordDifferential θ) (c : ℂ) (h : ∃ g, IsPrimitiveAlong θ γ g) :
@@ -247,6 +253,7 @@ theorem pathIntegral_smul {θ : Ω[F⁄ℂ]} {P P' : Place ℂ F} {γ : Path P P
   ring
 
 include hF in
+omit [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **The path integral is linear over a finite sum of forms.**  The induction is the pin's:
 the empty sum has the zero primitive, and the insert step combines the integral of the new
 summand (`pathIntegral_smul`), of the rest (`pathIntegral_add`, by the induction
@@ -635,6 +642,7 @@ variable {T : Set (Place ℂ F)} {θ : Ω[F⁄ℂ]}
   (hP : ∀ {P Q : Place ℂ F} (γ : Path P Q), (∀ t, γ t ∉ T) → ∃ g, IsPrimitiveAlong θ γ g)
 include hP
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private theorem pathIntegral_npowLoop {P : Place ℂ F} {Z : Path P P} (h : ∀ t, Z t ∉ T)
     (n : ℕ) : pathIntegral θ (npowLoop Z n) = n * pathIntegral θ Z := by
   induction n with
@@ -647,6 +655,7 @@ private theorem pathIntegral_npowLoop {P : Place ℂ F} {Z : Path P P} (h : ∀ 
     push_cast
     ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 private theorem pathIntegral_zpowLoop {P : Place ℂ F} {Z : Path P P} (h : ∀ t, Z t ∉ T)
     (n : ℤ) : pathIntegral θ (zpowLoop Z n) = n * pathIntegral θ Z := by
   rcases n with (n | n)
@@ -658,6 +667,7 @@ private theorem pathIntegral_zpowLoop {P : Place ℂ F} {Z : Path P P} (h : ∀ 
     push_cast
     ring
 
+omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- The conjugated integer loop power has the integral of the power. -/
 private theorem pathIntegral_conj {Q₀ P : Place ℂ F} {c : Path Q₀ P} {Z : Path P P}
     (hc : ∀ t, c t ∉ T) (h : ∀ t, Z t ∉ T) (n : ℤ) :

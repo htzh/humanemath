@@ -68,7 +68,7 @@ theorem exists_divisor_smul_dX {c : RatFunc K} (hc : c ≠ 0) :
     HasPrincipalDivisors.exists_divisor (K := K) (F := RatFunc K) c hc
   refine ⟨Dc + Finsupp.single (p1PlaceInfty K) (-2), fun v => ?_, ?_⟩
   ·
-    rw [Finsupp.add_apply, hDc v,
+    rw [add_apply, hDc v,
       v.ordDifferential_smul hc (v.differentialCoeff_ne_zero (dX_ne_zero K))]
     rcases eq_or_ne v (p1PlaceInfty K) with rfl | hne
     · rw [ordDifferential_dX_placeInfty K, Finsupp.single_eq_same]
@@ -113,12 +113,12 @@ end RatDiamond
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
 
-end ModularCurve
+end AlgebraicCurve
 
 section AxiomAudit
 
@@ -132,7 +132,6 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -337,6 +336,7 @@ namespace Place
 
 variable (v : Place K F) [v.DCoordGenerates] [Nontrivial Ω[F⁄K]]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_pow_inv_of_surj [CharZero K]
     (hsurj : Function.Surjective (algebraMap K v.ResidueField))
     (hint : ∀ h : F, h ∈ v.toValuationSubring →
@@ -367,6 +367,7 @@ theorem CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_pow_inv_of_surj [
     ring
   rw [hkey, map_smul, hres, smul_zero]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_inv_of_integral
     (hint : ∀ h : F, h ∈ v.toValuationSubring →
       v.differentialCoeff (KaehlerDifferential.D K F h) ∈ v.toValuationSubring)
@@ -419,6 +420,7 @@ section RatFuncClauses
 
 variable {K : Type*} [Field K] [CharZero K] [HasCanonicalLocalResidueKStar K (RatFunc K)]
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_ratFunc
     (v : Place K (RatFunc K)) (hsurj : Function.Surjective (algebraMap K v.ResidueField))
     (π' : RatFunc K) (R : v.CanonicalLocalResidueDataK) {n : ℕ} (hn : 1 ≤ n) :
@@ -427,6 +429,7 @@ theorem canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_ratFunc
   Place.CanonicalLocalResidueDataK.res_differentialCoeff_D_mul_pow_inv_of_surj v hsurj
     (fun _ hh => differentialCoeff_D_mem_of_mem v hh) R π' hn
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueDataK_res_differentialCoeff_D_mul_inv_ratFunc
     (v : Place K (RatFunc K)) {π' : RatFunc K} (hπ' : v.ord π' = 1)
     (R : v.CanonicalLocalResidueDataK) :
@@ -446,6 +449,7 @@ section PlaceInftyConsumers
 variable (K : Type*) [Field K] [CharZero K] [DecidableEq (RatFunc K)]
 variable [HasCanonicalLocalResidueKStar K (RatFunc K)]
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_placeInfty
     (π' : RatFunc K) (R : (p1PlaceInfty K).CanonicalLocalResidueDataK) {n : ℕ} (hn : 1 ≤ n) :
     R.res ((p1PlaceInfty K).differentialCoeff (KaehlerDifferential.D K (RatFunc K) π')
@@ -453,6 +457,7 @@ theorem canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_placeInft
   canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_ratFunc (p1PlaceInfty K)
     (surjective_algebraMap_residueField_placeInfty K) π' R hn
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueDataK_res_X_pow_mul_D_X
     (R : (p1PlaceInfty K).CanonicalLocalResidueDataK) (n : ℕ) :
     R.res ((RatFunc.X : RatFunc K) ^ n
@@ -462,6 +467,7 @@ theorem canonicalLocalResidueDataK_res_X_pow_mul_D_X
   exact canonicalLocalResidueDataK_res_differentialCoeff_D_mul_pow_inv_placeInfty K
     (RatFunc.X : RatFunc K)⁻¹ R (Nat.le_add_left 1 n)
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueDataK_kaehlerResidueTerm_X_pow
     (R : (p1PlaceInfty K).CanonicalLocalResidueDataK) (n : ℕ) :
     Algebra.trace K (p1PlaceInfty K).ResidueField
@@ -476,14 +482,16 @@ section AlgClosedDischarge
 
 variable (K : Type*) [Field K] [CharZero K] [HasCanonicalLocalResidueKStar K (RatFunc K)]
 
+omit [CharZero K] [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem surjective_algebraMap_residueField_of_deg_eq_one {F : Type*} [Field F] [Algebra K F]
     (v : Place K F) (hdeg : v.deg = 1) :
     Function.Surjective (algebraMap K v.ResidueField) := by
   intro z
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' (1 : v.ResidueField) one_ne_zero).mp
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' (1 : v.ResidueField) one_ne_zero).mp
     (show Module.finrank K v.ResidueField = 1 from hdeg) z
   exact ⟨c, by rw [Algebra.algebraMap_eq_smul_one]; exact hc⟩
 
+omit [CharZero K] [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem surjective_algebraMap_residueField_ratFunc_of_isAlgClosed [IsAlgClosed K]
     (v : Place K (RatFunc K)) :
     Function.Surjective (algebraMap K v.ResidueField) := by
@@ -499,6 +507,7 @@ theorem surjective_algebraMap_residueField_ratFunc_of_isAlgClosed [IsAlgClosed K
 
 variable [IsAlgClosed K]
 
+omit [HasCanonicalLocalResidueKStar K (RatFunc K)] in
 theorem canonicalLocalResidueKDifferentialCoordIndep_ratFunc_of_isAlgClosed :
     CanonicalLocalResidueKDifferentialCoordIndep K (RatFunc K) :=
   fun v π' _ R _ hn =>

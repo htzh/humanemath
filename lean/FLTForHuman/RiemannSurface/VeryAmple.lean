@@ -6,7 +6,6 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace
@@ -76,7 +75,7 @@ private lemma mem_sub_two_of_vanishesToOrderTwoAt (D : Divisor ℂ F) (v : Place
     let g : F := f.1 * d.localFn i
     have hg0 : g ≠ 0 := mul_ne_zero hf0 (d.localFn_ne_zero i)
     have hle1 := ((mem_riemannRochSpace_iff).mp hsub1 v).resolve_left hf0
-    simp only [Finsupp.sub_apply, Finsupp.single_eq_same] at hle1
+    simp only [sub_apply, Finsupp.single_eq_same] at hle1
     have hd_div : d.divisor = D := rfl
     have hord_pos : 1 ≤ v.ord g := by
       dsimp [g]
@@ -168,12 +167,12 @@ private lemma mem_sub_two_of_vanishesToOrderTwoAt (D : Divisor ℂ F) (v : Place
     right
     by_cases hwv : w = v
     · subst w
-      simp only [Finsupp.sub_apply, Finsupp.single_eq_same]
+      simp only [sub_apply, Finsupp.single_eq_same]
       dsimp [g] at hord_g_ge2
       rw [v.ord_mul hf0 (d.localFn_ne_zero i), d.order_localFn i v hvi, hd_div] at hord_g_ge2
       change -(D v - 2) ≤ v.ord f.1
       omega
-    · rw [Finsupp.sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
+    · rw [sub_apply, Finsupp.single_eq_of_ne hwv, sub_zero]
       exact ((mem_riemannRochSpace_iff).mp f.2 w).resolve_left hf0
 
 /-- **`deg D ≥ 2g + 1` implies `O(D)` separates points.** -/
@@ -230,9 +229,9 @@ theorem separatesPoints_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F :
     · refine Or.inr ?_
       by_cases huv : u = v
       · subst huv
-        simp only [D1, Finsupp.sub_apply, Finsupp.single_eq_same] at hu
+        simp only [D1, sub_apply, Finsupp.single_eq_same] at hu
         omega
-      · simp [D1, Finsupp.sub_apply, Ne.symm huv] at hu
+      · simp [D1, sub_apply, Ne.symm huv] at hu
         exact hu
   let s : H0 (ofDivisor D) := (ofDivisorH0Equiv D).symm ⟨f.1, hfD⟩
   refine ⟨s, ?_, ?_⟩
@@ -254,11 +253,11 @@ theorem separatesPoints_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F :
       by_cases huw : u = w
       · subst u
         have h1 := ((mem_riemannRochSpace_iff).mp hf_w w).resolve_left hf0
-        simp only [D2, D1, Finsupp.sub_apply, Finsupp.single_eq_same,
+        simp only [D2, D1, sub_apply, Finsupp.single_eq_same,
           Finsupp.single_eq_of_ne (Ne.symm hvw), sub_zero] at h1 ⊢
         exact h1
       · have h1 := ((mem_riemannRochSpace_iff).mp f.2 u).resolve_left hf0
-        simp only [D2, D1, Finsupp.sub_apply, Finsupp.single_eq_of_ne huw, sub_zero]
+        simp only [D2, D1, sub_apply, Finsupp.single_eq_of_ne huw, sub_zero]
           at h1 ⊢
         exact h1
 
@@ -316,9 +315,9 @@ theorem separatesTangents_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F
     · refine Or.inr ?_
       by_cases huv : u = v
       · subst huv
-        simp only [D1, Finsupp.sub_apply, Finsupp.single_eq_same] at hu
+        simp only [D1, sub_apply, Finsupp.single_eq_same] at hu
         omega
-      · simp [D1, Finsupp.sub_apply, Ne.symm huv] at hu
+      · simp [D1, sub_apply, Ne.symm huv] at hu
         exact hu
   let s : H0 (ofDivisor D) := (ofDivisorH0Equiv D).symm ⟨f.1, hfD⟩
   refine ⟨s, ?_, ?_⟩

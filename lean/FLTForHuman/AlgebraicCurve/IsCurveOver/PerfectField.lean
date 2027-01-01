@@ -42,7 +42,6 @@ public import Mathlib.SetTheory.Cardinal.Basic
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -63,20 +62,20 @@ private theorem isTranscendenceBasis_of_transcendental {x : F} (hx : Transcenden
     ext y
     simp [eq_comm]
   rw [hr, ← IntermediateField.isAlgebraic_adjoin_iff_top]
-  haveI := hfd
+  have := hfd
   exact Algebra.IsAlgebraic.of_finite K⟮x⟯ F
 
 private theorem isAlgebraic_adjoin_of_transcendental {x : F} (_hx : Transcendental K x)
     (hfd : FiniteDimensional K⟮x⟯ F) {t : F} (ht : Transcendental K t) :
     Algebra.IsAlgebraic K⟮t⟯ F := by
-  haveI := hfd
+  have := hfd
   exact AlgebraicCurve.isAlgebraic_adjoin_of_transcendental x ht
 
 private theorem finiteDimensional_adjoin_of_transcendental {x : F} (hx : Transcendental K x)
     (hfd : FiniteDimensional K⟮x⟯ F) {t : F} (ht : Transcendental K t) :
     FiniteDimensional K⟮t⟯ F := by
   classical
-  haveI := hfd
+  have := hfd
   have halg : Algebra.IsAlgebraic K⟮t⟯ F := isAlgebraic_adjoin_of_transcendental hx hfd ht
 
   obtain ⟨s, hs⟩ := Module.finite_def.mp hfd
@@ -107,14 +106,14 @@ private theorem finiteDimensional_adjoin_of_transcendental {x : F} (hx : Transce
     intro y _
     exact hmem y
 
-  haveI : Finite ↥(insert x (↑s : Set F)) :=
+  have : Finite ↥(insert x (↑s : Set F)) :=
     Set.Finite.to_subtype ((s.finite_toSet).insert x)
   have hfdE : FiniteDimensional K⟮t⟯ ↥E := by
     rw [hE]
     exact IntermediateField.finiteDimensional_adjoin
       (fun z _ => (halg.isAlgebraic z).isIntegral)
   rw [htop] at hfdE
-  haveI := hfdE
+  have := hfdE
   exact LinearEquiv.finiteDimensional
     (IntermediateField.topEquiv (F := K⟮t⟯) (E := F)).toLinearEquiv
 
@@ -123,10 +122,10 @@ private theorem transcendental_of_not_mem_fieldRange_frobenius [PerfectField K] 
     Transcendental K t := by
   intro halg
   apply ht
-  haveI : Algebra.IsAlgebraic K K⟮t⟯ :=
+  have : Algebra.IsAlgebraic K K⟮t⟯ :=
     IntermediateField.isAlgebraic_adjoin_simple halg.isIntegral
-  haveI : PerfectField K⟮t⟯ := Algebra.IsAlgebraic.perfectField (K := K)
-  haveI : CharP K⟮t⟯ p := charP_of_injective_algebraMap (algebraMap K K⟮t⟯).injective p
+  have : PerfectField K⟮t⟯ := Algebra.IsAlgebraic.perfectField (K := K)
+  have : CharP K⟮t⟯ p := charP_of_injective_algebraMap (algebraMap K K⟮t⟯).injective p
   obtain ⟨s, hs⟩ := surjective_frobenius K⟮t⟯ p ⟨t, mem_adjoin_simple_self K t⟩
   refine RingHom.mem_fieldRange.mpr ⟨(s : F), ?_⟩
   have h := congrArg (fun u : K⟮t⟯ => (u : F)) hs
@@ -136,16 +135,16 @@ private theorem exists_separating [PerfectField K] {x : F} (hx : Transcendental 
     (hfd : FiniteDimensional K⟮x⟯ F) :
     ∃ t : F, Transcendental K t ∧ FiniteDimensional K⟮t⟯ F ∧ Algebra.IsSeparable K⟮t⟯ F := by
   classical
-  haveI := hfd
+  have := hfd
   obtain h0 | ⟨p, hp, hchar⟩ := CharP.exists' K
   ·
-    haveI : CharZero K⟮x⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮x⟯).injective
-    haveI : Algebra.IsAlgebraic K⟮x⟯ F := Algebra.IsAlgebraic.of_finite K⟮x⟯ F
+    have : CharZero K⟮x⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮x⟯).injective
+    have : Algebra.IsAlgebraic K⟮x⟯ F := Algebra.IsAlgebraic.of_finite K⟮x⟯ F
     exact ⟨x, hx, hfd, Algebra.IsAlgebraic.isSeparable_of_perfectField⟩
   ·
-    haveI := hp
-    haveI := hchar
-    haveI : CharP F p := charP_of_injective_algebraMap (algebraMap K F).injective p
+    have := hp
+    have := hchar
+    have : CharP F p := charP_of_injective_algebraMap (algebraMap K F).injective p
 
     have hdeg : Module.finrank (frobenius F p).fieldRange F = p :=
       AlgebraicCurve.finrank_frobeniusSubfield_eq_of_transcendental p x hx
@@ -156,12 +155,12 @@ private theorem exists_separating [PerfectField K] {x : F} (hx : Transcendental 
         rw [← Subfield.relfinrank_top_right, Subfield.relfinrank_eq_one_iff]
         exact hle
       exact hp.out.one_lt.ne (h1.symm.trans hdeg)
-    obtain ⟨t, -, ht⟩ := SetLike.not_le_iff_exists.mp hnle
+    obtain ⟨t, -, ht⟩ := not_le_iff_exists_mem_notMem.mp hnle
 
     have httr : Transcendental K t := transcendental_of_not_mem_fieldRange_frobenius p ht
     have htfd : FiniteDimensional K⟮t⟯ F :=
       finiteDimensional_adjoin_of_transcendental hx hfd httr
-    haveI := htfd
+    have := htfd
     have hsep : Algebra.IsSeparable K⟮t⟯ F :=
       Algebra.IsSeparable.of_finrank_fieldRange_frobenius_eq p hdeg
         (⟨t, mem_adjoin_simple_self K t⟩ : K⟮t⟯) ht

@@ -91,7 +91,6 @@ section BasisD
 open scoped Polynomial
 open KaehlerDifferential TensorProduct IntermediateField
 
-set_option linter.style.haveILetI false in
 /-- The pin's `finiteDimensional_adjoin_of_transcendental`, in the pin's binder
 shape, from the port's stronger
 `AlgebraicCurve.finiteDimensional_adjoin_of_transcendental`
@@ -102,7 +101,7 @@ theorem finiteDimensional_adjoin_of_transcendental {L F : Type*} [Field L] [Fiel
     {f : F} (hf : Transcendental L f) :
     FiniteDimensional (IntermediateField.adjoin L ({f} : Set F)) F := by
   obtain ⟨x, -, hxfin⟩ := hF
-  haveI := hxfin
+  have := hxfin
   exact _root_.AlgebraicCurve.finiteDimensional_adjoin_of_transcendental (K := L) x hf
 
 variable (K : Type*) [Field K]
@@ -140,17 +139,16 @@ theorem towerBasis_zero [Algebra (RatFunc K) F] [IsScalarTower K (RatFunc K) F]
     KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_apply,
     KaehlerDifferential.mapBaseChange_tmul, one_smul, KaehlerDifferential.map_D]
 
-set_option linter.style.haveILetI false in
 theorem exists_basis_D (F : Type*) [Field F] [Algebra K F] [CharZero K]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     {t : F} (ht : Transcendental K t) :
     ∃ b : Module.Basis (Fin 1) F (Ω[F⁄K]), b 0 = D K F t := by
-  haveI hfin : FiniteDimensional K⟮t⟯ F := finiteDimensional_adjoin_of_transcendental hfg ht
-  haveI : CharZero K⟮t⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮t⟯).injective
-  haveI : Algebra.IsSeparable K⟮t⟯ F := Algebra.IsSeparable.of_integral K⟮t⟯ F
+  have hfin : FiniteDimensional K⟮t⟯ F := finiteDimensional_adjoin_of_transcendental hfg ht
+  have : CharZero K⟮t⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮t⟯).injective
+  have : Algebra.IsSeparable K⟮t⟯ F := Algebra.IsSeparable.of_integral K⟮t⟯ F
   let e : RatFunc K ≃ₐ[K] K⟮t⟯ := RatFunc.algEquivOfTranscendental t ht
-  letI : Algebra (RatFunc K) F :=
+  let : Algebra (RatFunc K) F :=
     ((algebraMap K⟮t⟯ F).comp e.toAlgHom.toRingHom).toAlgebra
   have hsq : RingHom.comp (algebraMap (RatFunc K) F)
         (e.symm.toRingEquiv : K⟮t⟯ →+* RatFunc K)
@@ -158,11 +156,11 @@ theorem exists_basis_D (F : Type*) [Field F] [Algebra K F] [CharZero K]
     refine RingHom.ext fun a => ?_
     show algebraMap K⟮t⟯ F (e (e.symm a)) = algebraMap K⟮t⟯ F a
     rw [e.apply_symm_apply]
-  haveI : IsScalarTower K (RatFunc K) F :=
+  have : IsScalarTower K (RatFunc K) F :=
     IsScalarTower.of_algebraMap_eq fun a => by
       show algebraMap K F a = algebraMap K⟮t⟯ F (e (algebraMap K (RatFunc K) a))
       rw [e.commutes, ← IsScalarTower.algebraMap_apply]
-  haveI : Algebra.IsSeparable (RatFunc K) F :=
+  have : Algebra.IsSeparable (RatFunc K) F :=
     Algebra.IsSeparable.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl F) hsq
   refine ⟨towerBasis K, ?_⟩
   rw [towerBasis_zero]
@@ -185,7 +183,7 @@ private theorem derivation_eq_zero_of_apply_transcendental (F : Type*) [Field F]
     (D'.liftKaehlerDifferential_comp_D f).symm
   have h2 : D'.liftKaehlerDifferential (b 0) = 0 := by
     rw [hb, Derivation.liftKaehlerDifferential_comp_D, hD]
-  rw [Derivation.zero_apply, h1, ← hc, map_smul, h2, smul_zero]
+  rw [zero_apply, h1, ← hc, map_smul, h2, smul_zero]
 
 end BasisD
 
@@ -193,7 +191,6 @@ section Transc
 
 open scoped Polynomial
 
-set_option linter.style.haveILetI false in
 /-- The pin's four-field `transcendental_algebraMap`, from the port's stronger
 `ConstantFieldExtension.transcendental_algebraMap`.  The pin proves it through
 `transcendental_iff_linearIndependent_pow` and
@@ -209,7 +206,7 @@ private theorem transcendental_algebraMap (K F E FE : Type*) [Field K] [Field F]
       FiniteDimensional (IntermediateField.adjoin E ({x} : Set FE)) FE)
     (hgen : IntermediateField.adjoin E (Set.range (algebraMap F FE)) = ⊤)
     {x : F} (hx : Transcendental K x) : Transcendental E (algebraMap F FE x) := by
-  haveI := finiteDimensional_adjoin_of_transcendental (L := K) hfg hx
+  have := finiteDimensional_adjoin_of_transcendental (L := K) hfg hx
   exact ConstantFieldExtension.transcendental_algebraMap (K := K) (x := x) hfgE hgen
 
 end Transc
@@ -219,7 +216,6 @@ section Construction
 open scoped Polynomial IntermediateField
 open KaehlerDifferential
 
-set_option linter.style.haveILetI false in
 private theorem exists_derivation_of_transcendental
     {K E FE : Type*} [Field K] [Field E] [Field FE] [Algebra K E] [Algebra E FE] [Algebra K FE]
     [IsScalarTower K E FE] [CharZero K]
@@ -228,12 +224,12 @@ private theorem exists_derivation_of_transcendental
     {t : FE} (ht : Transcendental E t) (δ : Derivation K E E) :
     ∃ D : Derivation K FE FE, D t = 0 ∧ ∀ e : E, D (algebraMap E FE e) = algebraMap E FE (δ e) := by
   classical
-  haveI hfin : FiniteDimensional E⟮t⟯ FE := finiteDimensional_adjoin_of_transcendental hfgE ht
-  haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  haveI : CharZero E⟮t⟯ := charZero_of_injective_algebraMap (algebraMap E E⟮t⟯).injective
-  haveI : Algebra.IsSeparable E⟮t⟯ FE := Algebra.IsSeparable.of_integral E⟮t⟯ FE
+  have hfin : FiniteDimensional E⟮t⟯ FE := finiteDimensional_adjoin_of_transcendental hfgE ht
+  have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
+  have : CharZero E⟮t⟯ := charZero_of_injective_algebraMap (algebraMap E E⟮t⟯).injective
+  have : Algebra.IsSeparable E⟮t⟯ FE := Algebra.IsSeparable.of_integral E⟮t⟯ FE
   let e : RatFunc E ≃ₐ[E] E⟮t⟯ := RatFunc.algEquivOfTranscendental t ht
-  letI iRF : Algebra (RatFunc E) FE :=
+  let iRF : Algebra (RatFunc E) FE :=
     ((algebraMap E⟮t⟯ FE).comp e.toAlgHom.toRingHom).toAlgebra
   have hsq : RingHom.comp (algebraMap (RatFunc E) FE)
         (e.symm.toRingEquiv : E⟮t⟯ →+* RatFunc E)
@@ -241,25 +237,25 @@ private theorem exists_derivation_of_transcendental
     refine RingHom.ext fun a => ?_
     show algebraMap E⟮t⟯ FE (e (e.symm a)) = algebraMap E⟮t⟯ FE a
     rw [e.apply_symm_apply]
-  haveI : Algebra.IsSeparable (RatFunc E) FE :=
+  have : Algebra.IsSeparable (RatFunc E) FE :=
     Algebra.IsSeparable.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl FE) hsq
-  letI iPX : Algebra E[X] FE :=
+  let iPX : Algebra E[X] FE :=
     ((algebraMap (RatFunc E) FE).comp (algebraMap E[X] (RatFunc E))).toAlgebra
-  haveI : IsScalarTower E[X] (RatFunc E) FE := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower E[X] (RatFunc E) FE := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have halgX : ∀ g : E[X], algebraMap E[X] FE g = Polynomial.aeval t g := by
     intro g
     show algebraMap E⟮t⟯ FE (e (algebraMap E[X] (RatFunc E) g)) = _
     rw [RatFunc.algEquivOfTranscendental_algebraMap, ← Polynomial.aeval_algebraMap_apply,
       IntermediateField.AdjoinSimple.algebraMap_gen]
-  haveI : IsScalarTower E E[X] FE := IsScalarTower.of_algebraMap_eq fun a => by
+  have : IsScalarTower E E[X] FE := IsScalarTower.of_algebraMap_eq fun a => by
     rw [halgX, Polynomial.algebraMap_eq, Polynomial.aeval_C]
-  haveI : IsScalarTower K E[X] FE := IsScalarTower.of_algebraMap_eq fun k => by
+  have : IsScalarTower K E[X] FE := IsScalarTower.of_algebraMap_eq fun k => by
     rw [IsScalarTower.algebraMap_apply K E FE, IsScalarTower.algebraMap_apply K E E[X],
       ← IsScalarTower.algebraMap_apply E E[X] FE]
-  haveI : Algebra.FormallyEtale E[X] (RatFunc E) :=
+  have : Algebra.FormallyEtale E[X] (RatFunc E) :=
     Algebra.FormallyEtale.of_isLocalization (Rₘ := RatFunc E) (nonZeroDivisors E[X])
-  haveI : Algebra.FormallyEtale (RatFunc E) FE := Algebra.FormallyEtale.of_isSeparable _ _
-  haveI : Algebra.FormallyEtale E[X] FE := Algebra.FormallyEtale.comp E[X] (RatFunc E) FE
+  have : Algebra.FormallyEtale (RatFunc E) FE := Algebra.FormallyEtale.of_isSeparable _ _
+  have : Algebra.FormallyEtale E[X] FE := Algebra.FormallyEtale.comp E[X] (RatFunc E) FE
 
   let D₁ : Derivation K E[X] FE :=
     ((Algebra.linearMap E[X] FE).comp
@@ -314,7 +310,7 @@ private theorem exists_derivation (K F E FE : Type*) [Field K] [Field F] [Field 
   have h := derivation_eq_zero_of_apply_transcendental K F ⟨x, hx, hxfin⟩ hx
     (D.compAlgebraMap F) (by rw [Derivation.compAlgebraMap_apply]; exact hDx)
   have := Derivation.congr_fun h f
-  rwa [Derivation.compAlgebraMap_apply, Derivation.zero_apply] at this
+  rwa [Derivation.compAlgebraMap_apply, zero_apply] at this
 
 end Construction
 
@@ -371,7 +367,6 @@ variable {K F K' F' : Type*} [Field K] [Field F] [Field K'] [Field F'] [Algebra 
   [Algebra K' F'] [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F']
   [IsScalarTower K F F']
 
-set_option linter.style.haveILetI false in
 /-- Order of a `K'`-digit expansion against a place of `F`: bounded by the order
 of the worst digit.  The first half of the shared 192-line block, public for P5. -/
 theorem ord_sum_le [IsAlgClosed K] [IsCurveOver K F]
@@ -503,7 +498,6 @@ variable (K F K' F' : Type*) [Field K] [Field F] [Field K'] [Field F'] [Algebra 
   [Algebra K' F'] [Algebra K K'] [Algebra F F'] [Algebra K F'] [IsScalarTower K K' F']
   [IsScalarTower K F F']
 
-set_option linter.style.haveILetI false in
 /-- Every element of the `K'`-span of the image of `F` is a finite `K'`-digit
 expansion.  The second half of the shared 192-line block, public for P5; the four
 fields are explicit as in the pin's `isPrincipal` copy, so that file's call
@@ -515,7 +509,7 @@ theorem exists_linearIndependent_repr {z : F'}
   classical
   obtain ⟨c, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 hz
   set W : Submodule K K' := Submodule.span K (↑(c.support.image c) : Set K') with hW
-  haveI : Module.Finite K W := FiniteDimensional.span_of_finite K (Finset.finite_toSet _)
+  have : Module.Finite K W := FiniteDimensional.span_of_finite K (Finset.finite_toSet _)
   set b := Module.finBasis K W
   have hcW : ∀ f : F, c f ∈ W := by
     intro f
@@ -696,14 +690,13 @@ variable {K F E FE : Type*} [Field K] [Field F] [Field E] [Field FE]
     [Algebra K F] [Algebra K E] [Algebra E FE] [Algebra F FE] [Algebra K FE]
     [IsScalarTower K E FE] [IsScalarTower K F FE]
 
-set_option linter.style.haveILetI false in
 private theorem exists_comap_eq_of_not_forall_mem [CharZero K]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     (P : Place E FE) (hP : ¬ ∀ f : F, algebraMap F FE f ∈ P.toValuationSubring) :
     ∃ p : Place K F, P.toValuationSubring.comap (algebraMap F FE) = p.toValuationSubring := by
   obtain ⟨x, -, hxfin⟩ := hfg
-  haveI := hxfin
+  have := hxfin
   push Not at hP
   obtain ⟨f, hf⟩ := hP
   set A := P.toValuationSubring.comap (algebraMap F FE) with hA
@@ -730,7 +723,6 @@ private theorem forall_mem_of_forall_comap_ne [CharZero K]
   obtain ⟨p, hp⟩ := exists_comap_eq_of_not_forall_mem hfg P h
   exact hP p hp
 
-set_option linter.style.haveILetI false in
 private theorem map_mem_of_forall_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F]
     [IsAlgClosed E] [IsCurveOver E FE]
     (hfg : ∃ x : F, Transcendental K x ∧

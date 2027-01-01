@@ -3,7 +3,7 @@ Tate agreement — the finiteness half: `tateCommFinite` and its discharge chain
 FLT's `P2M/Sol/S_AlgebraicCurve_tateCommFinite.lean` (1,257 ln, 53 declarations)
 (<https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_tateCommFinite.lean>).
 
-This is set 3.3a's theory module.  It proves `ModularCurve.Tate.TateCommFinite`
+This is set 3.3a's theory module.  It proves `AlgebraicCurve.Tate.TateCommFinite`
 (the Tate commutator is finite-dimensional over the constant field) through the pin's
 chain `clearPole → poleWindowFinite → DVRQuotPowKFinite → DVRCotangentKFinite`, and
 exposes the pin's public surface at its own names.  The shared API definitions live in
@@ -41,7 +41,6 @@ public import FLTForHuman.AlgebraicCurve.Place.Completion
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open LinearMap Submodule IsLocalRing IsDedekindDomain WithZero Multiplicative
 open AlgebraicCurve AlgebraicCurve.Place
@@ -69,7 +68,7 @@ reached here are transcribed `private` at the pin's names.  Promotion debt. -/
 
 /-! ### The `tateProj` projection -/
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section TateProj
 
@@ -287,7 +286,7 @@ theorem commFinite_of_poleWindowFinite [∀ u : Place K L, u.FiniteResidue]
 
 end PoleWindow
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 /-! ### The open valuation ball -/
 
@@ -320,7 +319,7 @@ end IsDedekindDomain.HeightOneSpectrum
 
 /-! ### The `kwF4R1V410a` quotient bridge -/
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 
 variable {O : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
@@ -421,11 +420,11 @@ theorem quotientEquiv_mk (n : ℕ) (x : O_w) :
 end Bridge
 
 
-end ModularCurve
+end AlgebraicCurve
 
 /-! ### The pole-window shift -/
 
-namespace ModularCurve.Tate
+namespace AlgebraicCurve.Tate
 
 section PoleWindowShift
 
@@ -677,12 +676,12 @@ theorem span_irreducible_eq_completionIdeal_pow_one
 def quotientEquivKAlg (n : ℕ) :
     (u.toValuationSubring ⧸ (IsLocalRing.maximalIdeal u.toValuationSubring) ^ n)
       ≃ₐ[K] (u.adicCompletionIntegers ⧸ (u.heightOneSpectrum.completionIdeal L) ^ n) :=
-  AlgEquiv.ofCommutes (e := ModularCurve.quotientEquiv u n) fun k => by
-    show ModularCurve.quotientEquiv u n (algebraMap K _ k)
+  AlgEquiv.ofCommutes (e := AlgebraicCurve.quotientEquiv u n) fun k => by
+    show AlgebraicCurve.quotientEquiv u n (algebraMap K _ k)
       = algebraMap K _ k
     rw [IsScalarTower.algebraMap_apply K u.toValuationSubring
         (u.toValuationSubring ⧸ (IsLocalRing.maximalIdeal u.toValuationSubring) ^ n),
-      Ideal.Quotient.algebraMap_eq, ModularCurve.quotientEquiv_mk,
+      Ideal.Quotient.algebraMap_eq, AlgebraicCurve.quotientEquiv_mk,
       IsScalarTower.algebraMap_apply K u.adicCompletionIntegers
         (u.adicCompletionIntegers ⧸ (u.heightOneSpectrum.completionIdeal L) ^ n),
       Ideal.Quotient.algebraMap_eq,
@@ -708,7 +707,7 @@ theorem commFinite [∀ u : Place K L, u.FiniteResidue] :
 
 end DVRCotangentDischarge
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 /-! ### The wrapper target -/
 
@@ -716,8 +715,8 @@ namespace AlgebraicCurve
 
 theorem tateCommFinite {K L : Type*} [Field K] [Field L] [Algebra K L]
     [∀ u : AlgebraicCurve.Place K L, u.FiniteResidue] :
-    ModularCurve.Tate.TateCommFinite K L :=
-  ModularCurve.Tate.commFinite
+    AlgebraicCurve.Tate.TateCommFinite K L :=
+  AlgebraicCurve.Tate.commFinite
 
 end AlgebraicCurve
 

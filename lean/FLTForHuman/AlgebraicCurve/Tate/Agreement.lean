@@ -34,24 +34,24 @@ open LinearMap Submodule IsLocalRing IsDedekindDomain IsDedekindDomain.HeightOne
 open IsDedekindDomain.HeightOneSpectrum.adicCompletion
 open WithZero Multiplicative MonoidWithZeroHom
 open AlgebraicCurve AlgebraicCurve.Place
-open ModularCurve.Tate
-open ModularCurve
-open ModularCurve.Lg37 ModularCurve.LocalResiduePin Mp72a102T1 Mp72a102T2 ModularCurve.Mp72a102T3 Mp72a103T2
+open AlgebraicCurve.Tate
+open AlgebraicCurve
+open AlgebraicCurve.LocalCompletion AlgebraicCurve.LocalResidue AlgebraicCurve.HenselianCompletion AlgebraicCurve.ResidueHatAlgebraMap AlgebraicCurve.AdicTaylorExpansion AlgebraicCurve.TaylorCoefficientDepth
 open scoped Pointwise Polynomial
 
 /-! ### Local notation for the valuation-ring completion -/
 
 abbrev ValuationRingCompletion {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) : Type _ :=
-  lg37_completion v
+  localCompletion v
 
 abbrev CompletionSection {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) : Type _ :=
-  Lg37CompletionSection v
+  LocalCompletionSection v
 
 abbrev residueMap {K F : Type*} [Field K] [Field F] [Algebra K F]
     (v : Place K F) : ValuationRingCompletion v →+* v.ResidueField :=
-  lg37_residueHat v
+  completionResidue v
 
 /-! ### Henselian completion of the valuation ring
 
@@ -233,10 +233,10 @@ theorem evalDepth_pow_uniformizer_mul_eq_zero (v : Place K F) :
             v.uniformizerSubring ^ m * z) = 0 := by
   intro m
   induction m with
-  | zero => intro z; exact mp72a102_t3_evalₐ_zero_depth _ _
+  | zero => intro z; exact evalₐ_zero_depth _ _
   | succ m ih =>
     intro z
-    have hkill := mp72a102_t3_evalₐ_succ_mul_eq_zero
+    have hkill := evalₐ_succ_mul_eq_zero
       (maximalIdeal v.toValuationSubring) v.uniformizerSubring_mem_maximalIdeal (ih z)
     have hgoal : algebraMap v.toValuationSubring (ValuationRingCompletion v)
           v.uniformizerSubring ^ (m + 1) * z
@@ -316,7 +316,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 theorem factorPow_evalₐ {R : Type*} [CommRing R] {I : Ideal R}
     {m n : ℕ} (hle : m ≤ n) (z : AdicCompletion I R) :
@@ -434,7 +434,7 @@ theorem ringEquiv_of (x : O_w) :
 
 end CompletionQuotientEquivalence
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -446,7 +446,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section AgreementDefinition
@@ -495,7 +495,7 @@ theorem agreement_of_cohenTateAgreement
 
 end ProjectorIndependence
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -508,7 +508,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section CohenKernelData
@@ -651,7 +651,7 @@ theorem agreementOfKernelData
 
 end MainTheorem
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -664,7 +664,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section LinearWrappers
 
@@ -699,7 +699,7 @@ theorem localResidueCompletion_smul
 
 end LinearWrappers
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -711,7 +711,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section CohenSectionHat
 
@@ -951,7 +951,7 @@ theorem cohenKernelDataExistsOfCohenLaurentData
 
 end MainTheorem
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 
@@ -964,7 +964,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace TaylorCoefficients
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
@@ -988,18 +988,18 @@ theorem taylorCoefficient_uniformizerHat_pow_mul_eq_zero_of_lt (v : Place K F)
   rw [hsh, aCoeff_zero]
 
   show residueMap v _ = 0
-  rw [pow_succ', mul_assoc, map_mul, lg37_residueHat_algebraMap,
+  rw [pow_succ', mul_assoc, map_mul, completionResidue_algebraMap,
     (IsLocalRing.residue_eq_zero_iff _).mpr v.uniformizerSubring_mem_maximalIdeal, zero_mul]
 
 theorem taylorChoice_eq_taylorCoefficient (v : Place K F) (S : CompletionSection v)
     (n : ℕ) (x : ValuationRingCompletion v) {k : ℕ} (hk : k < n) :
-    Classical.choose (mp72a102_t3_sigma_taylor_expansion v S n x) k = aCoeff v S k x := by
-  set cc := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S n x)
-  have hcc := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S n x)
-  set cc' := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (k + 1) x) with hcc'_def
-  have hcc' := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (k + 1) x)
+    Classical.choose (sigma_taylor_expansion v S n x) k = aCoeff v S k x := by
+  set cc := Classical.choose (sigma_taylor_expansion v S n x)
+  have hcc := Classical.choose_spec (sigma_taylor_expansion v S n x)
+  set cc' := Classical.choose (sigma_taylor_expansion v S (k + 1) x) with hcc'_def
+  have hcc' := Classical.choose_spec (sigma_taylor_expansion v S (k + 1) x)
 
-  have hfac := mp72a102_t3_evalₐ_factor (maximalIdeal v.toValuationSubring) hk
+  have hfac := evalₐ_factor (maximalIdeal v.toValuationSubring) hk
     (x - ∑ i ∈ Finset.range n, S.lift (cc i)
       * algebraMap v.toValuationSubring (ValuationRingCompletion v) v.uniformizerSubring ^ i)
   rw [hcc, _root_.map_zero] at hfac
@@ -1058,7 +1058,7 @@ theorem taylorChoice_eq_taylorCoefficient (v : Place K F) (S : CompletionSection
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hhead, hcc', sub_zero]
-  have hzero := Mp72a103T2.mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (k + 1)
+  have hzero := AlgebraicCurve.TaylorCoefficientDepth.taylor_coeff_eq_zero_of_depth v S (k + 1)
     (fun i => cc' i - cc i) key k (Nat.lt_succ_self k)
   have h := (sub_eq_zero.mp hzero).symm
   simp only [aCoeff, ← hcc'_def]
@@ -1098,11 +1098,11 @@ theorem exists_approximant (v : Place K F) (S : CompletionSection v)
         have hsh := aCoeff_shift_pow v S 0 (M + 1)
           (algebraMap v.toValuationSubring (ValuationRingCompletion v) n)
         rw [Nat.zero_add] at hsh
-        rw [hsh, aCoeff_zero, lg37_residueHat_algebraMap, hn, sub_self]
+        rw [hsh, aCoeff_zero, completionResidue_algebraMap, hn, sub_self]
 
 attribute [local instance 2000] RatFunc.instAlgebraOfPolynomial
 
-end ModularCurve.TaylorCoefficients
+end AlgebraicCurve.TaylorCoefficients
 
 end
 
@@ -1117,7 +1117,7 @@ noncomputable section
 
 section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 attribute [local instance 2000] RatFunc.instAlgebraOfPolynomial
 
@@ -1129,13 +1129,13 @@ theorem taylorCoefficient_section_lift_mul (v : Place K F)
     (S : CompletionSection v) (m : ℕ) (a : v.ResidueField)
     (x : ValuationRingCompletion v) :
     aCoeff v S m (S.lift a * x) = a * aCoeff v S m x := by
-  have hx := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x)
+  have hx := Classical.choose_spec (sigma_taylor_expansion v S (m + 1) x)
   have hax' := Classical.choose_spec
-    (mp72a102_t3_sigma_taylor_expansion v S (m + 1) (S.lift a * x))
-  set ax := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x)
+    (sigma_taylor_expansion v S (m + 1) (S.lift a * x))
+  set ax := Classical.choose (sigma_taylor_expansion v S (m + 1) x)
     with hax_def
   set aax := Classical.choose
-    (mp72a102_t3_sigma_taylor_expansion v S (m + 1) (S.lift a * x)) with haax_def
+    (sigma_taylor_expansion v S (m + 1) (S.lift a * x)) with haax_def
 
   have hsmul : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
       ((S.lift a * x)
@@ -1155,7 +1155,7 @@ theorem taylorCoefficient_section_lift_mul (v : Place K F)
       congr 1
       refine Finset.sum_congr rfl (fun i _ => ?_)
       rw [map_mul, mul_assoc]
-    rw [e, mp72a102_t3_evalDepth_mul, hx, mul_zero]
+    rw [e, evalDepth_mul, hx, mul_zero]
 
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
       (∑ i ∈ Finset.range (m + 1),
@@ -1178,7 +1178,7 @@ theorem taylorCoefficient_section_lift_mul (v : Place K F)
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hax', hsmul, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (m + 1)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (m + 1)
     (fun i => a * ax i - aax i) key m (Nat.lt_succ_self m)
   have han : aax m = a * ax m := (sub_eq_zero.mp hzero).symm
   simp only [aCoeff, ← hax_def, ← haax_def]
@@ -1186,7 +1186,7 @@ theorem taylorCoefficient_section_lift_mul (v : Place K F)
 
 end CoefficientProperties
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 
@@ -1203,7 +1203,7 @@ noncomputable section
 
 section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 attribute [local instance 2000] RatFunc.instAlgebraOfPolynomial
 
@@ -1216,8 +1216,8 @@ theorem taylorCoefficient_eq_zero_of_evalDepth_zero (v : Place K F)
     (hw : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n w = 0)
     {k : ℕ} (hk : k < n) :
     aCoeff v S k w = 0 := by
-  have hspec := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S n w)
-  set cc := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S n w) with hcc_def
+  have hspec := Classical.choose_spec (sigma_taylor_expansion v S n w)
+  set cc := Classical.choose (sigma_taylor_expansion v S n w) with hcc_def
   have hsum : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n
       (∑ i ∈ Finset.range n, S.lift ((fun i => cc i) i)
         * algebraMap v.toValuationSubring (ValuationRingCompletion v)
@@ -1230,7 +1230,7 @@ theorem taylorCoefficient_eq_zero_of_evalDepth_zero (v : Place K F)
                 v.uniformizerSubring ^ i) := by ring
     simp only at e ⊢
     rw [e, map_sub, hw, hspec, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S n
+  have hzero := taylor_coeff_eq_zero_of_depth v S n
     (fun i => cc i) hsum k hk
   rw [← TaylorCoefficients.taylorChoice_eq_taylorCoefficient v S n w hk, ← hcc_def]
   exact hzero
@@ -1307,9 +1307,9 @@ theorem residueFunctional_approximant_mul (v : Place K F)
   have hev : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (M + 1)
       (algebraMap v.toValuationSubring (ValuationRingCompletion v) ℓ - S.lift a) = 0 := by
     have hspec := Classical.choose_spec
-      (mp72a102_t3_sigma_taylor_expansion v S (M + 1)
+      (sigma_taylor_expansion v S (M + 1)
         (algebraMap v.toValuationSubring (ValuationRingCompletion v) ℓ))
-    set cc := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (M + 1)
+    set cc := Classical.choose (sigma_taylor_expansion v S (M + 1)
         (algebraMap v.toValuationSubring (ValuationRingCompletion v) ℓ)) with hcc_def
     have hcc : ∀ k, k < M + 1 → cc k
         = aCoeff v S k (algebraMap v.toValuationSubring (ValuationRingCompletion v) ℓ) :=
@@ -1326,7 +1326,7 @@ theorem residueFunctional_approximant_mul (v : Place K F)
           _root_.map_zero, zero_mul])
       (fun h => absurd (Finset.mem_range.mpr (by omega)) h),
       pow_zero, mul_one, hcc 0 (by omega), aCoeff_zero,
-      lg37_residueHat_algebraMap, ← ha]
+      completionResidue_algebraMap, ← ha]
 
   exact taylorCoefficient_eq_zero_of_evalDepth_zero v S
     ((algebraMap v.toValuationSubring (ValuationRingCompletion v) ℓ - S.lift a) * x')
@@ -1334,7 +1334,7 @@ theorem residueFunctional_approximant_mul (v : Place K F)
 
 end CoefficientProperties
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 
@@ -1349,7 +1349,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section Approximant
 
@@ -1364,9 +1364,9 @@ theorem approximant_evalₐ_sub_lift_eq_zero (u : Place K L) (S : CompletionSect
         - S.lift (IsLocalRing.residue _ ℓ)) = 0 := by
   set a := IsLocalRing.residue _ ℓ with ha
   have hspec := Classical.choose_spec
-    (mp72a102_t3_sigma_taylor_expansion u S (M + 1)
+    (sigma_taylor_expansion u S (M + 1)
       (algebraMap u.toValuationSubring (ValuationRingCompletion u) ℓ))
-  set cc := Classical.choose (mp72a102_t3_sigma_taylor_expansion u S (M + 1)
+  set cc := Classical.choose (sigma_taylor_expansion u S (M + 1)
       (algebraMap u.toValuationSubring (ValuationRingCompletion u) ℓ)) with hcc_def
   have hcc : ∀ k, k < M + 1 → cc k
       = aCoeff u S k (algebraMap u.toValuationSubring (ValuationRingCompletion u) ℓ) :=
@@ -1383,7 +1383,7 @@ theorem approximant_evalₐ_sub_lift_eq_zero (u : Place K L) (S : CompletionSect
         _root_.map_zero, zero_mul])
     (fun h => absurd (Finset.mem_range.mpr (by omega)) h),
     pow_zero, mul_one, hcc 0 (by omega), aCoeff_zero,
-    lg37_residueHat_algebraMap, ← ha]
+    completionResidue_algebraMap, ← ha]
 
 end Approximant
 
@@ -1631,7 +1631,7 @@ theorem cohenKernelDataExistsOfCompletionExists
 
 end MainTheorem
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -1643,7 +1643,7 @@ section
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section Uniformizer
 
@@ -2004,7 +2004,7 @@ theorem cohenKernelDataExists :
 
 end MainTheorem
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -2019,10 +2019,10 @@ theorem tateAgreement
     {K L : Type*} [Field K] [Field L] [Algebra K L]
     [AlgebraicCurve.IsCurveOver K L] [PerfectField K]
     [∀ u : AlgebraicCurve.Place K L, u.FiniteResidue]
-    (hFinite : ModularCurve.Tate.TateCommFinite K L) :
-    ModularCurve.Tate.TateAgreement K L hFinite :=
-  ModularCurve.Tate.agreementOfKernelData hFinite
-    ModularCurve.cohenKernelDataExists
+    (hFinite : AlgebraicCurve.Tate.TateCommFinite K L) :
+    AlgebraicCurve.Tate.TateAgreement K L hFinite :=
+  AlgebraicCurve.Tate.agreementOfKernelData hFinite
+    AlgebraicCurve.cohenKernelDataExists
 
 end AlgebraicCurve
 

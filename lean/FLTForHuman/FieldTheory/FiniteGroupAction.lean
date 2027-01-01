@@ -43,7 +43,6 @@ public import Mathlib.Tactic.Ring
 set_option autoImplicit false
 
 -- The pin's `haveI : Finite …` instance walls are kept literal (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -54,7 +53,7 @@ open MulAction
 private theorem card_eq_mul_of_card_fiber {α β : Type*} [Finite α] [Finite β] (f : α → β) (c : ℕ)
     (hc : ∀ b, Nat.card {a // f a = b} = c) : Nat.card α = Nat.card β * c := by
   classical
-  haveI := Fintype.ofFinite β
+  have := Fintype.ofFinite β
   rw [Nat.card_congr (Equiv.sigmaFiberEquiv f).symm, Nat.card_sigma, Finset.sum_congr rfl
     (fun b _ => hc b), Finset.sum_const, Finset.card_univ, smul_eq_mul, Nat.card_eq_fintype_card]
 
@@ -84,7 +83,7 @@ private theorem card_fiber_smul_eq (x : X) (g₀ : G) :
 
 private theorem card_smul_mem_eq [Finite G] (H : Subgroup G) (x : X) (B : Set X) :
     Nat.card {h : H // (h : G) • x ∈ B} = (orbit H x ∩ B).ncard * Nat.card (stabilizer H x) := by
-  haveI : Finite (orbit H x) := Set.finite_range _ |>.to_subtype
+  have : Finite (orbit H x) := Set.finite_range _ |>.to_subtype
 
   have hfib : ∀ o : orbit H x, Nat.card {h : H // (⟨h • x, mem_orbit x h⟩ : orbit H x) = o} =
       Nat.card (stabilizer H x) := by
@@ -134,7 +133,7 @@ private theorem ncard_orbit_inter_orbit_mul_card_eq [Finite G] [IsPretransitive 
     (H₁ H₂ : Subgroup G)
     (hprod : ∀ g : G, ∃ h₁ ∈ H₁, ∃ h₂ ∈ H₂, g = h₁ * h₂) (x₁ x₂ : X) :
     (orbit H₁ x₁ ∩ orbit H₂ x₂).ncard * Nat.card X = (orbit H₁ x₁).ncard * (orbit H₂ x₂).ncard := by
-  haveI : Finite X := Finite.of_surjective (fun g : G => g • x₁) (surjective_smul G x₁)
+  have : Finite X := Finite.of_surjective (fun g : G => g • x₁) (surjective_smul G x₁)
   obtain ⟨g₀, hg₀⟩ := exists_smul_eq G x₁ x₂
 
   let A := {p : H₁ × H₂ // (p.1 : G) • x₁ = (p.2 : G) • x₂}

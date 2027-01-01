@@ -34,7 +34,6 @@ public import Mathlib.LinearAlgebra.Basis.Basic
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -101,7 +100,7 @@ theorem finrank_kaehler_eq_card_of_separating' {s : Finset F}
       (IntermediateField.adjoin K (Set.range ((↑) : s → F))) :=
     IntermediateField.equivOfEq heq
 
-  haveI : Algebra.IsSeparable (IntermediateField.adjoin K (Set.range ((↑) : s → F))) F :=
+  have : Algebra.IsSeparable (IntermediateField.adjoin K (Set.range ((↑) : s → F))) F :=
     Algebra.IsSeparable.of_equiv_equiv e.toRingEquiv (RingEquiv.refl F)
       (RingHom.ext fun x => rfl)
   exact finrank_kaehler_eq_card_of_separating hs
@@ -112,10 +111,10 @@ theorem one_le_trdeg [PerfectField K] [IsCurveOver K F] :
     1 ≤ Algebra.trdeg K F := by
   have hna : ¬ Algebra.IsAlgebraic K F := by
     intro halg
-    haveI : Algebra.IsSeparable K F := Algebra.IsAlgebraic.isSeparable_of_perfectField
-    haveI : Algebra.FormallyUnramified K F := Algebra.FormallyUnramified.of_isSeparable K F
+    have : Algebra.IsSeparable K F := Algebra.IsAlgebraic.isSeparable_of_perfectField
+    have : Algebra.FormallyUnramified K F := Algebra.FormallyUnramified.of_isSeparable K F
     exact false_of_nontrivial_of_subsingleton Ω[F⁄K]
-  haveI : Algebra.Transcendental K F := Algebra.transcendental_iff_not_isAlgebraic.mpr hna
+  have : Algebra.Transcendental K F := Algebra.transcendental_iff_not_isAlgebraic.mpr hna
   exact Cardinal.one_le_iff_pos.mpr (trdeg_pos K F)
 
 theorem trdeg_eq_one [PerfectField K] [IsCurveOver K F]
@@ -127,7 +126,7 @@ theorem trdeg_le_one [PerfectField K] [Algebra.EssFiniteType K F] [IsCurveOver K
     Algebra.trdeg K F ≤ 1 := by
   obtain ⟨s, hs, hsep⟩ := exists_isTranscendenceBasis_and_isSeparable_of_perfectField K F
 
-  haveI := hsep
+  have := hsep
   have hcard : s.card = 1 := by
     rw [← finrank_kaehler_eq_card_of_separating' hs.1, IsCurveOver.finrank_kaehler]
 
@@ -160,12 +159,12 @@ theorem exists_separating_transcendental {K : Type*} {F : Type*} [Field K] [Fiel
 
   have heq : IntermediateField.adjoin K (↑({t} : Finset F) : Set F) = K⟮t⟯ := by
     rw [Finset.coe_singleton]
-  haveI hsep' : Algebra.IsSeparable K⟮t⟯ F :=
+  have hsep' : Algebra.IsSeparable K⟮t⟯ F :=
     Algebra.IsSeparable.of_equiv_equiv
       (IntermediateField.equivOfEq heq).toRingEquiv (RingEquiv.refl F)
       (RingHom.ext fun _ => rfl)
 
-  haveI : Algebra.EssFiniteType K⟮t⟯ F := Algebra.EssFiniteType.of_comp K K⟮t⟯ F
+  have : Algebra.EssFiniteType K⟮t⟯ F := Algebra.EssFiniteType.of_comp K K⟮t⟯ F
   exact ⟨t, htr, Algebra.finite_of_essFiniteType_of_isAlgebraic, hsep'⟩
 
 end IsCurveOver

@@ -73,10 +73,9 @@ private theorem not_pow_of_ord_eq_one (v : AlgebraicCurve.Place K F) {t : F}
 
 -- `hchar` is a *term* here (the caller is outside the characteristic split), and it must
 -- become the instance that `CharP.cast_eq_zero` consumes: the one `haveI` of the module.
-set_option linter.style.haveILetI false in
 private theorem not_pow_of_cast_natAbs_ord_ne_zero (v : AlgebraicCurve.Place K F) {t : F} {p : ℕ}
     (hchar : CharP K p) (htame : (((v.ord t).natAbs : ℕ) : K) ≠ 0) (a : F) : a ^ p ≠ t := by
-  haveI := hchar
+  have := hchar
   intro h
   have h2 : (p : ℤ) * v.ord a = v.ord t := by
     rw [← v.ord_zpow, zpow_natCast, h]
@@ -86,37 +85,36 @@ private theorem not_pow_of_cast_natAbs_ord_ne_zero (v : AlgebraicCurve.Place K F
 /-! ### The generic body: transcendental and never a `p`-th power ⟹ separable -/
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false in
 private theorem separable_of_transcendental_of_forall_not_pow [PerfectField K] (x : F)
     [Algebra.IsAlgebraic (IntermediateField.adjoin K ({x} : Set F)) F] {t : F}
     (htr : Transcendental K t)
     (htp : ∀ (p : ℕ), p.Prime → CharP K p → ∀ a : F, a ^ p ≠ t) :
     Algebra.IsSeparable (IntermediateField.adjoin K ({t} : Set F)) F := by
-  haveI halg : Algebra.IsAlgebraic (↥K⟮t⟯) F :=
+  have halg : Algebra.IsAlgebraic (↥K⟮t⟯) F :=
     AlgebraicCurve.isAlgebraic_adjoin_of_transcendental x htr
   obtain ⟨q, hq⟩ := ExpChar.exists K
-  haveI := hq
+  have := hq
   cases hq with
   | zero =>
-    haveI : CharZero (↥K⟮t⟯) := charZero_of_injective_algebraMap (algebraMap K _).injective
+    have : CharZero (↥K⟮t⟯) := charZero_of_injective_algebraMap (algebraMap K _).injective
     infer_instance
   | prime hqp =>
-    haveI : Fact q.Prime := ⟨hqp⟩
+    have : Fact q.Prime := ⟨hqp⟩
     have hq' : ∀ a : F, a ^ q ≠ t := fun a ↦ htp q hqp inferInstance a
-    haveI hEq : ExpChar (↥K⟮t⟯) q :=
+    have hEq : ExpChar (↥K⟮t⟯) q :=
       expChar_of_injective_algebraMap (algebraMap K _).injective q
-    haveI hEqC : CharP (↥K⟮t⟯) q :=
+    have hEqC : CharP (↥K⟮t⟯) q :=
       charP_of_injective_algebraMap (algebraMap K _).injective q
     have hEfr : Module.finrank (frobeniusSubfield (↥K⟮t⟯) q) (↥K⟮t⟯) = q :=
       finrank_frobeniusSubfield_adjoin_transcendental q htr
-    haveI hEfd : FiniteDimensional (frobeniusSubfield (↥K⟮t⟯) q) (↥K⟮t⟯) :=
+    have hEfd : FiniteDimensional (frobeniusSubfield (↥K⟮t⟯) q) (↥K⟮t⟯) :=
       .of_finrank_pos (by rw [hEfr]; exact hqp.pos)
     refine ⟨fun y ↦ ?_⟩
-    haveI hMfd : FiniteDimensional (↥K⟮t⟯) (↥(↥K⟮t⟯)⟮y⟯) :=
+    have hMfd : FiniteDimensional (↥K⟮t⟯) (↥(↥K⟮t⟯)⟮y⟯) :=
       IntermediateField.adjoin.finiteDimensional (Algebra.IsAlgebraic.isAlgebraic y).isIntegral
     suffices hMsep : Algebra.IsSeparable (↥K⟮t⟯) (↥(↥K⟮t⟯)⟮y⟯) from
       isSeparable_of_mem_isSeparable _ F (mem_adjoin_simple_self (↥K⟮t⟯) y)
-    haveI hMq : CharP (↥(↥K⟮t⟯)⟮y⟯) q :=
+    have hMq : CharP (↥(↥K⟮t⟯)⟮y⟯) q :=
       charP_of_injective_algebraMap (algebraMap (↥K⟮t⟯) _).injective q
     have hMfr : Module.finrank (frobeniusSubfield (↥(↥K⟮t⟯)⟮y⟯) q) (↥(↥K⟮t⟯)⟮y⟯) = q := by
       rw [finrank_frobeniusSubfield_eq (E := ↥K⟮t⟯) q]

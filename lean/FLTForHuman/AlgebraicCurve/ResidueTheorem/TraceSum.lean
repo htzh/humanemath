@@ -62,7 +62,6 @@ set_option autoImplicit false
 -- The pin's `haveI`/`letI` walls are load-bearing: the RatFunc instances in
 -- `residueTheorem_of_curve` and `main` are built by `letI`/`haveI` at the point of use.
 -- Keep them literal rather than weaken the proofs.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -224,12 +223,12 @@ theorem residueTheorem_of_curve [IsAlgClosed E] [CharZero E] [IsCurveOver E FE]
     ResidueTheorem E FE := by
   classical
   obtain ⟨t, ht, hfin⟩ := hfgE
-  haveI := hfin
-  haveI : PerfectField E := inferInstance
-  haveI : Algebra.EssFiniteType E FE :=
+  have := hfin
+  have : PerfectField E := inferInstance
+  have : Algebra.EssFiniteType E FE :=
     essFiniteType_of_transcendental_of_finiteDimensional ht hfin
   let e : RatFunc E ≃ₐ[E] E⟮t⟯ := RatFunc.algEquivOfTranscendental t ht
-  letI : Algebra (RatFunc E) FE :=
+  let : Algebra (RatFunc E) FE :=
     ((algebraMap E⟮t⟯ FE).comp e.toAlgHom.toRingHom).toAlgebra
   have hsq : RingHom.comp (algebraMap (RatFunc E) FE)
         (e.symm.toRingEquiv : E⟮t⟯ →+* RatFunc E)
@@ -237,23 +236,23 @@ theorem residueTheorem_of_curve [IsAlgClosed E] [CharZero E] [IsCurveOver E FE]
     refine RingHom.ext fun a => ?_
     show algebraMap E⟮t⟯ FE (e (e.symm a)) = algebraMap E⟮t⟯ FE a
     rw [e.apply_symm_apply]
-  haveI : IsScalarTower E (RatFunc E) FE :=
+  have : IsScalarTower E (RatFunc E) FE :=
     IsScalarTower.of_algebraMap_eq fun a => by
       show algebraMap E FE a = algebraMap E⟮t⟯ FE (e (algebraMap E (RatFunc E) a))
       rw [e.commutes, ← IsScalarTower.algebraMap_apply]
-  haveI : Module.Finite (RatFunc E) FE :=
+  have : Module.Finite (RatFunc E) FE :=
     Module.Finite.of_equiv_equiv e.symm.toRingEquiv (RingEquiv.refl FE) hsq
-  haveI : Algebra.IsIntegral (RatFunc E) FE := Algebra.IsIntegral.of_finite _ _
-  haveI : CharZero (RatFunc E) :=
+  have : Algebra.IsIntegral (RatFunc E) FE := Algebra.IsIntegral.of_finite _ _
+  have : CharZero (RatFunc E) :=
     charZero_of_injective_algebraMap (algebraMap E (RatFunc E)).injective
-  haveI : PerfectField (RatFunc E) := PerfectField.ofCharZero
-  haveI : Algebra.IsSeparable (RatFunc E) FE := Algebra.IsSeparable.of_integral _ _
-  haveI : IsCurveOver E (RatFunc E) := isCurveOver_ratFunc E
-  haveI : Algebra.EssFiniteType E (RatFunc E) := by
-    haveI : Algebra.EssFiniteType E[X] (RatFunc E) :=
+  have : PerfectField (RatFunc E) := PerfectField.ofCharZero
+  have : Algebra.IsSeparable (RatFunc E) FE := Algebra.IsSeparable.of_integral _ _
+  have : IsCurveOver E (RatFunc E) := isCurveOver_ratFunc E
+  have : Algebra.EssFiniteType E (RatFunc E) := by
+    have : Algebra.EssFiniteType E[X] (RatFunc E) :=
       Algebra.EssFiniteType.of_isLocalization (RatFunc E) (nonZeroDivisors E[X])
     exact Algebra.EssFiniteType.comp E E[X] (RatFunc E)
-  haveI : ∀ v : Place E (RatFunc E), v.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : ∀ v : Place E (RatFunc E), v.DCoordGenerates := dCoordGenerates_of_isCurveOver
   intro hPD ω hω f
   exact residueTheorem_of_isAlgClosed hω f
 
@@ -285,17 +284,17 @@ theorem main
     ∑ P ∈ S, (P.ord g) • Differential.pullbackAlong (y P) ω = 0 := by
   classical
 
-  haveI : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
-  haveI : PerfectField E := inferInstance
+  have : CharZero E := charZero_of_injective_algebraMap (algebraMap K E).injective
+  have : PerfectField E := inferInstance
   obtain ⟨x, hx, hxfin⟩ := hfg
-  haveI := hxfin
+  have := hxfin
   obtain ⟨t, ht, htfin⟩ := hfgE
-  haveI : Algebra.EssFiniteType E FE :=
+  have : Algebra.EssFiniteType E FE :=
     essFiniteType_of_transcendental_of_finiteDimensional ht htfin
-  haveI hDC : ∀ w : Place E FE, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
-  haveI : HasCanonicalDivisor (K := E) (F := FE) := hasCanonicalDivisor_of_isCurveOver
-  haveI hK : HasCanonicalLocalResidueK E FE := hasCanonicalLocalResidueK E FE
-  letI : HasCanonicalLocalResidueKStar E FE :=
+  have hDC : ∀ w : Place E FE, w.DCoordGenerates := dCoordGenerates_of_isCurveOver
+  have : HasCanonicalDivisor (K := E) (F := FE) := hasCanonicalDivisor_of_isCurveOver
+  have hK : HasCanonicalLocalResidueK E FE := hasCanonicalLocalResidueK E FE
+  let : HasCanonicalLocalResidueKStar E FE :=
     ⟨fun v => (HasCanonicalLocalResidueK.exists_data v).some⟩
 
   obtain ⟨a, hωa⟩ : ∃ a : F, ω = a • D K F x := by

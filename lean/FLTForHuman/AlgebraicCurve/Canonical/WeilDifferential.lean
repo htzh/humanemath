@@ -76,7 +76,6 @@ set_option autoImplicit false
 -- The pin's `Generic` section carries four instances at once and each lemma uses a subset; the
 -- statements' binder lists are the pin's verbatim, so the unused ones are kept rather than omitted
 -- (7 declarations, all in that section).  Measured: disabling it here silences exactly those.
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -143,41 +142,47 @@ section Generic
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalDivisor (K := K) (F := F)]
   [∀ v : Place K F, v.DCoordGenerates] [Nontrivial Ω[F⁄K]]
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem canonicalDivisorOf_nonneg_of_mem_regularDifferentials {ω : Ω[F⁄K]} (hω0 : ω ≠ 0)
     (hω : ω ∈ regularDifferentials K F) : 0 ≤ canonicalDivisorOf hω0 := by
   refine Finsupp.le_def.mpr fun v => ?_
-  rw [Finsupp.coe_zero, Pi.zero_apply]
+  rw [FunLike.coe_zero, Pi.zero_apply]
   have hreg : v.IsRegularAt ((1 : F) • ω) := by
     rw [one_smul]; exact hω v
   have h := (v.isRegularAt_smul_iff_ord (h := (1 : F)) hω0 one_ne_zero).mp hreg
   simpa [v.ord_one] using h
 
+omit [HasCanonicalLocalResidueKStar K F] in
 theorem mem_regularDifferentials_of_canonicalDivisorOf_nonneg {ω : Ω[F⁄K]} (hω0 : ω ≠ 0)
     (h : 0 ≤ canonicalDivisorOf hω0) : ω ∈ regularDifferentials K F := by
   intro v
   have hv : 0 ≤ v.ord (1 : F) + canonicalDivisorOf hω0 v := by
     have := Finsupp.le_def.mp h v
-    simpa [Finsupp.coe_zero, Pi.zero_apply] using this
+    simpa [FunLike.coe_zero, Pi.zero_apply] using this
   have hreg : v.IsRegularAt ((1 : F) • ω) :=
     (v.isRegularAt_smul_iff_ord (h := (1 : F)) hω0 one_ne_zero).mpr hv
   rw [one_smul] at hreg
   exact hreg
 
+omit [HasCanonicalDivisor (K := K) (F := F)] in
 theorem kaehlerResidueTerm_add_left_s2 (ω η : Ω[F⁄K]) (α : Place K F → F) (v : Place K F) :
     kaehlerResidueTerm (ω + η) α v = kaehlerResidueTerm ω α v + kaehlerResidueTerm η α v := by
   unfold kaehlerResidueTerm
   rw [v.differentialCoeff_add_s2, mul_add, map_add, map_add]
 
+omit [HasCanonicalDivisor (K := K) (F := F)] in
 theorem kaehlerResidueTerm_smul_left_s2 (c : K) (ω : Ω[F⁄K]) (α : Place K F → F) (v : Place K F) :
     kaehlerResidueTerm (c • ω) α v = c * kaehlerResidueTerm ω α v := by
   unfold kaehlerResidueTerm
   rw [v.differentialCoeff_smul_algebraMap_s2, mul_left_comm, ← Algebra.smul_def, map_smul, map_smul,
     smul_eq_mul]
 
+omit [HasCanonicalDivisor (K := K) (F := F)] in
 theorem kaehlerResidueTerm_zero_left_s2 (α : Place K F → F) (v : Place K F) :
     kaehlerResidueTerm (0 : Ω[F⁄K]) α v = 0 :=
   kaehlerResidueTerm_eq_zero_of_ord_nonneg (Or.inl (by rw [v.differentialCoeff_zero, mul_zero]))
 
+omit [HasCanonicalDivisor (K := K) (F := F)] in
 theorem kaehlerResidueTerm_fsmul_left (f : F) (ω : Ω[F⁄K]) (α : Place K F → F) (v : Place K F) :
     kaehlerResidueTerm (f • ω) α v = kaehlerResidueTerm ω (mulAdele K f α) v := by
   unfold kaehlerResidueTerm
@@ -185,6 +190,7 @@ theorem kaehlerResidueTerm_fsmul_left (f : F) (ω : Ω[F⁄K]) (α : Place K F �
 
 variable [HasPrincipalDivisors K F]
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerResidueTerm_support_finite_of_adeleSpace' (ω : Ω[F⁄K]) (α : adeleSpace K F) :
     (Function.support (kaehlerResidueTerm ω (α : Place K F → F))).Finite := by
   rcases eq_or_ne ω 0 with rfl | hω
@@ -208,16 +214,20 @@ noncomputable def kaehlerToWeil (ω : Ω[F⁄K]) : Module.Dual K (adeleSpace K F
     rw [Submodule.coe_smul, Pi.smul_apply, Algebra.smul_def, mul_assoc,
       ← Algebra.smul_def, map_smul, map_smul]
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerToWeil_apply (ω : Ω[F⁄K]) (α : adeleSpace K F) :
     kaehlerToWeil ω α = ∑ᶠ v, kaehlerResidueTerm ω (α : Place K F → F) v := rfl
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerToWeil_eq_weilOfKaehler {ω : Ω[F⁄K]} (hω : ω ≠ 0) :
     kaehlerToWeil ω = weilOfKaehler K F hω :=
   LinearMap.ext fun _ => rfl
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerToWeil_zero : kaehlerToWeil (0 : Ω[F⁄K]) = (0 : Module.Dual K (adeleSpace K F)) :=
   LinearMap.ext fun _α => finsum_eq_zero_of_forall_eq_zero fun v => kaehlerResidueTerm_zero_left_s2 _ v
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerToWeil_add (ω η : Ω[F⁄K]) :
     kaehlerToWeil (ω + η) = (kaehlerToWeil ω + kaehlerToWeil η : Module.Dual K (adeleSpace K F)) := by
   refine LinearMap.ext fun α => ?_
@@ -226,6 +236,7 @@ theorem kaehlerToWeil_add (ω η : Ω[F⁄K]) :
       (kaehlerResidueTerm_support_finite_of_adeleSpace' η α)]
   exact finsum_congr fun v => kaehlerResidueTerm_add_left_s2 ω η _ v
 
+omit [HasPrincipalDivisors K F] in
 theorem kaehlerToWeil_smul (c : K) (ω : Ω[F⁄K]) :
     kaehlerToWeil (c • ω) = (c • kaehlerToWeil ω : Module.Dual K (adeleSpace K F)) := by
   refine LinearMap.ext fun α => ?_

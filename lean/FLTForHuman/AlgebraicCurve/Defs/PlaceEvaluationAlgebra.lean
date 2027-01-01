@@ -141,7 +141,7 @@ theorem evalFun_natCast_smul_divisor (f : F) (D : Divisor K F) (n : ℕ) :
         fun v _ => zpow_zero _,
     evalFun_def, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun v _ => ?_
-  rw [Finsupp.smul_apply, smul_eq_mul, mul_comm ((n : ℤ)) (D v), zpow_mul, zpow_natCast]
+  rw [smul_apply, smul_eq_mul, mul_comm ((n : ℤ)) (D v), zpow_mul, zpow_natCast]
 
 theorem evalFun_zsmul_divisor (f : F) (D : Divisor K F) (n : ℤ) :
     evalFun f (n • D) = evalFun f D ^ n := by
@@ -149,7 +149,7 @@ theorem evalFun_zsmul_divisor (f : F) (D : Divisor K F) (n : ℤ) :
       Finsupp.prod_of_support_subset _ Finsupp.support_smul _ fun v _ => zpow_zero _,
     evalFun_def, ← Finset.prod_zpow]
   refine Finset.prod_congr rfl fun v _ => ?_
-  rw [Finsupp.smul_apply, smul_eq_mul, mul_comm n (D v), zpow_mul]
+  rw [smul_apply, smul_eq_mul, mul_comm n (D v), zpow_mul]
 
 theorem evalFun_zpow_left_of_ord_eq_zero {f : F} (hf : f ≠ 0) {D : Divisor K F} (n : ℤ)
     (hrat : ∀ v ∈ D.support, Place.IsRational v)

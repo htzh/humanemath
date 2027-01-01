@@ -65,7 +65,6 @@ public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
 set_option autoImplicit false
 
 -- The pin's `haveI` instance walls are transcribed literally.
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -89,16 +88,16 @@ theorem exists_ell_nsmul_eq_of_isAlgClosed_of_transcendental
       (ell (N • D) : ℤ) = N * Divisor.degree D + 1 - genusFF K F := by
   classical
 
-  haveI hICO : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
+  have hICO : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
   have hC : ConstantsAreBase K F := constantsAreBase_of_isAlgClosed_of_transcendental x hx
-  haveI hEFT : Algebra.EssFiniteType K F :=
+  have hEFT : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hx inferInstance
   have hell0 : ell (0 : Divisor K F) = 1 := ell_zero_eq_one_of_constantsAreBase hC
   refine ⟨hell0, ?_⟩
 
   obtain ⟨hNon, hFD, γ, D₀, hRGA⟩ := stichtenothGenusExists_of_isCurveOver hC
-  haveI : Nonempty (Place K F) := hNon
-  haveI : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hFD
+  have : Nonempty (Place K F) := hNon
+  have : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hFD
 
   have hidx0 : (indexOfSpecialty (0 : Divisor K F) : ℤ)
       = (ell (0 : Divisor K F) : ℤ) - (Divisor.degree (0 : Divisor K F) + 1 - γ) :=
@@ -170,10 +169,10 @@ theorem degree_poleDivisor_eq_finrank_adjoin_of_isAlgClosed_of_transcendental
     [FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F]
     (D : Divisor K F) (hD : ∀ v : Place K F, D v = max 0 (-v.ord x)) :
     Divisor.degree D = (Module.finrank (IntermediateField.adjoin K ({x} : Set F)) F : ℤ) := by
-  haveI : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
+  have : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
   have hcab : ConstantsAreBase K F := constantsAreBase_of_isAlgClosed_of_transcendental x hx
   have hℓ0 : ell (0 : Divisor K F) = 1 := ell_zero_eq_one_of_constantsAreBase hcab
-  haveI : FiniteDimensional K (LSpace (0 : Divisor K F)) :=
+  have : FiniteDimensional K (LSpace (0 : Divisor K F)) :=
     FiniteDimensional.of_finrank_eq_succ (n := 0) hℓ0
   exact Divisor.degree_eq_finrank_adjoin_of_eq_max_neg_ord x hx D hD
 
@@ -190,10 +189,10 @@ theorem fd_lSpace_nsmul_poleDivisor
     [FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F]
     (D : Divisor K F) (hD : ∀ v : Place K F, D v = max 0 (-v.ord x)) :
     ∀ M : ℕ, FiniteDimensional K ↥(LSpace (M • D)) := by
-  haveI : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
+  have : IsCurveOver K F := isCurveOver_of_isAlgClosed_of_transcendental x hx
   have hell0 : ell (0 : Divisor K F) = 1 :=
     (exists_ell_nsmul_eq_of_isAlgClosed_of_transcendental x hx D hD).1
-  haveI : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) :=
+  have : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) :=
     FiniteDimensional.of_finrank_eq_succ (n := 0) hell0
   exact fun M => finiteDimensional_lSpace (M • D)
 
@@ -305,8 +304,8 @@ theorem exists_finset_sum_neg_ord_eq_finrank_of_isAlgClosed
     ∃ S : Finset (Place k F), (∀ P, P ∈ S ↔ P.ord x < 0) ∧
       ∑ P ∈ S, (-P.ord x) = (Module.finrank (IntermediateField.adjoin k ({x} : Set F)) F : ℤ) := by
   classical
-  haveI := hfin
-  haveI : IsCurveOver k F := isCurveOver_of_isAlgClosed_of_transcendental x hx
+  have := hfin
+  have : IsCurveOver k F := isCurveOver_of_isAlgClosed_of_transcendental x hx
   obtain ⟨D, hD⟩ := exists_poleDivisor_of_transcendental x hx
   refine ⟨D.support, fun P => ?_, ?_⟩
   · rw [Finsupp.mem_support_iff, hD P]
@@ -337,7 +336,7 @@ private theorem constantsAreBase {K F : Type*} [Field K] [Field F] [Algebra K F]
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     ConstantsAreBase K F := by
   obtain ⟨x, hxt, hxfd⟩ := hfg
-  haveI := hxfd
+  have := hxfd
   exact constantsAreBase_of_isAlgClosed_of_transcendental x hxt
 
 /-- **The genus does not drop under an algebraically closed constant extension.**  Statement from
@@ -360,14 +359,14 @@ theorem le_genusFF_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
 
   obtain ⟨x, hxt, hxfd⟩ := id hfg
   obtain ⟨x', hxt', hxfd'⟩ := id hfg'
-  haveI : Algebra.EssFiniteType K F :=
+  have : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt hxfd
-  haveI : Algebra.EssFiniteType K' F' :=
+  have : Algebra.EssFiniteType K' F' :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt' hxfd'
   have hCAB : ConstantsAreBase K F := constantsAreBase hfg
   have hCAB' : ConstantsAreBase K' F' := constantsAreBase hfg'
-  haveI : HasPrincipalDivisors K F := IsCurveOver.hasPrincipalDivisors
-  haveI : HasPrincipalDivisors K' F' := IsCurveOver.hasPrincipalDivisors
+  have : HasPrincipalDivisors K F := IsCurveOver.hasPrincipalDivisors
+  have : HasPrincipalDivisors K' F' := IsCurveOver.hasPrincipalDivisors
 
   obtain ⟨γ, hγ⟩ := exists_genus_riemannIndex_of_isCurveOver (K := K) (F := F) hCAB
   obtain ⟨γ', hγ'⟩ := exists_genus_riemannIndex_of_isCurveOver (K := K') (F := F') hCAB'
@@ -385,8 +384,8 @@ theorem le_genusFF_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
     unfold genusFF; push_cast at h0 ⊢; linarith
 
   obtain ⟨hne, hfd0, γ₀, D₀, hD₀⟩ := stichtenothGenusExists_of_isCurveOver (K := K) (F := F) hCAB
-  haveI : Nonempty (Place K F) := hne
-  haveI : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hfd0
+  have : Nonempty (Place K F) := hne
+  have : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hfd0
   have hi0 : indexOfSpecialty D₀ = 0 := indexOfSpecialty_eq_zero_of_genusReached hD₀
   have hkey : Divisor.degree D₀ - (ell D₀ : ℤ) = γ - 1 := by
     have := (hγ D₀).2; rw [hi0] at this; push_cast at this; linarith
@@ -405,8 +404,8 @@ theorem le_genusFF_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
       ∀ v : Place K F, v'.toValuationSubring.comap (algebraMap F F') ≠ v.toValuationSubring := by
     intro v' hnv v hcomap
     exact hnv v ((hlift_uniq v v' hcomap).symm)
-  haveI : ∀ v : Place K F, Module.Finite K v.ResidueField := fun v => IsCurveOver.finiteResidue v
-  haveI : ∀ v' : Place K' F', Module.Finite K' v'.ResidueField :=
+  have : ∀ v : Place K F, Module.Finite K v.ResidueField := fun v => IsCurveOver.finiteResidue v
+  have : ∀ v' : Place K' F', Module.Finite K' v'.ResidueField :=
     fun v' => IsCurveOver.finiteResidue v'
 
   set D₀' : Divisor K' F' := Finsupp.mapDomain lift D₀ with hD₀'def
@@ -419,7 +418,7 @@ theorem le_genusFF_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
       show ((lift v).deg : ℤ) = 1 from by
         exact_mod_cast Place.deg_eq_one_of_isAlgClosed_of_finite (lift v),
       show ((v.deg : ℤ)) = 1 from by exact_mod_cast Place.deg_eq_one_of_isAlgClosed_of_finite v]
-  haveI : FiniteDimensional K ↥(riemannRochSpace D₀) := hD₀.finite
+  have : FiniteDimensional K ↥(riemannRochSpace D₀) := hD₀.finite
   have hellEq : ell (K := K') D₀' = ell (K := K) D₀ := by
     rw [hD₀'def]
     exact ell_mapDomain_eq_of_constantFieldExtension_of_isAlgClosed K F K' F' hfg hfg' hgen
@@ -453,14 +452,14 @@ theorem genusFF_le_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
 
   obtain ⟨x, hxt, hxfd⟩ := id hfg
   obtain ⟨x', hxt', hxfd'⟩ := id hfg'
-  haveI : Algebra.EssFiniteType K F :=
+  have : Algebra.EssFiniteType K F :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt hxfd
-  haveI : Algebra.EssFiniteType K' F' :=
+  have : Algebra.EssFiniteType K' F' :=
     essFiniteType_of_transcendental_of_finiteDimensional hxt' hxfd'
   have hCAB : ConstantsAreBase K F := constantsAreBase hfg
   have hCAB' : ConstantsAreBase K' F' := constantsAreBase hfg'
-  haveI : HasPrincipalDivisors K F := IsCurveOver.hasPrincipalDivisors
-  haveI : HasPrincipalDivisors K' F' := IsCurveOver.hasPrincipalDivisors
+  have : HasPrincipalDivisors K F := IsCurveOver.hasPrincipalDivisors
+  have : HasPrincipalDivisors K' F' := IsCurveOver.hasPrincipalDivisors
 
   obtain ⟨γ, hγ⟩ := exists_genus_riemannIndex_of_isCurveOver (K := K) (F := F) hCAB
   obtain ⟨γ', hγ'⟩ := exists_genus_riemannIndex_of_isCurveOver (K := K') (F := F') hCAB'
@@ -487,8 +486,8 @@ theorem genusFF_le_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
   have hlift_new : ∀ v' : Place K' F', (∀ v, lift v ≠ v') →
       ∀ v : Place K F, v'.toValuationSubring.comap (algebraMap F F') ≠ v.toValuationSubring :=
     fun v' hnv v hcomap => hnv v ((hlift_uniq v v' hcomap).symm)
-  haveI : ∀ v : Place K F, Module.Finite K v.ResidueField := fun v => IsCurveOver.finiteResidue v
-  haveI : ∀ v' : Place K' F', Module.Finite K' v'.ResidueField :=
+  have : ∀ v : Place K F, Module.Finite K v.ResidueField := fun v => IsCurveOver.finiteResidue v
+  have : ∀ v' : Place K' F', Module.Finite K' v'.ResidueField :=
     fun v' => IsCurveOver.finiteResidue v'
 
   obtain ⟨D, hiD'⟩ :=
@@ -507,8 +506,8 @@ theorem genusFF_le_of_constantFieldExtension_of_isAlgClosed (K F K' F' : Type*)
       show ((v.deg : ℤ)) = 1 from by exact_mod_cast Place.deg_eq_one_of_isAlgClosed_of_finite v]
 
   obtain ⟨hne, hfd0, γ₀, D₀, hD₀⟩ := stichtenothGenusExists_of_isCurveOver (K := K) (F := F) hCAB
-  haveI : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hfd0
-  haveI hfdD : FiniteDimensional K ↥(riemannRochSpace D) := finiteDimensional_lSpace D
+  have : FiniteDimensional K ↥(LSpace (0 : Divisor K F)) := hfd0
+  have hfdD : FiniteDimensional K ↥(riemannRochSpace D) := finiteDimensional_lSpace D
   have hellEq : ell (K := K') D' = ell (K := K) D := by
     rw [hD'def]
     exact ell_mapDomain_eq_of_constantFieldExtension_of_isAlgClosed K F K' F' hfg hfg' hgen

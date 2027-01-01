@@ -43,7 +43,7 @@
     the leftover `end` is dropped (FR-0172).
   * `haveI`/`letI` whose goal is a proposition become `have`/`let` (12 sites, by the drift list's
     numbering: 99, 386, 417, 429, 488, 517, 880, 883, 920, 1131, 1156, 1158); `zero_le'` →
-    `zero_le` (4: 212, 591, 652, 974), `if_pos` / `if_neg` → `ite_eq_left` / `ite_eq_right`
+    `zero_le` (4: 212, 591, 652, 974), `ite_eq_left` / `ite_eq_right` → `ite_eq_left` / `ite_eq_right`
     (4: 750, 751, 757, 762), `Polynomial.finset_sum_coeff` → `Polynomial.finsetSum_coeff` (1: 825).
   * unused section variables: the instance-implicit ones are `omit`ted — `[Fintype ι] [Nonempty ι]`
     on `psi_mem_adjoin`, `[Fintype ι] [Nonempty ι] [FiniteDimensional …]` on the two `pi`-linearity
@@ -698,7 +698,7 @@ lemma linearIndependent_KK_of_piResidue_linearIndependent [IsAlgClosed L]
   have hg0τ₀ : g τ₀ ≠ 0 := by
     intro h0
     have hle := hτ₀max τ (Finset.mem_univ τ)
-    rw [h0, map_zero, le_zero_iff, map_eq_zero] at hle
+    rw [h0, map_zero, nonpos_iff_eq_zero, map_eq_zero] at hle
     exact hgτ hle
   have hratio : ∀ σ, g σ * (g τ₀)⁻¹ ∈ W := fun σ => by
     rw [← W.valuation_le_one_iff, ← div_eq_mul_inv, map_div₀]

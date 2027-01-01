@@ -480,7 +480,7 @@ theorem ord_placeInfty_eq_zero_of_intDegree_eq_zero {f : RatFunc K} (hf : f ≠ 
     (h : f.intDegree = 0) : (p1PlaceInfty K).ord f = 0 := by
   rw [(p1PlaceInfty K).ord_eq_zero_iff_adicValuation_eq_one hf,
     ← (inftyValuation_isEquiv_adicValuation K).eq_one_iff_eq_one,
-    RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_nonzero K hf, h]
+    RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_ne_zero K hf, h]
   rfl
 
 theorem ord_placeInfty_eq_intDegree_mul {f : RatFunc K} (hf : f ≠ 0) :

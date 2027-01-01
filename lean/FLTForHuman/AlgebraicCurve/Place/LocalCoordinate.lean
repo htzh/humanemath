@@ -168,7 +168,7 @@ private theorem exists_analytic_root {h : ℂ → ℂ} {z₀ : ℂ} (hh : Analyt
       rw [hw0]; exact isOpen_slitPlane.mem_nhds one_mem_slitPlane
     filter_upwards [hev] with z hz
     have hwz : w z = h z / h z₀ := rfl
-    rw [mul_pow, hc₀e, ← exp_nat_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 he),
+    rw [mul_pow, hc₀e, ← Complex.exp_natCast_mul, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 he),
       exp_log (slitPlane_ne_zero hz), hwz]
     field_simp
 
@@ -239,7 +239,7 @@ theorem AlgebraicCurve.exists_localCoordinate_evalAt_eq_pow
     refine h.congr_deriv ?_
     simp
   have hζ₀s : HasStrictDerivAt ζ₀ (k z₀) z₀ :=
-    (hζ₀a.contDiffAt (n := ω)).hasStrictDerivAt' hζ₀d (by simp)
+    (hζ₀a.contDiffAt (n := ω)).hasStrictDerivAt hζ₀d (by simp)
   have hζ₀0 : ζ₀ z₀ = 0 := by simp [hζ₀]
 
   set Φ : OpenPartialHomeomorph ℂ ℂ :=

@@ -17,8 +17,6 @@ public import FLTForHuman.RiemannSurface.PlanarWeyl
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -72,6 +70,7 @@ lemma localFunctional_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X
   simpa [localFunctional] using
     CechDolbeaultLocal.localFunctionalVecCech_annihilates_dbar 𝒟 i lam φ hφ hφc hφs
 
+omit [T2Space X] in
 /-- A smooth compactly supported test function whose topological support lies in a bounded
 chart target is compactly supported. -/
 lemma hasCompactSupport_of_tsupport_subset_chartTarget (𝒟 : ChartDiskCover X)
@@ -164,6 +163,7 @@ local notation "ct" => CechDolbeaultLocal.chartTransition
 local notation "cTgt" => CechDolbeaultLocal.chartTarget
 local notation "cOvl" => CechDolbeaultLocal.chartOverlap
 
+omit [T2Space X] in
 lemma rawCoeff_apply_of_mem (𝒟 : ChartDiskCover X) (k l : Fin 𝒟.n) (f : ℂ → ℂ) {z : ℂ}
     (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center l)).target)
     (hx : (extChartAt 𝓘(ℂ) (𝒟.center l)).symm z ∈
@@ -172,16 +172,18 @@ lemma rawCoeff_apply_of_mem (𝒟 : ChartDiskCover X) (k l : Fin 𝒟.n) (f : �
       f (ct 𝒟 l k z) * starRingEnd ℂ (deriv (ct 𝒟 l k) z) := by
   classical
   unfold CechDolbeaultLocal.rawCoeff
-  rw [if_pos ⟨hz, hx⟩]
+  rw [ite_eq_left ⟨hz, hx⟩]
 
+omit [T2Space X] in
 lemma rawCoeff_apply_of_notMem_source (𝒟 : ChartDiskCover X) (k l : Fin 𝒟.n) (f : ℂ → ℂ)
     {z : ℂ} (hx : (extChartAt 𝓘(ℂ) (𝒟.center l)).symm z ∉
       (extChartAt 𝓘(ℂ) (𝒟.center k)).source) :
     CechDolbeaultLocal.rawCoeff 𝒟 k l f z = 0 := by
   classical
   unfold CechDolbeaultLocal.rawCoeff
-  rw [if_neg (fun h => hx h.2)]
+  rw [ite_eq_right (fun h => hx h.2)]
 
+omit [T2Space X] in
 lemma chartCoeff_apply_of_mem_chartTarget (𝒟 : ChartDiskCover X) (k l : Fin 𝒟.n)
     (f : ℂ → ℂ) {z : ℂ} (hz : z ∈ cTgt 𝒟 l) :
     CechDolbeaultLocal.chartCoeff 𝒟 k l f z =
@@ -189,6 +191,7 @@ lemma chartCoeff_apply_of_mem_chartTarget (𝒟 : ChartDiskCover X) (k l : Fin �
   unfold CechDolbeaultLocal.chartCoeff
   rw [CechDolbeaultLocal.cutoff_eq_one_on_chartTarget 𝒟 l hz, one_mul]
 
+omit [T2Space X] in
 lemma chartCoeff_chartCoeff_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (g : LocalData 𝒟 i) (hgsupp : tsupport g.toFun ⊆ cOvl 𝒟 i j)
     (l : Fin 𝒟.n) {z : ℂ} (hz : z ∈ cTgt 𝒟 l) :
@@ -224,12 +227,11 @@ lemma chartCoeff_chartCoeff_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
             by_contra hnot
             exact hraw_ne (by
               unfold CechDolbeaultLocal.rawCoeff
-              rw [if_neg hnot])
+              rw [ite_eq_right hnot])
           have hval := rawCoeff_apply_of_mem 𝒟 i j g.toFun hbr.1 hbr.2
           rw [hval] at hraw_ne
           have hprod := mul_ne_zero_iff.mp hraw_ne
           have hτ : ct 𝒟 j i (ej x) = ei x := by
-            change CechDolbeaultLocal.chartTransition 𝒟 j i (ej x) = ei x
             simp only [CechDolbeaultLocal.chartTransition]
             rw [ej.left_inv hxj]
           rw [hτ] at hprod
@@ -254,7 +256,6 @@ lemma chartCoeff_chartCoeff_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
               have hxback : ej.symm (ej x) = x := ej.left_inv hxj
               rwa [hxback])
           have hτ : ct 𝒟 j i (ej x) = ei x := by
-            change CechDolbeaultLocal.chartTransition 𝒟 j i (ej x) = ei x
             simp only [CechDolbeaultLocal.chartTransition]
             rw [ej.left_inv hxj]
           rwa [hτ] at h
@@ -309,17 +310,18 @@ lemma chartCoeff_chartCoeff_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
             by_contra hnot
             exact hraw_ne (by
               unfold CechDolbeaultLocal.rawCoeff
-              rw [if_neg hnot])
+              rw [ite_eq_right hnot])
           have hxback : ej.symm (ej x) = x := ej.left_inv hxj
           rw [hxback] at hbr
           exact hxi hbr.2
         · exact hraw_ne (by
             unfold CechDolbeaultLocal.rawCoeff
-            rw [if_neg (fun h => hbr1 h.1)])
+            rw [ite_eq_right (fun h => hbr1 h.1)])
       rw [hg'0, zero_mul]
     · rw [rawCoeff_apply_of_notMem_source 𝒟 j l
         (CechDolbeaultLocal.chartCoeff 𝒟 i j g.toFun) hxj]
 
+omit [T2Space X] in
 lemma chartCoeff_tsupport_subset_chartTarget_of_support_overlap (𝒟 : ChartDiskCover X)
     (i j : Fin 𝒟.n) (g : LocalData 𝒟 i) (hgsupp : tsupport g.toFun ⊆ cOvl 𝒟 i j) :
     tsupport (CechDolbeaultLocal.chartCoeff 𝒟 i j g.toFun) ⊆ cTgt 𝒟 j := by
@@ -356,14 +358,13 @@ lemma chartCoeff_tsupport_subset_chartTarget_of_support_overlap (𝒟 : ChartDis
       by_contra hnot
       exact hraw_ne (by
         unfold CechDolbeaultLocal.rawCoeff
-        rw [if_neg hnot])
+        rw [ite_eq_right hnot])
     have hval := rawCoeff_apply_of_mem 𝒟 i j g.toFun hcond.1 hcond.2
     rw [hval] at hraw_ne
     have hgz : g.toFun (ct 𝒟 j i w) ≠ 0 := (mul_ne_zero_iff.mp hraw_ne).1
     let x := ej.symm w
     have hxK : x ∈ K := by
       refine ⟨ct 𝒟 j i w, subset_tsupport g.toFun hgz, ?_⟩
-      change ei.symm (ct 𝒟 j i w) = x
       have hzc : ct 𝒟 j i w = ei x := rfl
       rw [hzc, ei.left_inv hcond.2]
     refine ⟨x, hxK, ?_⟩
@@ -384,6 +385,7 @@ noncomputable def chartCoeffData (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (chartCoeffData 𝒟 i j g hgsupp).toFun =
       CechDolbeaultLocal.chartCoeff 𝒟 i j g.toFun := rfl
 
+omit [T2Space X] in
 private lemma ofPlanar_apply_value (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source)
     (g : BddHol (chartImage p U)) (x : U) :
@@ -489,7 +491,7 @@ lemma diffLocalSolutionBddHol_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     rw [← CechDolbeaultLocal.chartImage_innerDisk_eq_chartTarget]
     exact hz
   change (if z ∈ cTgt 𝒟 l then _ else 0) = _
-  rw [if_pos hz']
+  rw [ite_eq_left hz']
 
 noncomputable def diffLocalSolutionBddHolo (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (g : LocalData 𝒟 i) (hgsupp : tsupport g.toFun ⊆ cOvl 𝒟 i j) (l : Fin 𝒟.n) :
@@ -556,6 +558,7 @@ lemma localClass_eq_chartCoeffData (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
 
 section OverlapComparison
 
+omit [T2Space X] in
 lemma chartTransition_image_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     ct 𝒟 i j '' cOvl 𝒟 i j = cOvl 𝒟 j i := by
   classical
@@ -589,6 +592,7 @@ lemma chartTransition_image_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin �
       rw [ei.left_inv hxsrc_i]
       exact ej.right_inv hwTj
 
+omit [T2Space X] in
 lemma chartTransition_injOn_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     Set.InjOn (ct 𝒟 i j) (cOvl 𝒟 i j) := by
   classical
@@ -653,7 +657,7 @@ lemma chartCoeffData_tsupport_subset_image_overlap (𝒟 : ChartDiskCover X)
       by_contra hnot
       exact hraw_ne (by
         unfold CechDolbeaultLocal.rawCoeff
-        rw [if_neg hnot])
+        rw [ite_eq_right hnot])
     have hval := rawCoeff_apply_of_mem 𝒟 i j g.toFun hcond.1 hcond.2
     rw [hval] at hraw_ne
     have hgz : g.toFun (ct 𝒟 j i w) ≠ 0 := (mul_ne_zero_iff.mp hraw_ne).1
@@ -709,11 +713,13 @@ lemma chartCoeffData_apply_chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 
   have hraw := rawCoeff_apply_of_mem 𝒟 i j g.toFun hzT hcond2
   rw [hraw, hτji, hstar_inv, div_eq_mul_inv]
 
+omit [T2Space X] in
 lemma chartTransition_analyticAt_overlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     {w : ℂ} (hw : w ∈ cOvl 𝒟 i j) :
     AnalyticAt ℂ (ct 𝒟 i j) w :=
   CechDolbeaultLocal.analyticAt_chartTransition i j hw
 
+omit [T2Space X] in
 lemma chartTransition_deriv_ne_zero_overlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     {w : ℂ} (hw : w ∈ cOvl 𝒟 i j) :
     deriv (ct 𝒟 i j) w ≠ 0 :=
@@ -746,6 +752,7 @@ private lemma abs_det_fderiv_complex (f : ℂ → ℂ) {x : ℂ} (hf : Different
   rw [hfd.fderiv, det_smul_one_complex, Complex.normSq_eq_norm_sq]
   exact abs_of_nonneg (sq_nonneg _)
 
+omit [T2Space X] in
 /-- Change of variables along a chart transition, with the Jacobian weight. -/
 lemma integral_chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) (φ : ℂ → ℂ)
     (hφ : tsupport φ ⊆ ct 𝒟 i j '' cOvl 𝒟 i j) :
@@ -1175,6 +1182,7 @@ open AlgebraicCurve
 
 variable [CompactSpace X] [ConnectedSpace X]
 
+omit [CompactSpace X] [ConnectedSpace X] [T2Space X] in
 private lemma sd_deriv_chartTransition_aux_ne_zero (P Q : X) {w : ℂ}
     (hw : w ∈ (extChartAt 𝓘(ℂ) Q).target)
     (hx : (extChartAt 𝓘(ℂ) Q).symm w ∈ (extChartAt 𝓘(ℂ) P).source) :
@@ -1213,6 +1221,7 @@ private lemma sd_deriv_chartTransition_aux_ne_zero (P Q : X) {w : ℂ}
   rw [h0, mul_zero] at hone
   exact zero_ne_one hone
 
+omit [CompactSpace X] [ConnectedSpace X] in
 private lemma sd_ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (η : HoloOneForm 𝒟) {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j)
@@ -1235,7 +1244,7 @@ private lemma sd_ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
   simp only [ratioCoeff]
   rw [hh, hg]
   by_cases h0 : algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) = 0
-  · simp [h0, hj_eq h0]
+  · simp [h0]
   · have hprod : algDifferentialCoeff 𝒟 c₀ t j (chartTransition 𝒟 i j z) * d ≠ 0 :=
       mul_ne_zero h0 hd
     field_simp [h0, hprod]
@@ -1269,8 +1278,8 @@ private lemma sd_ratioTotal_eventuallyEq_chart (𝒟 : ChartDiskCover X) (c₀ t
   let Poles : Set X := {R : X | orderAt R t < 0}
   have hfin : Poles.Finite := MeroField.finite_poles t
   have hno_other : ∀ᶠ z in 𝓝 (ctr P), Q z ∉ Poles \ {P} := by
-    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.diff_subset
-    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_diff]))
+    have hfin' : (Poles \ {P}).Finite := hfin.subset Set.sdiff_subset
+    exact hcontQ.eventually (hfin'.isClosed.isOpen_compl.mem_nhds (by simp [Set.mem_sdiff]))
   have hQ_not_pole : ∀ᶠ z in 𝓝[≠] (ctr P), (0 : WithTop ℤ) ≤ orderAt (Q z) t := by
     filter_upwards [hno_other.filter_mono nhdsWithin_le_nhds, hQ_ne] with z hnz hne
     have hnot : Q z ∉ Poles := by
@@ -1505,17 +1514,17 @@ theorem finiteDimensional_holoOneForm (𝒟 : ChartDiskCover X) :
     have hsub : Φ (η - ξ) = 0 := by rw [map_sub, h, sub_self]
     have h0 : η - ξ = 0 := hker (η - ξ) hsub
     exact sub_eq_zero.mp h0
-  haveI : Nonempty (Place ℂ (MeroField X)) :=
+  have : Nonempty (Place ℂ (MeroField X)) :=
     ⟨placeAt (Classical.arbitrary X)⟩
   have hpair : FunctionFieldRiemannRoch ℂ (MeroField X) ∧
       ConstantsAreBase ℂ (MeroField X) :=
     riemannRoch_and_constantsAreBase (K := ℂ) (F := MeroField X)
-  haveI hL0 : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ (MeroField X))) := by
+  have hL0 : FiniteDimensional ℂ (LSpace (0 : Divisor ℂ (MeroField X))) := by
     have h : LSpace (0 : Divisor ℂ (MeroField X)) =
         LinearMap.range (Algebra.linearMap ℂ (MeroField X)) := hpair.2
     rw [h]
     infer_instance
-  haveI hfinK : FiniteDimensional ℂ (riemannRochSpace K) :=
+  have hfinK : FiniteDimensional ℂ (riemannRochSpace K) :=
     AlgebraicCurve.finiteDimensional_lSpace (K := ℂ) (F := MeroField X) K
   exact FiniteDimensional.of_injective Φ hinj
 
@@ -1541,12 +1550,12 @@ theorem finrank_cechH1_le_genus (𝒟 : ChartDiskCover X) :
           (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) ≤
       AlgebraicCurve.genus ℂ (MeroField X) := by
   classical
-  haveI : FiniteDimensional ℂ
+  have : FiniteDimensional ℂ
       (RiemannSurface.Sheaf.CechH1
         (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) :=
     RiemannSurface.CechBound.finiteDimensional_cechH1_holomorphic 𝒟
-  haveI : FiniteDimensional ℂ (HoloOneForm 𝒟) := finiteDimensional_holoOneForm 𝒟
-  haveI : FiniteDimensional ℂ
+  have : FiniteDimensional ℂ (HoloOneForm 𝒟) := finiteDimensional_holoOneForm 𝒟
+  have : FiniteDimensional ℂ
       (Module.Dual ℂ (RiemannSurface.Sheaf.CechH1
         (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)) :=
     inferInstance
@@ -1595,8 +1604,8 @@ theorem finrank_holoOneForm_eq_genus (𝒟 : ChartDiskCover X) :
     Module.finrank ℂ (HoloOneForm 𝒟) =
       AlgebraicCurve.genus ℂ (MeroField X) := by
   classical
-  haveI : FiniteDimensional ℂ (HoloOneForm 𝒟) := finiteDimensional_holoOneForm 𝒟
-  haveI : FiniteDimensional ℂ
+  have : FiniteDimensional ℂ (HoloOneForm 𝒟) := finiteDimensional_holoOneForm 𝒟
+  have : FiniteDimensional ℂ
       (RiemannSurface.Sheaf.CechH1
         (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover) :=
     RiemannSurface.CechBound.finiteDimensional_cechH1_holomorphic 𝒟
@@ -1627,7 +1636,7 @@ theorem finrank_holoOneForm_eq_genus (𝒟 : ChartDiskCover X) :
       _ = AlgebraicCurve.genus ℂ (MeroField X) := analyticGenus_eq_genus (X := X)
   have hlow : AlgebraicCurve.genus ℂ (MeroField X) ≤
       Module.finrank ℂ (HoloOneForm 𝒟) := by
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (Module.Dual ℂ (RiemannSurface.Sheaf.CechH1
           (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover)) :=
       inferInstance

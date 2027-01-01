@@ -44,7 +44,6 @@ set_option autoImplicit false
 -- The `RatFunc.inftyValuation` API needs `DecidableEq (RatFunc K)` in v4.34; the
 -- `classical`-provided instance is installed as a local instance in the proofs.
 -- The pin's `haveI` walls are kept literal (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -67,8 +66,8 @@ theorem eq_ofHeightOneSpectrum_or_eq_placeInfty {K : Type*} [Field K]
     (∃ w : IsDedekindDomain.HeightOneSpectrum (Polynomial K),
         v = Place.ofHeightOneSpectrum w) ∨
       v = placeInfty K := by
-  haveI := v.adicValuation_isRankOneDiscrete
-  haveI := v.adicValuation_isTrivialOn
+  have := v.adicValuation_isRankOneDiscrete
+  have := v.adicValuation_isTrivialOn
   rcases (RatFunc.valuation_isEquiv_infty_or_adic (v := v.adicValuation)).or with h | h
   · refine Or.inr (Place.ext ?_)
     rw [placeInfty_toValuationSubring]
@@ -125,8 +124,8 @@ theorem toValuationSubring_eq_of_forall_ne_ofHeightOneSpectrum {K : Type*} [Fiel
     (hv : ∀ w : IsDedekindDomain.HeightOneSpectrum (Polynomial K),
       v ≠ Place.ofHeightOneSpectrum w) :
     v.toValuationSubring = (RatFunc.inftyValuation K).valuationSubring := by
-  haveI := v.adicValuation_isRankOneDiscrete
-  haveI := v.adicValuation_isTrivialOn
+  have := v.adicValuation_isRankOneDiscrete
+  have := v.adicValuation_isTrivialOn
   rcases (RatFunc.valuation_isEquiv_infty_or_adic (v := v.adicValuation)).or with h | h
   · exact v.adicValuation_valuationSubring.symm.trans
       ((Valuation.isEquiv_iff_valuationSubring _ _).mp h)
@@ -213,7 +212,7 @@ theorem ord_eq_neg_intDegree_of_forall_ne_ofHeightOneSpectrum {K : Type*} [Field
     exact (exp_neg (1 : ℤ)).symm
   rw [v.ord_eq_neg_log_of_valuationSubring_eq (RatFunc.inftyValuation K)
       (toValuationSubring_eq_of_forall_ne_ofHeightOneSpectrum v hv).symm hπ hf,
-    RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_nonzero K hf, log_exp]
+    RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_ne_zero K hf, log_exp]
 
 /-! ## The residue-field computation at infinity (`deg = 1`) -/
 
@@ -227,7 +226,7 @@ private theorem exists_sub_algebraMap_intDegree_neg {K : Type*} [Field K]
   rcases eq_or_ne x 0 with rfl | hx0
   · exact ⟨0, Or.inl (by simp)⟩
   have hdeg : x.intDegree ≤ 0 := by
-    rw [RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_nonzero K hx0,
+    rw [RatFunc.inftyValuation_apply, RatFunc.inftyValuation_of_ne_zero K hx0,
       show (1 : ℤᵐ⁰) = exp 0 from rfl, exp_le_exp] at hx
     exact hx
   have hnum0 : x.num ≠ 0 := RatFunc.num_ne_zero hx0
@@ -326,7 +325,7 @@ private theorem single_add_single_apply_eq_ord {K : Type*} [Field K]
         + Finsupp.single vinf (-(p.natDegree : ℤ))) v
       = v.ord (algebraMap (Polynomial K) (RatFunc K) p) := by
   have hp0 : p ≠ 0 := hp.ne_zero
-  rw [Finsupp.add_apply]
+  rw [add_apply]
   by_cases hfin : ∃ w : IsDedekindDomain.HeightOneSpectrum (Polynomial K),
       v = Place.ofHeightOneSpectrum w
   · obtain ⟨w, rfl⟩ := hfin
@@ -406,7 +405,7 @@ theorem degree_eq_zero_of_forall_eq_ord_algebraMap {K : Type*} [Field K] (q : Po
     have hDa : ∀ v : Place K (RatFunc K),
         (D - Dp) v = v.ord (algebraMap K[X] (RatFunc K) a) := by
       intro v
-      rw [Finsupp.sub_apply, hD v, hDp v, map_mul, v.ord_mul hp' ha']
+      rw [sub_apply, hD v, hDp v, map_mul, v.ord_mul hp' ha']
       ring
     have hdeg_p : Divisor.degree Dp = 0 :=
       degree_single_add_single hvinf hp.irreducible
@@ -435,7 +434,7 @@ theorem degree_eq_zero_of_forall_eq_ord {K : Type*} [Field K] {f : RatFunc K}
     have hsplit : ∀ v : Place K (RatFunc K),
         (D + Dden) v = v.ord (algebraMap K[X] (RatFunc K) f.num) := by
       intro v
-      rw [Finsupp.add_apply, hD v, hDden v]
+      rw [add_apply, hD v, hDden v]
       have hmul : f * algebraMap K[X] (RatFunc K) f.denom
           = algebraMap K[X] (RatFunc K) f.num :=
         ((div_eq_iff hdenF).mp f.num_div_denom).symm

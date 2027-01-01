@@ -39,8 +39,6 @@ public import FLTForHuman.RiemannSurface.Weierstrass
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.style.haveILetI false
 
 open scoped Manifold ContDiff Topology
 open TopologicalSpace Filter
@@ -116,6 +114,7 @@ one over an algebraically closed base). -/
 noncomputable def analyticDegree (D : AnalyticDivisor X) : ℤ :=
   ∑ P ∈ D.support, D P
 
+omit [TopologicalSpace X] [ChartedSpace ℂ X] [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] [CompactSpace X] in
 lemma analyticDegree_eq_sum (D : AnalyticDivisor X) :
     analyticDegree D = ∑ P ∈ D.support, D P := rfl
 
@@ -197,6 +196,7 @@ section RepNear
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [CompactSpace X]
 
+omit [T2Space X] [ConnectedSpace X] [CompactSpace X] in
 /-- Analyticity of a transition map between two canonical charts. -/
 private lemma analyticAt_transition_local (P Q : X) {w : ℂ}
     (hw : w ∈ (φ Q).target)
@@ -210,6 +210,7 @@ private lemma analyticAt_transition_local (P Q : X) {w : ℂ}
       (extChartAt_source_mem_nhds' hx)
   exact (hcd.contDiffAt hsrc).analyticAt
 
+omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ConnectedSpace X] [CompactSpace X] in
 /-- Chart readings at two points agree through the chart transition. -/
 private lemma rd_eq_comp_local {g : X → ℂ} {P Q : X} {w : ℂ}
     (h : (φ Q).symm w ∈ (φ P).source) :
@@ -249,6 +250,7 @@ lemma meromorphicAt_eventually_analyticAt_off_center {H : ℂ → ℂ} {c : ℂ}
           rw [zpow_neg, zpow_natCast]
     _ = H w := by rw [inv_mul_cancel_left₀ (pow_ne_zero n hwc)]
 
+omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Near a point, the analytic value of a meromorphic class agrees with the pointwise value
 of any representative. -/
 lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
@@ -661,7 +663,7 @@ theorem algebraicGenus_le_analyticGenus :
       exact hQS (by simp [Sset, hQP])
     rw [Finset.mem_coe, Finsupp.mem_support_iff] at hQ
     apply hQ
-    rw [Finsupp.add_apply, Finsupp.smul_apply, pointDivisor_apply_of_ne hQP,
+    rw [add_apply, smul_apply, pointDivisor_apply_of_ne hQP,
       smul_zero]
     simp
   have hfinH1 : ∀ n : ℕ, FiniteDimensional ℂ
@@ -673,7 +675,7 @@ theorem algebraicGenus_le_analyticGenus :
       rw [hzero]
       exact finiteDimensional_cechH1_ODZero (X := X) 𝒟
     | succ n ih =>
-      haveI := ih
+      have := ih
       have h := finiteDimensional_cechH1_add_point (X := X)
         (n • pointDivisor P) P 𝒰 (hSes n) hZero
       have hsucc : (n + 1) • pointDivisor P =
@@ -689,17 +691,17 @@ theorem algebraicGenus_le_analyticGenus :
         - (Module.finrank ℂ (CechH1 (analyticODSheaf ((n + 1) • pointDivisor P)) 𝒰) : ℤ)
         = 1 := by
     intro n
-    haveI : FiniteDimensional ℂ (CechH0 (analyticODSheaf (n • pointDivisor P)) 𝒰) :=
+    have : FiniteDimensional ℂ (CechH0 (analyticODSheaf (n • pointDivisor P)) 𝒰) :=
       finiteDimensional_cechH0_of_ODSection_top (X := X) _ 𝒰
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (CechH0 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) :=
       finiteDimensional_cechH0_of_ODSection_top (X := X) _ 𝒰
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (CechH0 (skyscraperSheaf (X := X) P) 𝒰) :=
       finiteDimensional_cechH0_skyscraper (X := X) (𝒰 := 𝒰) P
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (CechH1 (analyticODSheaf (n • pointDivisor P)) 𝒰) := hfinH1 n
-    haveI : FiniteDimensional ℂ
+    have : FiniteDimensional ℂ
         (CechH1 (analyticODSheaf (n • pointDivisor P + pointDivisor P)) 𝒰) := by
       have hsucc : n • pointDivisor P + pointDivisor P =
           (n + 1) • pointDivisor P := (AddMonoid.nsmul_succ n (pointDivisor P)).symm
@@ -828,6 +830,7 @@ section AnalyticGenusComparison
 
 variable [T2Space X] [IsManifold 𝓘(ℂ) ω X] [ConnectedSpace X] [CompactSpace X]
 
+omit [ConnectedSpace X] in
 /-- `analyticGenus X` is the dimension of `Ȟ¹(O_X)` on the fixed chart-disk cover. -/
 lemma analyticGenus_eq_finrank_cechH1_ODZero :
     analyticGenus (X := X) = Module.finrank ℂ

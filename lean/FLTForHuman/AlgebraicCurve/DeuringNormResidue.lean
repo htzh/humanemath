@@ -757,7 +757,6 @@ end Reduction
 
 end DeuringNormResidue
 
-set_option linter.unusedVariables false in
 open DeuringNormResidue in
 
 private theorem solution
@@ -778,10 +777,9 @@ private theorem solution
     (hO : ∀ c : E, algebraMap E FE c ∈ O ↔ c ∈ A)
     (hker : RingHom.ker ρ = IsLocalRing.maximalIdeal O)
     (hρ : ∀ f : F, ∃ h : algebraMap F FE f ∈ O, ρ ⟨algebraMap F FE f, h⟩ = f)
-    (g : O) (hg : ρ g ≠ 0) :
+    (g : O) (_hg : ρ g ≠ 0) :
     ∃ h : algebraMap (RatFunc E) FE (Algebra.norm (RatFunc E) (g : FE)) ∈ O,
       ρ ⟨_, h⟩ = algebraMap (RatFunc K) F (Algebra.norm (RatFunc K) (ρ g)) := by
-  clear hg
   exact residue_norm_eq_norm_residue A hKA hArat O ρ hO hker hρ hX hfg hfgE hgen g
 
 /-- The residue of a norm is the norm of the residue, for a retraction `ρ : O →+* F` of

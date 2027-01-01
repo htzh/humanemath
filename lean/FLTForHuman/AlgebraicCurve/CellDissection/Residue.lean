@@ -101,7 +101,7 @@ private theorem γ_ne_segment {p : ℂ} (hp : ‖p - c‖ < r (arg (p - c))) {t 
   · have hn : r φ = t * ‖p - c‖ := by
       rw [← CellPeriods.norm_γ_sub_c (c := c) hpos φ, h1, norm_mul, Complex.norm_of_nonneg ht0]
     have ha : r (arg (p - c)) = r φ := by
-      rw [← CellPeriods.r_arg_γ (c := c) hper hpos φ, h1, arg_real_mul _ ht0']
+      rw [← CellPeriods.r_arg_γ (c := c) hper hpos φ, h1, Complex.arg_ofReal_mul ht0' _]
     have : t * ‖p - c‖ ≤ ‖p - c‖ := by
       calc t * ‖p - c‖ ≤ 1 * ‖p - c‖ := by gcongr
         _ = ‖p - c‖ := one_mul _

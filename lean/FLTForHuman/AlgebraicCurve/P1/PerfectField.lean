@@ -106,7 +106,7 @@ theorem exists_divisor_smul_dX_of_perfectField {c : RatFunc K} (hc : c ≠ 0) :
     HasPrincipalDivisors.exists_divisor (K := K) (F := RatFunc K) c hc
   refine ⟨Dc + Finsupp.single (p1PlaceInfty K) (-2), fun v => ?_, ?_⟩
   ·
-    rw [Finsupp.add_apply, hDc v,
+    rw [add_apply, hDc v,
       v.ordDifferential_smul hc (v.differentialCoeff_ne_zero (dX_ne_zero K))]
     rcases eq_or_ne v (p1PlaceInfty K) with rfl | hne
     · rw [ordDifferential_dX_placeInfty_of_perfectField K, Finsupp.single_eq_same]
@@ -175,16 +175,16 @@ set_option maxHeartbeats 1600000
 noncomputable section
 
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 open AlgebraicCurve
 
-namespace MilneAvAg9bRd13T2CoordIndepChar3
+namespace CoordinateIndependence
 
 
 
-end MilneAvAg9bRd13T2CoordIndepChar3
-end ModularCurve
+end CoordinateIndependence
+end AlgebraicCurve
 end
 end
 end

@@ -5,7 +5,7 @@ engine, after FLT's `P2M/Sol/S_AlgebraicCurve_tateTraceCompat_of_isSeparable.lea
 (<https://github.com/anthropics/fermats-last-theorem/blob/aa2d8b3/P2M/Sol/S_AlgebraicCurve_tateTraceCompat_of_isSeparable.lean>).
 
 This is set 3.3d's theory module.  It discharges the Tate atom
-`ModularCurve.Tate.TateTraceCompat` (the trace of the sandwiched
+`AlgebraicCurve.Tate.TateTraceCompat` (the trace of the sandwiched
 commutator is independent of the idempotent projector with a fixed range) via the
 pin's route: the trace-cyclic identities on `finrankTrace`, the projector-independence
 computation `tateCommRestrict_diff`, the block decomposition along an integral basis,
@@ -48,7 +48,6 @@ public import Mathlib.Analysis.Normed.Group.Ultra
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
 
 open LinearMap Submodule IsLocalRing IsDedekindDomain WithZero Multiplicative
 open AlgebraicCurve AlgebraicCurve.Place
@@ -66,12 +65,11 @@ section
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section FinrankTrace
@@ -92,7 +90,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 end TateFactoring
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -607,10 +605,10 @@ variable (K F)
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 
-end ModularCurve
+end AlgebraicCurve
 
 namespace AlgebraicCurve
 
@@ -618,9 +616,9 @@ variable (K F : Type*) [Field K] [Field F] [Algebra K F]
 
 end AlgebraicCurve
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -660,7 +658,6 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
@@ -728,12 +725,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section PoleWindow
@@ -743,7 +739,7 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] (u : Place K L)
 
 end PoleWindow
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -789,12 +785,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section Bridge
 
@@ -807,7 +802,7 @@ local notation "𝔪_W" => w.heightOneSpectrum.completionIdeal F
 
 end Bridge
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -817,12 +812,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section PoleWindowShift
@@ -832,7 +826,7 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] (u : Place K L)
 
 end PoleWindowShift
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -843,12 +837,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section AgreementReduce
@@ -879,7 +872,7 @@ theorem tateCommRestrict_single_term
 
 end AgreementReduce
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -891,12 +884,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section DeltaLemmas
@@ -1014,7 +1006,7 @@ theorem tateCommRestrict_diff
 
 end DiffComputation
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1026,12 +1018,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section DVRQuotDischarge
@@ -1042,7 +1033,7 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] (u : Place K L)
 
 end DVRQuotDischarge
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1053,12 +1044,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section DVRCotangentDischarge
@@ -1067,7 +1057,7 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] (u : Place K L)
 
 end DVRCotangentDischarge
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1078,14 +1068,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section DeltaQuotFactor
@@ -1113,13 +1100,13 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] (u : Place K L)
 variable (pA' : u.adicCompletion →ₗ[K] u.adicCompletion)
 
 def TateCommFiniteGen : Prop :=
-  ∀ (h : SameRangeIdemProjectors (tateProj u) pA') (fh gh : u.adicCompletion),
+  ∀ (_h : SameRangeIdemProjectors (tateProj u) pA') (fh gh : u.adicCompletion),
     FiniteDimensional K
       (LinearMap.range (tateCommRestrict pA' (lmulK u fh) (lmulK u gh)))
 
 end DiffTraceZero
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1131,14 +1118,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section KerInf
@@ -1266,7 +1250,7 @@ theorem commFiniteGen :
 
 end Discharge
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1277,14 +1261,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 
@@ -1307,10 +1288,10 @@ theorem finrankTrace_conj (e : M ≃ₗ[K] N) (φ : M →ₗ[K] M)
 
   have hgf : ((e : M →ₗ[K] N) ∘ₗ φ) ∘ₗ (e.symm : N →ₗ[K] M) = e.conj φ := by
     apply LinearMap.ext; intro x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.conj_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.conj_apply]
   have hfg : (e.symm : N →ₗ[K] M) ∘ₗ ((e : M →ₗ[K] N) ∘ₗ φ) = φ := by
     apply LinearMap.ext; intro x
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   have : FiniteDimensional K
       (LinearMap.range (((e : M →ₗ[K] N) ∘ₗ φ) ∘ₗ (e.symm : N →ₗ[K] M))) := by
     rw [hgf, range_conj_eq_map]
@@ -1451,7 +1432,7 @@ theorem projectorIndep : TateProjectorIndep K L := by
     have hΨv : (Ψ a : u.adicCompletion) = tateComm pA' (lmulK u fh) (lmulK u gh)
         (a : u.adicCompletion) := by
       show ((e.conj Ψ') a : u.adicCompletion) = _
-      simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe]
+      simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
 
       have he_coe : ∀ (x : LinearMap.range pA'), ((e x : LinearMap.range (tateProj u)) :
           u.adicCompletion) = (x : u.adicCompletion) := fun x => rfl
@@ -1485,7 +1466,7 @@ theorem projectorIndep : TateProjectorIndep K L := by
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1497,14 +1478,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section DualAmbient
@@ -1678,7 +1656,7 @@ variable [Algebra.IsIntegral E F]
 def TateTraceCompatBlockSum (hfinF : TateCommFinite K F)
     (hfinE : TateCommFinite K E) : Prop :=
   ∀ [HasPrincipalDivisors K E] [HasPrincipalDivisors K F] [FiniteDimensional E F]
-    (v : Place K E) (w : Place K F) (hw : w ∈ v.fiber F) (g : F),
+    (v : Place K E) (w : Place K F) (_hw : w ∈ v.fiber F) (g : F),
     haveI := hfinF w (algebraMap F w.adicCompletion g)
       (algebraMap F w.adicCompletion (algebraMap E F v.uniformizer))
     let b := Module.finBasis (w.restrict E).adicCompletion w.adicCompletion
@@ -1701,6 +1679,7 @@ variable {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
 variable [Algebra.IsIntegral E F]
 variable [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E]
 
+omit [HasCanonicalLocalResidueKStar K F] [HasCanonicalLocalResidueKStar K E] in
 theorem traceCompat_of_blockSum
     (hfinF : TateCommFinite K F) (hfinE : TateCommFinite K E)
     (hBS : TateTraceCompatBlockSum K F E hfinF hfinE) :
@@ -1743,7 +1722,7 @@ theorem traceCompat_of_blockSum
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1754,14 +1733,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section ConjNaturality
@@ -1773,7 +1749,7 @@ theorem tateCommDual_conj (e : M ≃ₗ[K] N) (pA φ ψ : M →ₗ[K] M) :
     e.conj (tateCommDual pA φ ψ) = tateCommDual (e.conj pA) (e.conj φ) (e.conj ψ) := by
   apply LinearMap.ext; intro x
   simp only [LinearEquiv.conj_apply, tateCommDual_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, map_sub, LinearEquiv.symm_apply_apply]
+    LinearEquiv.coe_toLinearMap, map_sub, LinearEquiv.symm_apply_apply]
 
 end ConjNaturality
 
@@ -1940,7 +1916,7 @@ scoped instance instIsScalarTowerKVhatWhat (w : Place K F) :
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -1951,14 +1927,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section Freeness
@@ -2029,7 +2002,7 @@ def integralProdProj : w.adicCompletion →ₗ[K] w.adicCompletion :=
 theorem integralProdProj_idem (y : w.adicCompletion) :
     integralProdProj w D (integralProdProj w D y) = integralProdProj w D y := by
   unfold integralProdProj
-  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+  simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
     LinearEquiv.symm_apply_apply]
   rw [prodTateProj_idem]
 
@@ -2045,7 +2018,7 @@ theorem range_integralProdProj :
       have hipp : integralProdProj w D z
           = D.basis.equivFun.symm (prodTateProj (w.restrict E) _ (D.basis.equivFun z)) := by
         unfold integralProdProj
-        simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+        simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
           LinearEquiv.symm_symm, integralBasisEquivFunK, LinearEquiv.restrictScalars_apply,
           LinearEquiv.restrictScalars_symm_apply]
       rw [hipp, ← Module.Basis.equivFun_apply, LinearEquiv.apply_symm_apply,
@@ -2057,7 +2030,7 @@ theorem range_integralProdProj :
 
     have hrepr := (D.mem_integers_iff y).mp ((mem_adicIntegersKSubmod_iff w y).mp hy)
     unfold integralProdProj
-    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_symm]
     rw [show prodTateProj (w.restrict E) _ ((integralBasisEquivFunK w D) y)
       = (integralBasisEquivFunK w D) y from ?_]
@@ -2089,7 +2062,7 @@ theorem integralBasisEquivFunK_conj_lmulK_algebraMap (w : Place K F) [FiniteDime
               (algebraMap F w.adicCompletion g))) := by
   apply LinearMap.ext; intro x; funext i
   rw [matMulLin_apply, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
   show D.basis.equivFun (algebraMap F w.adicCompletion g * (D.basis.equivFun.symm x)) i
     = ∑ j, (LinearMap.toMatrix D.basis D.basis
         (Algebra.lmul (w.restrict E).adicCompletion w.adicCompletion
@@ -2110,7 +2083,7 @@ theorem integralBasisEquivFunK_conj_lmulK_scalar (w : Place K F) [FiniteDimensio
       = scalarLin (w.restrict E) (algebraMap E (w.restrict E).adicCompletion e) := by
   apply LinearMap.ext; intro x; funext i
   rw [scalarLin_apply, LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply,
-    LinearEquiv.coe_coe, LinearEquiv.coe_coe]
+    LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
   show D.basis.equivFun (algebraMap F w.adicCompletion (algebraMap E F e)
       * (D.basis.equivFun.symm x)) i
     = algebraMap E (w.restrict E).adicCompletion e * x i
@@ -2172,8 +2145,8 @@ theorem blockSum_of_integralBasisCompat
   have hPconj : eD.conj pI = P := by
     apply LinearMap.ext; intro x
     simp only [heD, hpI, integralProdProj, hP, LinearEquiv.conj_apply, LinearMap.comp_apply,
-      LinearEquiv.coe_coe, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply,
-      LinearEquiv.symm_apply_apply]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.symm_symm, LinearEquiv.apply_symm_apply,
+      ]
     rfl
   have hTCDconj : eD.conj (tateCommDual pI (lmulK w (algebraMap F W₀ g)) (lmulK w ghF))
       = tateCommDual P (matMulLin (w.restrict E) M') (scalarLin (w.restrict E) πv) := by
@@ -2273,7 +2246,7 @@ theorem traceCompat_of_integralBasisCompat
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -2284,14 +2257,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section Construct
@@ -2384,7 +2354,7 @@ variable [Algebra.IsIntegral E F]
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -2395,12 +2365,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
 section FiberAlgebra
 
@@ -2438,6 +2407,7 @@ def semilocalComponent (v : Place K E) (w' : v.fiber F) :
   Algebra.TensorProduct.lift (Algebra.ofId v.adicCompletion w'.1.adicCompletion)
     (IsScalarTower.toAlgHom E F w'.1.adicCompletion) (fun _ _ => Commute.all _ _)
 
+omit [HasPrincipalDivisors K E] in
 @[scoped simp]
 theorem semilocalComponent_tmul (v : Place K E) (w' : v.fiber F)
     (c : v.adicCompletion) (g : F) :
@@ -2467,6 +2437,7 @@ variable {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
 variable [Algebra.IsIntegral E F] [HasPrincipalDivisors K E] [HasPrincipalDivisors K F]
 variable [FiniteDimensional E F]
 
+omit [HasPrincipalDivisors K E] [HasPrincipalDivisors K F] [FiniteDimensional E F] in
 theorem completionLinearCombination_surjective
     (w' : Place K F) {ι : Type*} [Fintype ι] (b : Module.Basis ι E F) :
     Function.Surjective (completionLinearCombination E w' b) := by
@@ -2476,9 +2447,10 @@ theorem completionLinearCombination_surjective
       (WithZero (Multiplicative ℤ))
   rw [← Set.range_eq_univ, ← LinearMap.coe_range,
     ← (LinearMap.range (completionLinearCombination E w' b))
-        |>.closed_of_finiteDimensional.closure_eq]
+        |>.isClosed_of_finiteDimensional.closure_eq]
   exact (denseRange_completionLinearCombination E w' b).closure_range
 
+omit [HasPrincipalDivisors K E] in
 theorem semilocalComponent_surjective (v : Place K E) (w' : v.fiber F) :
     Function.Surjective (semilocalComponent F v w') := by
   rcases w' with ⟨w', hw'⟩
@@ -2527,7 +2499,7 @@ variable [Algebra.IsIntegral E F]
 
 end Headline
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -2537,14 +2509,13 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 
-open ModularCurve
+open AlgebraicCurve
 
 section IsSeparableLift
 
@@ -2571,7 +2542,6 @@ theorem isSeparable_algebraMap_fiberCompletion
   exact hmapsep.of_dvd (minpoly.dvd v.adicCompletion _ hroot)
 
 
-set_option linter.deprecated false in
 theorem isSeparable_fiberCompletion
     [HasPrincipalDivisors K E] [HasPrincipalDivisors K F]
     [FiniteDimensional E F] [Algebra.IsSeparable E F]
@@ -2583,8 +2553,7 @@ theorem isSeparable_fiberCompletion
     rw [Algebra.eq_top_iff]
     intro y
     obtain ⟨x, rfl⟩ := semilocalComponent_surjective v w' y
-    induction x using TensorProduct.induction_on with
-    | zero => simp only [_root_.map_zero]; exact zero_mem _
+    induction x using TensorProduct.inductionOn with
     | tmul c g =>
       rw [semilocalComponent_tmul, ← Algebra.smul_def]
       exact Subalgebra.smul_mem _ (Algebra.subset_adjoin (Set.mem_range_self g)) c
@@ -2639,7 +2608,7 @@ variable [Algebra.IsIntegral E F]
 
 end Headline
 
-end ModularCurve
+end AlgebraicCurve
 
 end
 end
@@ -2649,14 +2618,11 @@ end
 section
 section
 
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 
 noncomputable section
 
-namespace ModularCurve
+namespace AlgebraicCurve
 namespace Tate
 
 section IsSeparableLift
@@ -2665,7 +2631,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 variable {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F]
 variable [Algebra.IsIntegral E F]
 
-open ModularCurve in
+open AlgebraicCurve in
 theorem isSeparable_completion_of_global
     [HasPrincipalDivisors K E] [HasPrincipalDivisors K F]
     [FiniteDimensional E F] [Algebra.IsSeparable E F]
@@ -2712,7 +2678,7 @@ theorem traceCompat_of_isSeparable_global [Algebra.IsSeparable E F]
 
 end Headline
 
-end ModularCurve.Tate
+end AlgebraicCurve.Tate
 
 end
 
@@ -2720,6 +2686,6 @@ end
 
 end
 
-theorem AlgebraicCurve.tateTraceCompat_of_isSeparable {K F : Type*} [Field K] [Field F] [Algebra K F] {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F] [Algebra.IsIntegral E F] [Algebra.IsSeparable E F] [AlgebraicCurve.HasCanonicalLocalResidueKStar K F] [AlgebraicCurve.HasCanonicalLocalResidueKStar K E] [∀ w : AlgebraicCurve.Place K F, w.FiniteResidue] [∀ v : AlgebraicCurve.Place K E, v.FiniteResidue] (hfinF : ModularCurve.Tate.TateCommFinite K F) (hfinE : ModularCurve.Tate.TateCommFinite K E) : ModularCurve.Tate.TateTraceCompat K F E hfinF hfinE :=
-  ModularCurve.Tate.traceCompat_of_isSeparable_global hfinF hfinE
+theorem AlgebraicCurve.tateTraceCompat_of_isSeparable {K F : Type*} [Field K] [Field F] [Algebra K F] {E : Type*} [Field E] [Algebra K E] [Algebra E F] [IsScalarTower K E F] [Algebra.IsIntegral E F] [Algebra.IsSeparable E F] [AlgebraicCurve.HasCanonicalLocalResidueKStar K F] [AlgebraicCurve.HasCanonicalLocalResidueKStar K E] [∀ w : AlgebraicCurve.Place K F, w.FiniteResidue] [∀ v : AlgebraicCurve.Place K E, v.FiniteResidue] (hfinF : AlgebraicCurve.Tate.TateCommFinite K F) (hfinE : AlgebraicCurve.Tate.TateCommFinite K E) : AlgebraicCurve.Tate.TateTraceCompat K F E hfinF hfinE :=
+  AlgebraicCurve.Tate.traceCompat_of_isSeparable_global hfinF hfinE
 

@@ -38,13 +38,15 @@ three pin-private ord helpers (pin 208/223/231) are the public port
 `Place.uniformizerSubring` (`Defs/CanonicalDivisor.lean`), so the pin statements
 land verbatim for the checker without a restatement.
 
-The pin's empty `section PerfectDischarge` and the three empty sections under
-`ModularCurve.Ldgr37Ch` (pin 29–93) contain no declarations and are omitted; the
+The pin's empty `section PerfectDischarge` and the empty completion-chapter
+sections (pin 29–93) contain no declarations and are omitted; the
 pin's `p2m_*`/`attribute [-instance]` scaffolding is dropped as usual.
 
-Part 2 of set 3.1b (3.1b-ii) appends the `ModularCurve.Lg37` layer, the
-Hensel/adic-completion engine (`Mp72a102T1/T2/T3`, `Mp72a103T2`,
-`ModularCurve.LocalResidueSection`), the `ModularCurve.LocalResiduePin` block
+Part 2 of set 3.1b (3.1b-ii) appends the `AlgebraicCurve.LocalCompletion` layer,
+the Hensel/adic-completion engine (`AlgebraicCurve.HenselianCompletion`,
+`AlgebraicCurve.ResidueHatAlgebraMap`, `AlgebraicCurve.AdicTaylorExpansion`,
+`AlgebraicCurve.TaylorCoefficientDepth`,
+`AlgebraicCurve.CompletionSectionConstruction`), the `AlgebraicCurve.LocalResidue` block
 (`aCoeff`/`resStar`/`canonicalLocalResidueDataKStar`) and the final
 unconditional `instHasCanonicalLocalResidueKStar`, together with its mathlib
 imports.
@@ -562,7 +564,7 @@ noncomputable section
 open IsDedekindDomain WithZero Module IsLocalRing Polynomial
 open scoped Polynomial
 
-namespace ModularCurve.Lg37
+namespace AlgebraicCurve.LocalCompletion
 
 open AlgebraicCurve
 
@@ -570,73 +572,73 @@ section CompletionCarrier
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-abbrev lg37_completion (v : Place K F) : Type _ :=
+abbrev localCompletion (v : Place K F) : Type _ :=
   AdicCompletion (IsLocalRing.maximalIdeal v.toValuationSubring) v.toValuationSubring
 
-def lg37_residueHat (v : Place K F) :
-    lg37_completion v →+* v.ResidueField :=
+def completionResidue (v : Place K F) :
+    localCompletion v →+* v.ResidueField :=
   (AdicCompletion.evalOneₐ (IsLocalRing.maximalIdeal v.toValuationSubring)).toRingHom
 
-theorem lg37_residueHat_algebraMap (v : Place K F) (x : v.toValuationSubring) :
-    lg37_residueHat v
-        (algebraMap v.toValuationSubring (lg37_completion v) x)
+theorem completionResidue_algebraMap (v : Place K F) (x : v.toValuationSubring) :
+    completionResidue v
+        (algebraMap v.toValuationSubring (localCompletion v) x)
       = IsLocalRing.residue v.toValuationSubring x := rfl
 
-structure Lg37CompletionSection (v : Place K F) where
+structure LocalCompletionSection (v : Place K F) where
 
-  lift : v.ResidueField →ₐ[K] lg37_completion v
+  lift : v.ResidueField →ₐ[K] localCompletion v
 
-  residueHat_lift : ∀ a, lg37_residueHat v (lift a) = a
+  residueHat_lift : ∀ a, completionResidue v (lift a) = a
 
 end CompletionCarrier
 
-end ModularCurve.Lg37
+end AlgebraicCurve.LocalCompletion
 
-namespace Mp72a102T1
+namespace AlgebraicCurve.HenselianCompletion
 
 open AlgebraicCurve
-open ModularCurve.Lg37
+open AlgebraicCurve.LocalCompletion
 
 section Engine
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-noncomputable abbrev mp72a102_t1_maximalIdealHat (v : Place K F) :
-    Ideal (lg37_completion v) :=
+noncomputable abbrev maximalIdealHat (v : Place K F) :
+    Ideal (localCompletion v) :=
   (IsLocalRing.maximalIdeal v.toValuationSubring).map
-    (algebraMap v.toValuationSubring (lg37_completion v))
+    (algebraMap v.toValuationSubring (localCompletion v))
 
-theorem mp72a102_t1_isScalarTower (v : Place K F) :
-    IsScalarTower K v.toValuationSubring (lg37_completion v) :=
+theorem isScalarTower (v : Place K F) :
+    IsScalarTower K v.toValuationSubring (localCompletion v) :=
   IsScalarTower.of_algebraMap_eq fun _ => rfl
 
-theorem mp72a102_t1_isAdicComplete_maximalIdealHat (v : Place K F) :
-    IsAdicComplete (mp72a102_t1_maximalIdealHat v) (lg37_completion v) :=
+theorem isAdicComplete_maximalIdealHat (v : Place K F) :
+    IsAdicComplete (maximalIdealHat v) (localCompletion v) :=
   (IsAdicComplete.map_algebraMap_iff (IsLocalRing.maximalIdeal v.toValuationSubring)
-      (lg37_completion v)).mpr
+      (localCompletion v)).mpr
     (AdicCompletion.isAdicComplete
       (IsPrincipalIdealRing.principal
         (IsLocalRing.maximalIdeal v.toValuationSubring)).fg)
 
-theorem mp72a102_t1_henselianRing_completion (v : Place K F) :
-    HenselianRing (lg37_completion v) (mp72a102_t1_maximalIdealHat v) :=
-  letI := mp72a102_t1_isAdicComplete_maximalIdealHat v
-  IsAdicComplete.henselianRing (lg37_completion v) (mp72a102_t1_maximalIdealHat v)
+theorem henselianRing_completion (v : Place K F) :
+    HenselianRing (localCompletion v) (maximalIdealHat v) :=
+  letI := isAdicComplete_maximalIdealHat v
+  IsAdicComplete.henselianRing (localCompletion v) (maximalIdealHat v)
 
-theorem mp72a102_t1_maximalIdealHat_le_ker_residueHat (v : Place K F) :
-    mp72a102_t1_maximalIdealHat v ≤ RingHom.ker (lg37_residueHat v) :=
+theorem maximalIdealHat_le_ker_residueHat (v : Place K F) :
+    maximalIdealHat v ≤ RingHom.ker (completionResidue v) :=
   Ideal.map_le_iff_le_comap.mpr fun s hs => by
-    rw [Ideal.mem_comap, RingHom.mem_ker, lg37_residueHat_algebraMap]
+    rw [Ideal.mem_comap, RingHom.mem_ker, completionResidue_algebraMap]
     exact (IsLocalRing.residue_eq_zero_iff s).mpr hs
 
-theorem mp72a102_t1_exists_completion_root_of_residue_root
+theorem exists_completion_root_of_residue_root
     (v : Place K F) {p : K[X]} (hpmon : p.Monic) (hpsep : p.Separable)
     {rbar : v.ResidueField} (hrbar : Polynomial.aeval rbar p = 0) :
-    ∃ α : lg37_completion v,
-      Polynomial.aeval α p = 0 ∧ lg37_residueHat v α = rbar := by
+    ∃ α : localCompletion v,
+      Polynomial.aeval α p = 0 ∧ completionResidue v α = rbar := by
   classical
-  have _htower : IsScalarTower K v.toValuationSubring (lg37_completion v) :=
-    mp72a102_t1_isScalarTower v
+  have _htower : IsScalarTower K v.toValuationSubring (localCompletion v) :=
+    isScalarTower v
 
   obtain ⟨a, ha⟩ := IsLocalRing.residue_surjective (R := v.toValuationSubring) rbar
 
@@ -649,105 +651,105 @@ theorem mp72a102_t1_exists_completion_root_of_residue_root
     rw [h1, hrbar]
 
   have hapIhat : Polynomial.aeval
-      (algebraMap v.toValuationSubring (lg37_completion v) a) p
-        ∈ mp72a102_t1_maximalIdealHat v := by
+      (algebraMap v.toValuationSubring (localCompletion v) a) p
+        ∈ maximalIdealHat v := by
     rw [Polynomial.aeval_algebraMap_apply]
     exact Ideal.mem_map_of_mem _ hapI
 
-  have hfeval : ∀ x : lg37_completion v,
-      (p.map (algebraMap K (lg37_completion v))).eval x = Polynomial.aeval x p :=
+  have hfeval : ∀ x : localCompletion v,
+      (p.map (algebraMap K (localCompletion v))).eval x = Polynomial.aeval x p :=
     fun x => by rw [Polynomial.eval_map, ← Polynomial.aeval_def]
   have hfderiv :
-      (p.map (algebraMap K (lg37_completion v))).derivative.eval
-          (algebraMap v.toValuationSubring (lg37_completion v) a)
+      (p.map (algebraMap K (localCompletion v))).derivative.eval
+          (algebraMap v.toValuationSubring (localCompletion v) a)
         = Polynomial.aeval
-            (algebraMap v.toValuationSubring (lg37_completion v) a)
+            (algebraMap v.toValuationSubring (localCompletion v) a)
             (Polynomial.derivative p) := by
     rw [Polynomial.derivative_map, Polynomial.eval_map, ← Polynomial.aeval_def]
 
   obtain ⟨u, w, huw⟩ := hpsep
-  have hunit : IsUnit (Ideal.Quotient.mk (mp72a102_t1_maximalIdealHat v)
-      ((p.map (algebraMap K (lg37_completion v))).derivative.eval
-        (algebraMap v.toValuationSubring (lg37_completion v) a))) := by
+  have hunit : IsUnit (Ideal.Quotient.mk (maximalIdealHat v)
+      ((p.map (algebraMap K (localCompletion v))).derivative.eval
+        (algebraMap v.toValuationSubring (localCompletion v) a))) := by
     rw [hfderiv]
-    set a₀ := algebraMap v.toValuationSubring (lg37_completion v) a
+    set a₀ := algebraMap v.toValuationSubring (localCompletion v) a
     have h1 : Polynomial.aeval a₀ u * Polynomial.aeval a₀ p
         + Polynomial.aeval a₀ w * Polynomial.aeval a₀ (Polynomial.derivative p)
         = 1 := by
       have h0 := congrArg (Polynomial.aeval (R := K) a₀) huw
       simpa only [map_add, map_mul, map_one] using h0
-    have h2 := congrArg (Ideal.Quotient.mk (mp72a102_t1_maximalIdealHat v)) h1
+    have h2 := congrArg (Ideal.Quotient.mk (maximalIdealHat v)) h1
     rw [map_add, map_mul, map_mul, map_one,
       Ideal.Quotient.eq_zero_iff_mem.mpr hapIhat, mul_zero, zero_add] at h2
     exact IsUnit.of_mul_eq_one _ ((mul_comm _ _).trans h2)
 
   obtain ⟨α, hαroot, hαnear⟩ :=
-    (mp72a102_t1_henselianRing_completion v).is_henselian
-      (p.map (algebraMap K (lg37_completion v))) (hpmon.map _)
-      (algebraMap v.toValuationSubring (lg37_completion v) a)
+    (henselianRing_completion v).is_henselian
+      (p.map (algebraMap K (localCompletion v))) (hpmon.map _)
+      (algebraMap v.toValuationSubring (localCompletion v) a)
       (by rw [hfeval]; exact hapIhat) hunit
   refine ⟨α, ?_, ?_⟩
   · rw [← hfeval]
     exact hαroot
   ·
-    have h0 : lg37_residueHat v
-        (α - algebraMap v.toValuationSubring (lg37_completion v) a) = 0 :=
-      RingHom.mem_ker.mp (mp72a102_t1_maximalIdealHat_le_ker_residueHat v hαnear)
-    have heq : lg37_residueHat v α
-        = lg37_residueHat v
-            (algebraMap v.toValuationSubring (lg37_completion v) a) := by
+    have h0 : completionResidue v
+        (α - algebraMap v.toValuationSubring (localCompletion v) a) = 0 :=
+      RingHom.mem_ker.mp (maximalIdealHat_le_ker_residueHat v hαnear)
+    have heq : completionResidue v α
+        = completionResidue v
+            (algebraMap v.toValuationSubring (localCompletion v) a) := by
       rwa [map_sub, sub_eq_zero] at h0
-    rw [heq, lg37_residueHat_algebraMap, ha]
+    rw [heq, completionResidue_algebraMap, ha]
 
 end Engine
 
-end Mp72a102T1
+end AlgebraicCurve.HenselianCompletion
 
-namespace ModularCurve.Mp72a102T3
+namespace AlgebraicCurve.AdicTaylorExpansion
 
-open AlgebraicCurve ModularCurve.Lg37
+open AlgebraicCurve AlgebraicCurve.LocalCompletion
 
 section General
 
 variable {R : Type*} [CommRing R] (I : Ideal R)
 
-theorem mp72a102_t3_evalₐ_zero_depth (z : AdicCompletion I R) :
+theorem evalₐ_zero_depth (z : AdicCompletion I R) :
     AdicCompletion.evalₐ I 0 z = 0 := by
   have : Subsingleton (R ⧸ (I ^ 0)) :=
     Ideal.Quotient.subsingleton_iff.mpr (by rw [pow_zero, Ideal.one_eq_top])
   exact Subsingleton.elim _ _
 
-theorem mp72a102_t3_evalₐ_algebraMap (n : ℕ) (r : R) :
+theorem evalₐ_algebraMap (n : ℕ) (r : R) :
     AdicCompletion.evalₐ I n (algebraMap R (AdicCompletion I R) r)
       = Ideal.Quotient.mk (I ^ n) r := by
   rw [AdicCompletion.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply,
     AdicCompletion.evalₐ_of]
 
-theorem mp72a102_t3_evalₐ_factor {m n : ℕ} (hmn : m ≤ n) (z : AdicCompletion I R) :
+theorem evalₐ_factor {m n : ℕ} (hmn : m ≤ n) (z : AdicCompletion I R) :
     Ideal.Quotient.factor (Ideal.pow_le_pow_right hmn) (AdicCompletion.evalₐ I n z)
       = AdicCompletion.evalₐ I m z := by
   obtain ⟨c, rfl⟩ := AdicCompletion.mk_surjective I R z
   rw [AdicCompletion.evalₐ_mk, AdicCompletion.evalₐ_mk, Ideal.Quotient.factor_mk]
   exact AdicCompletion.Ideal.mk_eq_mk I hmn c
 
-theorem mp72a102_t3_exists_rep_of_evalₐ_eq_zero {n : ℕ} {z : AdicCompletion I R}
+theorem exists_rep_of_evalₐ_eq_zero {n : ℕ} {z : AdicCompletion I R}
     (h : AdicCompletion.evalₐ I n z = 0) :
     ∃ w ∈ I ^ n, AdicCompletion.evalₐ I (n + 1) z = Ideal.Quotient.mk (I ^ (n + 1)) w := by
   obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I (n + 1) z)
   refine ⟨w, ?_, hw.symm⟩
-  have hfac := mp72a102_t3_evalₐ_factor I (Nat.le_succ n) z
+  have hfac := evalₐ_factor I (Nat.le_succ n) z
   rw [← hw, Ideal.Quotient.factor_mk, h] at hfac
   exact Ideal.Quotient.eq_zero_iff_mem.mp hfac
 
-theorem mp72a102_t3_evalₐ_succ_mul_eq_zero {n : ℕ} {r : R} (hr : r ∈ I)
+theorem evalₐ_succ_mul_eq_zero {n : ℕ} {r : R} (hr : r ∈ I)
     {z : AdicCompletion I R} (h : AdicCompletion.evalₐ I n z = 0) :
     AdicCompletion.evalₐ I (n + 1) (algebraMap R (AdicCompletion I R) r * z) = 0 := by
-  obtain ⟨w, hw, hwz⟩ := mp72a102_t3_exists_rep_of_evalₐ_eq_zero I h
-  rw [map_mul, mp72a102_t3_evalₐ_algebraMap, hwz, ← map_mul,
+  obtain ⟨w, hw, hwz⟩ := exists_rep_of_evalₐ_eq_zero I h
+  rw [map_mul, evalₐ_algebraMap, hwz, ← map_mul,
     Ideal.Quotient.eq_zero_iff_mem, pow_succ']
   exact Ideal.mul_mem_mul hr hw
 
-theorem mp72a102_t3_evalₐ_one_eq_zero_of_evalOneₐ {z : AdicCompletion I R}
+theorem evalₐ_one_eq_zero_of_evalOneₐ {z : AdicCompletion I R}
     (h : AdicCompletion.evalOneₐ I z = 0) : AdicCompletion.evalₐ I 1 z = 0 := by
   obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ I 1 z)
   have hfac := AdicCompletion.factorₐ_evalₐ_one I z
@@ -761,152 +763,152 @@ section Carrier
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-theorem mp72a102_t3_evalDepth_add (v : Place K F) (n : ℕ)
-    (x y : lg37_completion v) :
+theorem evalDepth_add (v : Place K F) (n : ℕ)
+    (x y : localCompletion v) :
     AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n (x + y)
       = AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n x
         + AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n y :=
   map_add _ x y
 
-theorem mp72a102_t3_evalDepth_mul (v : Place K F) (n : ℕ)
-    (x y : lg37_completion v) :
+theorem evalDepth_mul (v : Place K F) (n : ℕ)
+    (x y : localCompletion v) :
     AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n (x * y)
       = AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n x
         * AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n y :=
   map_mul _ x y
 
-theorem mp72a102_t3_residueHat_congr_of_depth_one (v : Place K F)
-    {x y : lg37_completion v}
+theorem residueHat_congr_of_depth_one (v : Place K F)
+    {x y : localCompletion v}
     (h : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1 x
         = AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1 y) :
-    lg37_residueHat v x = lg37_residueHat v y := by
+    completionResidue v x = completionResidue v y := by
   show AdicCompletion.evalOneₐ (maximalIdeal v.toValuationSubring) x
       = AdicCompletion.evalOneₐ (maximalIdeal v.toValuationSubring) y
   rw [← AdicCompletion.factorₐ_evalₐ_one, ← AdicCompletion.factorₐ_evalₐ_one, h]
 
-theorem mp72a102_t3_evalDepth_one_eq_zero_of_residueHat (v : Place K F)
-    {x : lg37_completion v} (hx : lg37_residueHat v x = 0) :
+theorem evalDepth_one_eq_zero_of_residueHat (v : Place K F)
+    {x : localCompletion v} (hx : completionResidue v x = 0) :
     AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1 x = 0 :=
-  mp72a102_t3_evalₐ_one_eq_zero_of_evalOneₐ _ hx
+  evalₐ_one_eq_zero_of_evalOneₐ _ hx
 
-theorem mp72a102_t3_eq_uniformizer_mul_of_mem_maximalIdeal (v : Place K F)
+theorem eq_uniformizer_mul_of_mem_maximalIdeal (v : Place K F)
     {w : v.toValuationSubring} (hw : w ∈ maximalIdeal v.toValuationSubring) :
     ∃ u : v.toValuationSubring, w = v.uniformizerSubring * u := by
   rw [v.irreducible_uniformizerSubring.maximalIdeal_eq, Ideal.mem_span_singleton] at hw
   exact hw
 
-theorem mp72a102_t3_exists_uniformizer_factor (v : Place K F)
-    {x : lg37_completion v} (hx : lg37_residueHat v x = 0) (n : ℕ) :
+theorem exists_uniformizer_factor (v : Place K F)
+    {x : localCompletion v} (hx : completionResidue v x = 0) (n : ℕ) :
     ∃ u : v.toValuationSubring,
       AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n
-        (x - algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
-          * algebraMap v.toValuationSubring (lg37_completion v) u) = 0 := by
+        (x - algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
+          * algebraMap v.toValuationSubring (localCompletion v) u) = 0 := by
   rcases n with _ | n
-  · exact ⟨0, mp72a102_t3_evalₐ_zero_depth _ _⟩
+  · exact ⟨0, evalₐ_zero_depth _ _⟩
   · obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective
       (AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1) x)
     have h1 : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1 x = 0 :=
-      mp72a102_t3_evalDepth_one_eq_zero_of_residueHat v hx
-    have hfac := mp72a102_t3_evalₐ_factor (maximalIdeal v.toValuationSubring)
+      evalDepth_one_eq_zero_of_residueHat v hx
+    have hfac := evalₐ_factor (maximalIdeal v.toValuationSubring)
       (Nat.one_le_iff_ne_zero.mpr (Nat.succ_ne_zero n)) x
     rw [← hw, Ideal.Quotient.factor_mk, h1] at hfac
     have hwm : w ∈ maximalIdeal v.toValuationSubring := by
       have hmem := Ideal.Quotient.eq_zero_iff_mem.mp hfac
       rwa [pow_one] at hmem
-    obtain ⟨u, hu⟩ := mp72a102_t3_eq_uniformizer_mul_of_mem_maximalIdeal v hwm
+    obtain ⟨u, hu⟩ := eq_uniformizer_mul_of_mem_maximalIdeal v hwm
     refine ⟨u, ?_⟩
-    rw [map_sub, map_mul, mp72a102_t3_evalₐ_algebraMap, mp72a102_t3_evalₐ_algebraMap,
+    rw [map_sub, map_mul, evalₐ_algebraMap, evalₐ_algebraMap,
       ← map_mul, ← hu, ← hw, sub_self]
 
-theorem mp72a102_t3_sigma_taylor_expansion (v : Place K F)
-    (S : Lg37CompletionSection v) (n : ℕ) (x : lg37_completion v) :
+theorem sigma_taylor_expansion (v : Place K F)
+    (S : LocalCompletionSection v) (n : ℕ) (x : localCompletion v) :
     ∃ a : ℕ → v.ResidueField,
       AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n
         (x - ∑ i ∈ Finset.range n, S.lift (a i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i) = 0 := by
   induction n generalizing x with
-  | zero => exact ⟨fun _ => 0, mp72a102_t3_evalₐ_zero_depth _ _⟩
+  | zero => exact ⟨fun _ => 0, evalₐ_zero_depth _ _⟩
   | succ n ih =>
-    have hres : lg37_residueHat v (x - S.lift (lg37_residueHat v x)) = 0 := by
+    have hres : completionResidue v (x - S.lift (completionResidue v x)) = 0 := by
       rw [map_sub, S.residueHat_lift, sub_self]
-    obtain ⟨u, hu⟩ := mp72a102_t3_exists_uniformizer_factor v hres (n + 1)
-    obtain ⟨a, ha⟩ := ih (algebraMap v.toValuationSubring (lg37_completion v) u)
-    have hshift := mp72a102_t3_evalₐ_succ_mul_eq_zero
+    obtain ⟨u, hu⟩ := exists_uniformizer_factor v hres (n + 1)
+    obtain ⟨a, ha⟩ := ih (algebraMap v.toValuationSubring (localCompletion v) u)
+    have hshift := evalₐ_succ_mul_eq_zero
       (maximalIdeal v.toValuationSubring) v.uniformizerSubring_mem_maximalIdeal ha
     refine ⟨fun i => Nat.rec (motive := fun _ => v.ResidueField)
-      (lg37_residueHat v x) (fun j _ => a j) i, ?_⟩
+      (completionResidue v x) (fun j _ => a j) i, ?_⟩
     rw [Finset.sum_range_succ']
     show AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
         (x - ((∑ i ∈ Finset.range n, S.lift (a i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ (i + 1))
-          + S.lift (lg37_residueHat v x)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+          + S.lift (completionResidue v x)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ 0)) = 0
     have hsum : ∑ i ∈ Finset.range n, S.lift (a i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ (i + 1)
-        = algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
+        = algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
           * ∑ i ∈ Finset.range n, S.lift (a i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ => by ring
     rw [hsum, pow_zero, mul_one]
-    have hdecomp : x - (algebraMap v.toValuationSubring (lg37_completion v)
+    have hdecomp : x - (algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring
           * ∑ i ∈ Finset.range n, S.lift (a i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i
-          + S.lift (lg37_residueHat v x))
-        = (x - S.lift (lg37_residueHat v x)
-            - algebraMap v.toValuationSubring (lg37_completion v)
+          + S.lift (completionResidue v x))
+        = (x - S.lift (completionResidue v x)
+            - algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring
-              * algebraMap v.toValuationSubring (lg37_completion v) u)
-          + algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
-            * (algebraMap v.toValuationSubring (lg37_completion v) u
+              * algebraMap v.toValuationSubring (localCompletion v) u)
+          + algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
+            * (algebraMap v.toValuationSubring (localCompletion v) u
               - ∑ i ∈ Finset.range n, S.lift (a i)
-                * algebraMap v.toValuationSubring (lg37_completion v)
+                * algebraMap v.toValuationSubring (localCompletion v)
                     v.uniformizerSubring ^ i) := by
       ring
     rw [hdecomp, map_add, hu, hshift, add_zero]
 
 end Carrier
 
-end ModularCurve.Mp72a102T3
+end AlgebraicCurve.AdicTaylorExpansion
 
-namespace Mp72a102T2
+namespace AlgebraicCurve.ResidueHatAlgebraMap
 
 open AlgebraicCurve
-open ModularCurve.Lg37
+open AlgebraicCurve.LocalCompletion
 
 section ResidueCalculus
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-theorem mp72a102_t2_residueHat_algebraMap_base (v : Place K F) (c : K) :
-    lg37_residueHat v (algebraMap K (lg37_completion v) c)
+theorem residueHat_algebraMap_base (v : Place K F) (c : K) :
+    completionResidue v (algebraMap K (localCompletion v) c)
       = algebraMap K v.ResidueField c := by
-  have h : algebraMap K (lg37_completion v) c
-      = algebraMap v.toValuationSubring (lg37_completion v)
+  have h : algebraMap K (localCompletion v) c
+      = algebraMap v.toValuationSubring (localCompletion v)
           (algebraMap K v.toValuationSubring c) := rfl
-  rw [h, lg37_residueHat_algebraMap v]
+  rw [h, completionResidue_algebraMap v]
   rfl
 
-def mp72a102_t2_residueHatAlgHom (v : Place K F) :
-    lg37_completion v →ₐ[K] v.ResidueField where
-  toRingHom := lg37_residueHat v
-  commutes' := mp72a102_t2_residueHat_algebraMap_base v
+def residueHatAlgHom (v : Place K F) :
+    localCompletion v →ₐ[K] v.ResidueField where
+  toRingHom := completionResidue v
+  commutes' := residueHat_algebraMap_base v
 
 end ResidueCalculus
 
-end Mp72a102T2
+end AlgebraicCurve.ResidueHatAlgebraMap
 
-namespace ModularCurve.LocalResidueSection
+namespace AlgebraicCurve.CompletionSectionConstruction
 
-open AlgebraicCurve ModularCurve.Lg37 Polynomial IntermediateField
-open Mp72a102T1 Mp72a102T2
+open AlgebraicCurve AlgebraicCurve.LocalCompletion Polynomial IntermediateField
+open AlgebraicCurve.HenselianCompletion AlgebraicCurve.ResidueHatAlgebraMap
 
 section GenericIso
 
@@ -933,24 +935,24 @@ section GenericSection
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
 
 noncomputable def sectionOfPrimitiveRoot {ᾱ : v.ResidueField} (hint : IsIntegral K ᾱ)
-    (htop : K⟮ᾱ⟯ = ⊤) (αhat : lg37_completion v)
+    (htop : K⟮ᾱ⟯ = ⊤) (αhat : localCompletion v)
     (hroot : (aeval αhat) (minpoly K ᾱ) = 0)
-    (hres : lg37_residueHat v αhat = ᾱ) :
-    Lg37CompletionSection v :=
-  let hlift0 : (minpoly K ᾱ).eval₂ (↑(Algebra.ofId K (lg37_completion v))) αhat = 0 := by
+    (hres : completionResidue v αhat = ᾱ) :
+    LocalCompletionSection v :=
+  let hlift0 : (minpoly K ᾱ).eval₂ (↑(Algebra.ofId K (localCompletion v))) αhat = 0 := by
     rw [Polynomial.aeval_def] at hroot
     exact hroot
   { lift :=
-      (AdjoinRoot.liftAlgHom (minpoly K ᾱ) (Algebra.ofId K (lg37_completion v)) αhat
+      (AdjoinRoot.liftAlgHom (minpoly K ᾱ) (Algebra.ofId K (localCompletion v)) αhat
         hlift0).comp
         (residueFieldAdjoinRootEquiv v hint htop).symm.toAlgHom
     residueHat_lift a := by
 
-      have hres' : lg37_residueHat v αhat
+      have hres' : completionResidue v αhat
           = residueFieldAdjoinRootEquiv v hint htop (AdjoinRoot.root (minpoly K ᾱ)) :=
         hres.trans (residueFieldAdjoinRootEquiv_root v hint htop).symm
-      have hkey : (mp72a102_t2_residueHatAlgHom v).comp
-            (AdjoinRoot.liftAlgHom (minpoly K ᾱ) (Algebra.ofId K (lg37_completion v)) αhat
+      have hkey : (residueHatAlgHom v).comp
+            (AdjoinRoot.liftAlgHom (minpoly K ᾱ) (Algebra.ofId K (localCompletion v)) αhat
               hlift0)
           = (residueFieldAdjoinRootEquiv v hint htop).toAlgHom := by
         refine AdjoinRoot.algHom_ext ?_
@@ -965,27 +967,27 @@ noncomputable def sectionOfPrimitiveRoot {ᾱ : v.ResidueField} (hint : IsIntegr
 
 end GenericSection
 
-end ModularCurve.LocalResidueSection
+end AlgebraicCurve.CompletionSectionConstruction
 
-namespace Mp72a103T2
+namespace AlgebraicCurve.TaylorCoefficientDepth
 
 open AlgebraicCurve
-open ModularCurve.Lg37 ModularCurve.Mp72a102T3
-open Mp72a102T2
+open AlgebraicCurve.LocalCompletion AlgebraicCurve.AdicTaylorExpansion
+open AlgebraicCurve.ResidueHatAlgebraMap
 
 section Calculus
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-theorem mp72a103_t2_evalDepth_of_uniformizer_mul (v : Place K F) {n : ℕ}
-    {z : lg37_completion v}
+theorem evalDepth_of_uniformizer_mul (v : Place K F) {n : ℕ}
+    {z : localCompletion v}
     (h : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
-        (algebraMap v.toValuationSubring (lg37_completion v)
+        (algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring * z) = 0) :
     AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n z = 0 := by
   obtain ⟨w, hw⟩ := Ideal.Quotient.mk_surjective
     (AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1) z)
-  rw [map_mul, mp72a102_t3_evalₐ_algebraMap, ← hw, ← map_mul,
+  rw [map_mul, evalₐ_algebraMap, ← hw, ← map_mul,
     Ideal.Quotient.eq_zero_iff_mem, v.irreducible_uniformizerSubring.maximalIdeal_eq,
     Ideal.span_singleton_pow, Ideal.mem_span_singleton] at h
   obtain ⟨u, hu⟩ := h
@@ -994,7 +996,7 @@ theorem mp72a103_t2_evalDepth_of_uniformizer_mul (v : Place K F) {n : ℕ}
     rw [hu, pow_succ', mul_assoc]
   have hcancel : w = v.uniformizerSubring ^ n * u :=
     mul_left_cancel₀ v.irreducible_uniformizerSubring.ne_zero hw'
-  have hfac := mp72a102_t3_evalₐ_factor (maximalIdeal v.toValuationSubring)
+  have hfac := evalₐ_factor (maximalIdeal v.toValuationSubring)
     (Nat.le_succ n) z
   rw [← hw, Ideal.Quotient.factor_mk] at hfac
   rw [← hfac, Ideal.Quotient.eq_zero_iff_mem, hcancel,
@@ -1002,20 +1004,20 @@ theorem mp72a103_t2_evalDepth_of_uniformizer_mul (v : Place K F) {n : ℕ}
     Ideal.mem_span_singleton]
   exact ⟨u, rfl⟩
 
-theorem mp72a103_t2_lift_eq_zero_of_depth_one (v : Place K F)
-    (S : Lg37CompletionSection v) {c : v.ResidueField}
+theorem lift_eq_zero_of_depth_one (v : Place K F)
+    (S : LocalCompletionSection v) {c : v.ResidueField}
     (h : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1 (S.lift c) = 0) :
     c = 0 := by
-  have hres : lg37_residueHat v (S.lift c) = lg37_residueHat v 0 :=
-    mp72a102_t3_residueHat_congr_of_depth_one v (by rw [h, map_zero])
+  have hres : completionResidue v (S.lift c) = completionResidue v 0 :=
+    residueHat_congr_of_depth_one v (by rw [h, map_zero])
   rwa [S.residueHat_lift, map_zero] at hres
 
-theorem mp72a103_t2_taylor_coeff_eq_zero_of_depth (v : Place K F)
-    (S : Lg37CompletionSection v) :
+theorem taylor_coeff_eq_zero_of_depth (v : Place K F)
+    (S : LocalCompletionSection v) :
     ∀ (n : ℕ) (a : ℕ → v.ResidueField),
       AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n
         (∑ i ∈ Finset.range n, S.lift (a i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i) = 0 →
       ∀ i < n, a i = 0 := by
   intro n
@@ -1024,41 +1026,41 @@ theorem mp72a103_t2_taylor_coeff_eq_zero_of_depth (v : Place K F)
   | succ n ih =>
     intro a h
     have hsplit : (∑ i ∈ Finset.range (n + 1), S.lift (a i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
-        = algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
+        = algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
             * (∑ i ∈ Finset.range n, S.lift (a (i + 1))
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i)
           + S.lift (a 0) := by
       rw [Finset.sum_range_succ', pow_zero, mul_one, Finset.mul_sum]
       congr 1
       exact Finset.sum_congr rfl fun i _ => by ring
-    have hfac1 := mp72a102_t3_evalₐ_factor (maximalIdeal v.toValuationSubring)
+    have hfac1 := evalₐ_factor (maximalIdeal v.toValuationSubring)
       (show 1 ≤ n + 1 by omega)
       (∑ i ∈ Finset.range (n + 1), S.lift (a i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i)
     rw [h, map_zero] at hfac1
     have hT1 : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1
-        (algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
+        (algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
           * (∑ i ∈ Finset.range n, S.lift (a (i + 1))
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i)) = 0 :=
-      mp72a102_t3_evalₐ_succ_mul_eq_zero (maximalIdeal v.toValuationSubring)
+      evalₐ_succ_mul_eq_zero (maximalIdeal v.toValuationSubring)
         v.uniformizerSubring_mem_maximalIdeal
-        (mp72a102_t3_evalₐ_zero_depth (maximalIdeal v.toValuationSubring) _)
+        (evalₐ_zero_depth (maximalIdeal v.toValuationSubring) _)
     have h1 : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) 1
         (S.lift (a 0)) = 0 := by
       have h1' := hfac1.symm
       rw [hsplit, map_add, hT1, zero_add] at h1'
       exact h1'
-    have ha0 : a 0 = 0 := mp72a103_t2_lift_eq_zero_of_depth_one v S h1
+    have ha0 : a 0 = 0 := lift_eq_zero_of_depth_one v S h1
     have hT : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) n
         (∑ i ∈ Finset.range n, S.lift (a (i + 1))
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i) = 0 := by
-      apply mp72a103_t2_evalDepth_of_uniformizer_mul v
+      apply evalDepth_of_uniformizer_mul v
       have h' := h
       rw [hsplit, ha0, map_zero, add_zero] at h'
       exact h'
@@ -1070,13 +1072,13 @@ theorem mp72a103_t2_taylor_coeff_eq_zero_of_depth (v : Place K F)
 
 end Calculus
 
-end Mp72a103T2
+end AlgebraicCurve.TaylorCoefficientDepth
 
 open Polynomial IsLocalRing AlgebraicCurve
-open ModularCurve.Lg37 ModularCurve.Mp72a102T3 Mp72a103T2 Mp72a102T1
-open ModularCurve.LocalResidueSection
+open AlgebraicCurve.LocalCompletion AlgebraicCurve.AdicTaylorExpansion AlgebraicCurve.TaylorCoefficientDepth AlgebraicCurve.HenselianCompletion
+open AlgebraicCurve.CompletionSectionConstruction
 
-namespace ModularCurve.LocalResiduePin
+namespace AlgebraicCurve.LocalResidue
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
@@ -1087,23 +1089,23 @@ theorem maximalIdeal_fg (v : Place K F) :
 theorem isAdicComplete_map (v : Place K F) :
     IsAdicComplete
         ((maximalIdeal v.toValuationSubring).map
-          (algebraMap v.toValuationSubring (lg37_completion v)))
-        (lg37_completion v) :=
-  mp72a102_t1_isAdicComplete_maximalIdealHat v
+          (algebraMap v.toValuationSubring (localCompletion v)))
+        (localCompletion v) :=
+  isAdicComplete_maximalIdealHat v
 
 theorem residueHat_surjective (v : Place K F) :
-    Function.Surjective (lg37_residueHat v) := fun y => by
+    Function.Surjective (completionResidue v) := fun y => by
   obtain ⟨x, hx⟩ := IsLocalRing.residue_surjective (R := v.toValuationSubring) y
-  exact ⟨algebraMap v.toValuationSubring (lg37_completion v) x,
-    (lg37_residueHat_algebraMap v x).trans hx⟩
+  exact ⟨algebraMap v.toValuationSubring (localCompletion v) x,
+    (completionResidue_algebraMap v x).trans hx⟩
 
 theorem ker_residueHat (v : Place K F) :
-    RingHom.ker (lg37_residueHat v)
+    RingHom.ker (completionResidue v)
       = (maximalIdeal v.toValuationSubring).map
-          (algebraMap v.toValuationSubring (lg37_completion v)) := by
+          (algebraMap v.toValuationSubring (localCompletion v)) := by
   apply le_antisymm
   · intro x hx
-    have hx0 : lg37_residueHat v x = 0 := RingHom.mem_ker.mp hx
+    have hx0 : completionResidue v x = 0 := RingHom.mem_ker.mp hx
     have htop : ((maximalIdeal v.toValuationSubring) ^ 1 • ⊤ :
         Ideal v.toValuationSubring) = (maximalIdeal v.toValuationSubring) ^ 1 := by
       ext a; simp
@@ -1127,61 +1129,61 @@ theorem ker_residueHat (v : Place K F) :
       (Ideal.quotientEquivAlgOfEq v.toValuationSubring htop).injective
         (h4.trans (map_zero _).symm)
     have h6 : x ∈ ((maximalIdeal v.toValuationSubring) ^ 1 • ⊤ :
-        Submodule v.toValuationSubring (lg37_completion v)) := by
+        Submodule v.toValuationSubring (localCompletion v)) := by
       rw [AdicCompletion.pow_smul_top_eq_ker_eval (maximalIdeal_fg v)]
       exact LinearMap.mem_ker.mpr h3
     rw [pow_one, Ideal.smul_top_eq_map] at h6
     simpa using h6
   · rw [Ideal.map_le_iff_le_comap]
     intro a ha
-    rw [Ideal.mem_comap, RingHom.mem_ker, lg37_residueHat_algebraMap]
+    rw [Ideal.mem_comap, RingHom.mem_ker, completionResidue_algebraMap]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr ha
 
 theorem map_isMaximal (v : Place K F) :
     ((maximalIdeal v.toValuationSubring).map
-        (algebraMap v.toValuationSubring (lg37_completion v))).IsMaximal := by
+        (algebraMap v.toValuationSubring (localCompletion v))).IsMaximal := by
   rw [← ker_residueHat v]
   exact RingHom.ker_isMaximal_of_surjective _ (residueHat_surjective v)
 
 instance isLocalRing_completion (v : Place K F) :
-    IsLocalRing (lg37_completion v) := by
+    IsLocalRing (localCompletion v) := by
   have := map_isMaximal v
   have := isAdicComplete_map v
   exact isLocalRing_of_isAdicComplete_maximal
     ((maximalIdeal v.toValuationSubring).map
-      (algebraMap v.toValuationSubring (lg37_completion v)))
+      (algebraMap v.toValuationSubring (localCompletion v)))
 
 theorem ker_residueHat_eq_maximalIdeal (v : Place K F) :
-    RingHom.ker (lg37_residueHat v)
-      = maximalIdeal (lg37_completion v) := by
+    RingHom.ker (completionResidue v)
+      = maximalIdeal (localCompletion v) := by
   rw [ker_residueHat v]
   exact (IsLocalRing.eq_maximalIdeal (map_isMaximal v))
 
 theorem hensel_unique (v : Place K F) {p : K[X]} (hsep : p.Separable)
-    {α β : lg37_completion v}
+    {α β : localCompletion v}
     (hα : aeval α p = 0) (hβ : aeval β p = 0)
-    (hres : lg37_residueHat v α = lg37_residueHat v β) : α = β := by
+    (hres : completionResidue v α = completionResidue v β) : α = β := by
   have := isLocalRing_completion v
-  set f := p.map (algebraMap K (lg37_completion v)) with hf
+  set f := p.map (algebraMap K (localCompletion v)) with hf
   have hevalα : f.eval α = 0 := by rw [hf, eval_map, ← aeval_def]; exact hα
   have hevalβ : f.eval β = 0 := by rw [hf, eval_map, ← aeval_def]; exact hβ
 
   set φ := (AdicCompletion.evalOneₐ (maximalIdeal v.toValuationSubring)).restrictScalars K
     with hφ
-  have hφeq : ∀ z, φ z = lg37_residueHat v z := fun z => rfl
+  have hφeq : ∀ z, φ z = completionResidue v z := fun z => rfl
 
-  have hsub0 : lg37_residueHat v (α - β) = 0 := by rw [map_sub, hres, sub_self]
-  have hmem : (α - β) ∈ maximalIdeal (lg37_completion v) := by
+  have hsub0 : completionResidue v (α - β) = 0 := by rw [map_sub, hres, sub_self]
+  have hmem : (α - β) ∈ maximalIdeal (localCompletion v) := by
     rw [← ker_residueHat_eq_maximalIdeal v]; exact RingHom.mem_ker.mpr hsub0
   have hnu : ¬ IsUnit (α - β) := fun hu => notMem_maximalIdeal.mpr hu hmem
 
   have hfderiv : f.derivative.eval α = aeval α (derivative p) := by
     rw [hf, derivative_map, eval_map, ← aeval_def]
-  have hαroot : aeval (lg37_residueHat v α) p = 0 := by
+  have hαroot : aeval (completionResidue v α) p = 0 := by
     have h := Polynomial.aeval_algHom_apply φ α p
     rw [hφeq, hφeq, hα, map_zero] at h
     exact h
-  have hderivbar : aeval (lg37_residueHat v α) (derivative p) ≠ 0 :=
+  have hderivbar : aeval (completionResidue v α) (derivative p) ≠ 0 :=
     hsep.aeval_derivative_ne_zero hαroot
   have hunit : IsUnit (f.derivative.eval α) := by
     rw [← notMem_maximalIdeal, ← ker_residueHat_eq_maximalIdeal v, RingHom.mem_ker, hfderiv]
@@ -1194,11 +1196,11 @@ theorem hensel_unique (v : Place K F) {p : K[X]} (hsep : p.Separable)
 
 theorem section_unique (v : Place K F)
     [FiniteDimensional K v.ResidueField] [Algebra.IsSeparable K v.ResidueField]
-    (S S' : Lg37CompletionSection v) : S.lift = S'.lift := by
+    (S S' : LocalCompletionSection v) : S.lift = S'.lift := by
   obtain ⟨θ, htop⟩ := Field.exists_primitive_element K v.ResidueField
   have hint : IsIntegral K θ := Algebra.IsIntegral.isIntegral θ
   have hsep : (minpoly K θ).Separable := Algebra.IsSeparable.isSeparable K θ
-  have hroot : ∀ (T : Lg37CompletionSection v),
+  have hroot : ∀ (T : LocalCompletionSection v),
       aeval (T.lift θ) (minpoly K θ) = 0 := by
     intro T
     rw [Polynomial.aeval_algHom_apply, minpoly.aeval, map_zero]
@@ -1218,206 +1220,206 @@ theorem section_unique (v : Place K F)
   have hb := DFunLike.congr_fun hcomp b
   simpa only [AlgHom.comp_apply, AlgEquiv.coe_toAlgHom] using hb
 
-end ModularCurve.LocalResiduePin
+end AlgebraicCurve.LocalResidue
 
-namespace ModularCurve.LocalResiduePin
+namespace AlgebraicCurve.LocalResidue
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-noncomputable def aCoeff (v : Place K F) (S : Lg37CompletionSection v)
-    (n : ℕ) (x : lg37_completion v) : v.ResidueField :=
-  (Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (n + 1) x)) n
+noncomputable def aCoeff (v : Place K F) (S : LocalCompletionSection v)
+    (n : ℕ) (x : localCompletion v) : v.ResidueField :=
+  (Classical.choose (sigma_taylor_expansion v S (n + 1) x)) n
 
 theorem aCoeff_section_indep (v : Place K F)
     [FiniteDimensional K v.ResidueField] [Algebra.IsSeparable K v.ResidueField]
-    (S S' : Lg37CompletionSection v) (n : ℕ) (x : lg37_completion v) :
+    (S S' : LocalCompletionSection v) (n : ℕ) (x : localCompletion v) :
     aCoeff v S n x = aCoeff v S' n x := by
   have hlift : S.lift = S'.lift := section_unique v S S'
-  have ha := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (n + 1) x)
-  have ha' := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S' (n + 1) x)
-  set a := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (n + 1) x) with ha_def
-  set a' := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S' (n + 1) x) with ha'_def
+  have ha := Classical.choose_spec (sigma_taylor_expansion v S (n + 1) x)
+  have ha' := Classical.choose_spec (sigma_taylor_expansion v S' (n + 1) x)
+  set a := Classical.choose (sigma_taylor_expansion v S (n + 1) x) with ha_def
+  set a' := Classical.choose (sigma_taylor_expansion v S' (n + 1) x) with ha'_def
 
   have ha'' : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
       (x - ∑ i ∈ Finset.range (n + 1), S.lift (a' i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     simpa only [← hlift] using ha'
 
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
       (∑ i ∈ Finset.range (n + 1), S.lift ((fun i => a' i - a i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e1 : (∑ i ∈ Finset.range (n + 1), S.lift (a' i - a i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
         = (x - ∑ i ∈ Finset.range (n + 1), S.lift (a i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i)
           - (x - ∑ i ∈ Finset.range (n + 1), S.lift (a' i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl
         (fun i _ => by rw [map_sub, sub_mul]), Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, ha, ha'', sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (n + 1)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (n + 1)
     (fun i => a' i - a i) key n (Nat.lt_succ_self n)
   have han : a n = a' n := (sub_eq_zero.mp hzero).symm
   simp only [aCoeff, ← ha_def, ← ha'_def]
   exact han
 
-theorem aCoeff_zero (v : Place K F) (S : Lg37CompletionSection v)
-    (x : lg37_completion v) :
-    aCoeff v S 0 x = lg37_residueHat v x := by
-  have ha := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S 1 x)
-  set a := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S 1 x) with ha_def
+theorem aCoeff_zero (v : Place K F) (S : LocalCompletionSection v)
+    (x : localCompletion v) :
+    aCoeff v S 0 x = completionResidue v x := by
+  have ha := Classical.choose_spec (sigma_taylor_expansion v S 1 x)
+  set a := Classical.choose (sigma_taylor_expansion v S 1 x) with ha_def
   rw [Finset.sum_range_one, pow_zero, mul_one] at ha
-  have hres : lg37_residueHat v (x - S.lift (a 0)) = lg37_residueHat v 0 :=
-    mp72a102_t3_residueHat_congr_of_depth_one v (by rw [ha, map_zero])
+  have hres : completionResidue v (x - S.lift (a 0)) = completionResidue v 0 :=
+    residueHat_congr_of_depth_one v (by rw [ha, map_zero])
   rw [map_sub, S.residueHat_lift, map_zero, sub_eq_zero] at hres
   simp only [aCoeff, ← ha_def]
   exact hres.symm
 
-theorem aCoeff_add (v : Place K F) (S : Lg37CompletionSection v) (m : ℕ)
-    (x y : lg37_completion v) :
+theorem aCoeff_add (v : Place K F) (S : LocalCompletionSection v) (m : ℕ)
+    (x y : localCompletion v) :
     aCoeff v S m (x + y) = aCoeff v S m x + aCoeff v S m y := by
-  have hx := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x)
-  have hy := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1) y)
-  have hxy := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1) (x + y))
-  set ax := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x) with hax_def
-  set ay := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1) y) with hay_def
-  set axy := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1) (x + y))
+  have hx := Classical.choose_spec (sigma_taylor_expansion v S (m + 1) x)
+  have hy := Classical.choose_spec (sigma_taylor_expansion v S (m + 1) y)
+  have hxy := Classical.choose_spec (sigma_taylor_expansion v S (m + 1) (x + y))
+  set ax := Classical.choose (sigma_taylor_expansion v S (m + 1) x) with hax_def
+  set ay := Classical.choose (sigma_taylor_expansion v S (m + 1) y) with hay_def
+  set axy := Classical.choose (sigma_taylor_expansion v S (m + 1) (x + y))
     with haxy_def
   have hsum : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
       ((x + y) - ∑ i ∈ Finset.range (m + 1), S.lift ((fun i => ax i + ay i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e : (x + y) - ∑ i ∈ Finset.range (m + 1), S.lift (ax i + ay i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i
         = (x - ∑ i ∈ Finset.range (m + 1), S.lift (ax i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i)
           + (y - ∑ i ∈ Finset.range (m + 1), S.lift (ay i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl (fun i _ => by rw [map_add, add_mul]),
         Finset.sum_add_distrib]
       ring
-    rw [e, mp72a102_t3_evalDepth_add, hx, hy, add_zero]
+    rw [e, evalDepth_add, hx, hy, add_zero]
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
       (∑ i ∈ Finset.range (m + 1), S.lift ((fun i => (ax i + ay i) - axy i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e1 : (∑ i ∈ Finset.range (m + 1), S.lift ((ax i + ay i) - axy i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
         = ((x + y) - ∑ i ∈ Finset.range (m + 1), S.lift (axy i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i)
           - ((x + y) - ∑ i ∈ Finset.range (m + 1), S.lift (ax i + ay i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl (fun i _ => by rw [map_sub, sub_mul]),
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hxy, hsum, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (m + 1)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (m + 1)
     (fun i => (ax i + ay i) - axy i) key m (Nat.lt_succ_self m)
   have han : axy m = ax m + ay m := (sub_eq_zero.mp hzero).symm
   simp only [aCoeff, ← hax_def, ← hay_def, ← haxy_def]
   exact han
 
-theorem aCoeff_smul (v : Place K F) (S : Lg37CompletionSection v) (m : ℕ) (c : K)
-    (x : lg37_completion v) :
-    aCoeff v S m (algebraMap K (lg37_completion v) c * x)
+theorem aCoeff_smul (v : Place K F) (S : LocalCompletionSection v) (m : ℕ) (c : K)
+    (x : localCompletion v) :
+    aCoeff v S m (algebraMap K (localCompletion v) c * x)
       = algebraMap K v.ResidueField c * aCoeff v S m x := by
-  have hx := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x)
-  have hcx := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (m + 1)
-    (algebraMap K (lg37_completion v) c * x))
-  set ax := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1) x) with hax_def
-  set acx := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (m + 1)
-    (algebraMap K (lg37_completion v) c * x)) with hacx_def
+  have hx := Classical.choose_spec (sigma_taylor_expansion v S (m + 1) x)
+  have hcx := Classical.choose_spec (sigma_taylor_expansion v S (m + 1)
+    (algebraMap K (localCompletion v) c * x))
+  set ax := Classical.choose (sigma_taylor_expansion v S (m + 1) x) with hax_def
+  set acx := Classical.choose (sigma_taylor_expansion v S (m + 1)
+    (algebraMap K (localCompletion v) c * x)) with hacx_def
   have hsmul : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
-      ((algebraMap K (lg37_completion v) c * x)
+      ((algebraMap K (localCompletion v) c * x)
         - ∑ i ∈ Finset.range (m + 1),
             S.lift ((fun i => algebraMap K v.ResidueField c * ax i) i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i) = 0 := by
-    have e : (algebraMap K (lg37_completion v) c * x)
+    have e : (algebraMap K (localCompletion v) c * x)
           - ∑ i ∈ Finset.range (m + 1), S.lift (algebraMap K v.ResidueField c * ax i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i
-        = algebraMap K (lg37_completion v) c
+        = algebraMap K (localCompletion v) c
           * (x - ∑ i ∈ Finset.range (m + 1), S.lift (ax i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i) := by
       rw [mul_sub, Finset.mul_sum]
       congr 1
       refine Finset.sum_congr rfl (fun i _ => ?_)
       have hlift : S.lift (algebraMap K v.ResidueField c * ax i)
-          = algebraMap K (lg37_completion v) c * S.lift (ax i) := by
+          = algebraMap K (localCompletion v) c * S.lift (ax i) := by
         rw [← Algebra.smul_def c (ax i), map_smul, Algebra.smul_def]
       rw [hlift, mul_assoc]
-    rw [e, mp72a102_t3_evalDepth_mul, hx, mul_zero]
+    rw [e, evalDepth_mul, hx, mul_zero]
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (m + 1)
       (∑ i ∈ Finset.range (m + 1),
           S.lift ((fun i => algebraMap K v.ResidueField c * ax i - acx i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e1 : (∑ i ∈ Finset.range (m + 1),
             S.lift (algebraMap K v.ResidueField c * ax i - acx i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
-        = ((algebraMap K (lg37_completion v) c * x)
+        = ((algebraMap K (localCompletion v) c * x)
             - ∑ i ∈ Finset.range (m + 1), S.lift (acx i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i)
-          - ((algebraMap K (lg37_completion v) c * x)
+          - ((algebraMap K (localCompletion v) c * x)
             - ∑ i ∈ Finset.range (m + 1), S.lift (algebraMap K v.ResidueField c * ax i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl (fun i _ => by rw [map_sub, sub_mul]),
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hcx, hsmul, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (m + 1)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (m + 1)
     (fun i => algebraMap K v.ResidueField c * ax i - acx i) key m (Nat.lt_succ_self m)
   have han : acx m = algebraMap K v.ResidueField c * ax m := (sub_eq_zero.mp hzero).symm
   simp only [aCoeff, ← hax_def, ← hacx_def]
   exact han
 
-theorem aCoeff_shift (v : Place K F) (S : Lg37CompletionSection v) (n : ℕ)
-    (x : lg37_completion v) :
+theorem aCoeff_shift (v : Place K F) (S : LocalCompletionSection v) (n : ℕ)
+    (x : localCompletion v) :
     aCoeff v S (n + 1)
-        (algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x)
+        (algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x)
       = aCoeff v S n x := by
-  have ha := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (n + 1) x)
-  have hpx := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (n + 2)
-    (algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x))
-  set a := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (n + 1) x) with ha_def
-  set b := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (n + 2)
-    (algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x))
+  have ha := Classical.choose_spec (sigma_taylor_expansion v S (n + 1) x)
+  have hpx := Classical.choose_spec (sigma_taylor_expansion v S (n + 2)
+    (algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x))
+  set a := Classical.choose (sigma_taylor_expansion v S (n + 1) x) with ha_def
+  set b := Classical.choose (sigma_taylor_expansion v S (n + 2)
+    (algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x))
     with hb_def
 
   set c : ℕ → v.ResidueField :=
     fun i => Nat.rec (motive := fun _ => v.ResidueField) 0 (fun j _ => a j) i with hc_def
 
   have hshift : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 2)
-      ((algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x)
+      ((algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x)
         - ∑ i ∈ Finset.range (n + 2), S.lift (c i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i) = 0 := by
-    have hmul := mp72a102_t3_evalₐ_succ_mul_eq_zero (maximalIdeal v.toValuationSubring)
+    have hmul := evalₐ_succ_mul_eq_zero (maximalIdeal v.toValuationSubring)
       v.uniformizerSubring_mem_maximalIdeal ha
-    have e : (algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x)
+    have e : (algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x)
           - ∑ i ∈ Finset.range (n + 2), S.lift (c i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i
-        = algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
+        = algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
           * (x - ∑ i ∈ Finset.range (n + 1), S.lift (a i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i) := by
       have hc0 : c 0 = 0 := rfl
       have hcs : ∀ i, c (i + 1) = a i := fun _ => rfl
@@ -1431,24 +1433,24 @@ theorem aCoeff_shift (v : Place K F) (S : Lg37CompletionSection v) (n : ℕ)
 
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 2)
       (∑ i ∈ Finset.range (n + 2), S.lift ((fun i => c i - b i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e1 : (∑ i ∈ Finset.range (n + 2), S.lift (c i - b i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
-        = ((algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x)
+        = ((algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x)
             - ∑ i ∈ Finset.range (n + 2), S.lift (b i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i)
-          - ((algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * x)
+          - ((algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * x)
             - ∑ i ∈ Finset.range (n + 2), S.lift (c i)
-              * algebraMap v.toValuationSubring (lg37_completion v)
+              * algebraMap v.toValuationSubring (localCompletion v)
                   v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl (fun i _ => by rw [map_sub, sub_mul]),
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hpx, hshift, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (n + 2)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (n + 2)
     (fun i => c i - b i) key (n + 1) (Nat.lt_succ_self (n + 1))
   have hcn : c (n + 1) = a n := rfl
   have hbn : b (n + 1) = a n := by
@@ -1458,59 +1460,59 @@ theorem aCoeff_shift (v : Place K F) (S : Lg37CompletionSection v) (n : ℕ)
   simp only [aCoeff, ← ha_def, ← hb_def]
   exact hbn
 
-theorem aCoeff_shift_pow (v : Place K F) (S : Lg37CompletionSection v) (n k : ℕ)
-    (x : lg37_completion v) :
+theorem aCoeff_shift_pow (v : Place K F) (S : LocalCompletionSection v) (n k : ℕ)
+    (x : localCompletion v) :
     aCoeff v S (n + k)
-        ((algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring) ^ k
+        ((algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring) ^ k
           * x)
       = aCoeff v S n x := by
   induction k with
   | zero => simp
   | succ k ih =>
-    have hstep : (algebraMap v.toValuationSubring (lg37_completion v)
+    have hstep : (algebraMap v.toValuationSubring (localCompletion v)
           v.uniformizerSubring) ^ (k + 1) * x
-        = algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
-          * ((algebraMap v.toValuationSubring (lg37_completion v)
+        = algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
+          * ((algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring) ^ k * x) := by
       rw [pow_succ]; ring
     rw [show n + (k + 1) = (n + k) + 1 from by omega, hstep, aCoeff_shift, ih]
 
-theorem aCoeff_one_eq_zero (v : Place K F) (S : Lg37CompletionSection v)
+theorem aCoeff_one_eq_zero (v : Place K F) (S : LocalCompletionSection v)
     {n : ℕ} (hn : 1 ≤ n) : aCoeff v S n 1 = 0 := by
-  have hc := Classical.choose_spec (mp72a102_t3_sigma_taylor_expansion v S (n + 1) 1)
-  set cc := Classical.choose (mp72a102_t3_sigma_taylor_expansion v S (n + 1) 1) with hcc_def
+  have hc := Classical.choose_spec (sigma_taylor_expansion v S (n + 1) 1)
+  set cc := Classical.choose (sigma_taylor_expansion v S (n + 1) 1) with hcc_def
 
   set e : ℕ → v.ResidueField := fun i => if i = 0 then 1 else 0 with he_def
   have hesum : (∑ i ∈ Finset.range (n + 1), S.lift (e i)
-      * algebraMap v.toValuationSubring (lg37_completion v)
+      * algebraMap v.toValuationSubring (localCompletion v)
           v.uniformizerSubring ^ i) = 1 := by
     rw [Finset.sum_eq_single 0]
     · simp [he_def]
     · intro i _ hi; simp [he_def, hi]
     · intro h; exact absurd (Finset.mem_range.mpr (by omega)) h
   have hevalid : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
-      ((1 : lg37_completion v) - ∑ i ∈ Finset.range (n + 1), S.lift (e i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+      ((1 : localCompletion v) - ∑ i ∈ Finset.range (n + 1), S.lift (e i)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     rw [hesum, sub_self, map_zero]
   have key : AdicCompletion.evalₐ (maximalIdeal v.toValuationSubring) (n + 1)
       (∑ i ∈ Finset.range (n + 1), S.lift ((fun i => e i - cc i) i)
-        * algebraMap v.toValuationSubring (lg37_completion v)
+        * algebraMap v.toValuationSubring (localCompletion v)
             v.uniformizerSubring ^ i) = 0 := by
     have e1 : (∑ i ∈ Finset.range (n + 1), S.lift (e i - cc i)
-          * algebraMap v.toValuationSubring (lg37_completion v)
+          * algebraMap v.toValuationSubring (localCompletion v)
               v.uniformizerSubring ^ i)
-        = ((1 : lg37_completion v) - ∑ i ∈ Finset.range (n + 1), S.lift (cc i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+        = ((1 : localCompletion v) - ∑ i ∈ Finset.range (n + 1), S.lift (cc i)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i)
-          - ((1 : lg37_completion v) - ∑ i ∈ Finset.range (n + 1), S.lift (e i)
-            * algebraMap v.toValuationSubring (lg37_completion v)
+          - ((1 : localCompletion v) - ∑ i ∈ Finset.range (n + 1), S.lift (e i)
+            * algebraMap v.toValuationSubring (localCompletion v)
                 v.uniformizerSubring ^ i) := by
       rw [Finset.sum_congr rfl (fun i _ => by rw [map_sub, sub_mul]),
         Finset.sum_sub_distrib]
       ring
     rw [e1, map_sub, hc, hevalid, sub_zero]
-  have hzero := mp72a103_t2_taylor_coeff_eq_zero_of_depth v S (n + 1)
+  have hzero := taylor_coeff_eq_zero_of_depth v S (n + 1)
     (fun i => e i - cc i) key n (Nat.lt_succ_self n)
   have hen : e n = 0 := by simp [he_def, Nat.one_le_iff_ne_zero.mp hn]
   have : e n - cc n = 0 := hzero
@@ -1529,15 +1531,15 @@ theorem clearPow_mem (v : Place K F) (f : F) {N : ℕ} (hN : (-v.ord f).toNat �
     omega
 
 noncomputable def clearedHat (v : Place K F) (f : F) {N : ℕ} (hN : (-v.ord f).toNat ≤ N) :
-    lg37_completion v :=
-  algebraMap v.toValuationSubring (lg37_completion v)
+    localCompletion v :=
+  algebraMap v.toValuationSubring (localCompletion v)
     ⟨v.uniformizer ^ (N + 1) * f, clearPow_mem v f hN⟩
 
-noncomputable def resStar (v : Place K F) (S : Lg37CompletionSection v) (f : F) :
+noncomputable def resStar (v : Place K F) (S : LocalCompletionSection v) (f : F) :
     v.ResidueField :=
   aCoeff v S ((-v.ord f).toNat) (clearedHat v f (le_refl _))
 
-theorem aCoeff_clearedHat_of_le (v : Place K F) (S : Lg37CompletionSection v) (f : F)
+theorem aCoeff_clearedHat_of_le (v : Place K F) (S : LocalCompletionSection v) (f : F)
     {N : ℕ} (hN : (-v.ord f).toNat ≤ N) :
     aCoeff v S N (clearedHat v f hN) = resStar v S f := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hN
@@ -1552,7 +1554,7 @@ theorem aCoeff_clearedHat_of_le (v : Place K F) (S : Lg37CompletionSection v) (f
   rw [hfac, map_mul, map_pow]
   exact aCoeff_shift_pow v S ((-v.ord f).toNat) k _
 
-theorem resStar_add (v : Place K F) (S : Lg37CompletionSection v) (f g : F) :
+theorem resStar_add (v : Place K F) (S : LocalCompletionSection v) (f g : F) :
     resStar v S (f + g) = resStar v S f + resStar v S g := by
   set N := (-v.ord f).toNat ⊔ (-v.ord g).toNat ⊔ (-v.ord (f + g)).toNat with hN
   have hf : (-v.ord f).toNat ≤ N := le_trans le_sup_left le_sup_left
@@ -1568,7 +1570,7 @@ theorem resStar_add (v : Place K F) (S : Lg37CompletionSection v) (f g : F) :
   push_cast
   ring
 
-theorem resStar_smul (v : Place K F) (S : Lg37CompletionSection v) (c : K) (f : F) :
+theorem resStar_smul (v : Place K F) (S : LocalCompletionSection v) (c : K) (f : F) :
     resStar v S (c • f) = c • resStar v S f := by
   set N := (-v.ord (c • f)).toNat ⊔ (-v.ord f).toNat with hN
   have hcf : (-v.ord (c • f)).toNat ≤ N := le_sup_left
@@ -1577,19 +1579,19 @@ theorem resStar_smul (v : Place K F) (S : Lg37CompletionSection v) (c : K) (f : 
     Algebra.smul_def c (aCoeff v S N (clearedHat v f hf)), ← aCoeff_smul]
   congr 1
   unfold clearedHat
-  rw [IsScalarTower.algebraMap_apply K v.toValuationSubring (lg37_completion v) c, ← map_mul]
+  rw [IsScalarTower.algebraMap_apply K v.toValuationSubring (localCompletion v) c, ← map_mul]
   congr 1
   apply Subtype.ext
   push_cast [v.coe_algebraMap, Algebra.smul_def]
   ring
 
-noncomputable def resStarₗ (v : Place K F) (S : Lg37CompletionSection v) :
+noncomputable def resStarₗ (v : Place K F) (S : LocalCompletionSection v) :
     F →ₗ[K] v.ResidueField where
   toFun := resStar v S
   map_add' := resStar_add v S
   map_smul' c f := by rw [RingHom.id_apply]; exact resStar_smul v S c f
 
-theorem resStar_simplePole (v : Place K F) (S : Lg37CompletionSection v) (f : F)
+theorem resStar_simplePole (v : Place K F) (S : LocalCompletionSection v) (f : F)
     (hf : v.uniformizer * f ∈ v.toValuationSubring) :
     resStar v S f = IsLocalRing.residue _ ⟨v.uniformizer * f, hf⟩ := by
   have hM : (-v.ord f).toNat ≤ 1 := by
@@ -1607,9 +1609,9 @@ theorem resStar_simplePole (v : Place K F) (S : Lg37CompletionSection v) (f : F)
     apply Subtype.ext
     push_cast [v.coe_uniformizerSubring]
     ring
-  rw [hfac, map_mul, aCoeff_shift, aCoeff_zero, lg37_residueHat_algebraMap]
+  rw [hfac, map_mul, aCoeff_shift, aCoeff_zero, completionResidue_algebraMap]
 
-theorem resStar_of_mem (v : Place K F) (S : Lg37CompletionSection v) {f : F}
+theorem resStar_of_mem (v : Place K F) (S : LocalCompletionSection v) {f : F}
     (hf : f ∈ v.toValuationSubring) : resStar v S f = 0 := by
   rw [resStar_simplePole v S f (mul_mem v.uniformizer_mem hf), IsLocalRing.residue_eq_zero_iff]
   have : (⟨v.uniformizer * f, mul_mem v.uniformizer_mem hf⟩ : v.toValuationSubring)
@@ -1617,7 +1619,7 @@ theorem resStar_of_mem (v : Place K F) (S : Lg37CompletionSection v) {f : F}
   rw [this]
   exact Ideal.mul_mem_right _ _ v.uniformizerSubring_mem_maximalIdeal
 
-theorem resStar_higherPoleMonomial (v : Place K F) (S : Lg37CompletionSection v)
+theorem resStar_higherPoleMonomial (v : Place K F) (S : LocalCompletionSection v)
     {n : ℕ} (hn : 1 ≤ n) : resStar v S (v.uniformizer ^ (n + 1))⁻¹ = 0 := by
   have hord : v.ord (v.uniformizer ^ (n + 1))⁻¹ = -((n : ℤ) + 1) := by
     rw [v.ord_inv, v.ord_uniformizer_pow]; push_cast; ring
@@ -1633,23 +1635,23 @@ theorem resStar_higherPoleMonomial (v : Place K F) (S : Lg37CompletionSection v)
     push_cast [v.coe_uniformizerSubring]
     rw [pow_succ, mul_right_comm, mul_inv_cancel₀ (v.uniformizer_pow_ne_zero (n + 1)), one_mul]
   rw [hfac]
-  have : algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring
-      = algebraMap v.toValuationSubring (lg37_completion v) v.uniformizerSubring * 1 := by
+  have : algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring
+      = algebraMap v.toValuationSubring (localCompletion v) v.uniformizerSubring * 1 := by
     rw [mul_one]
   rw [this, aCoeff_shift, aCoeff_one_eq_zero v S hn]
 
 noncomputable def canonicalLocalResidueDataKStar (v : Place K F)
-    (S : Lg37CompletionSection v) : v.CanonicalLocalResidueDataK where
+    (S : LocalCompletionSection v) : v.CanonicalLocalResidueDataK where
   res := resStarₗ v S
   res_of_mem _f hf := resStar_of_mem v S hf
   res_simplePole f hf := resStar_simplePole v S f hf
   res_higherPoleMonomial _n hn := resStar_higherPoleMonomial v S hn
 
-end ModularCurve.LocalResiduePin
+end AlgebraicCurve.LocalResidue
 
 open Polynomial IsLocalRing AlgebraicCurve
-open ModularCurve.Lg37 ModularCurve.LocalResidueSection ModularCurve.LocalResiduePin
-open Mp72a102T1
+open AlgebraicCurve.LocalCompletion AlgebraicCurve.CompletionSectionConstruction AlgebraicCurve.LocalResidue
+open AlgebraicCurve.HenselianCompletion
 
 namespace AlgebraicCurve
 
@@ -1657,14 +1659,14 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
 theorem completionSection_nonempty_generic (v : Place K F)
     [FiniteDimensional K v.ResidueField] [Algebra.IsSeparable K v.ResidueField] :
-    Nonempty (Lg37CompletionSection v) := by
+    Nonempty (LocalCompletionSection v) := by
   obtain ⟨ᾱ, htop⟩ := Field.exists_primitive_element K v.ResidueField
   have hint : IsIntegral K ᾱ := Algebra.IsIntegral.isIntegral ᾱ
   have hmon : (minpoly K ᾱ).Monic := minpoly.monic hint
   have hsep : (minpoly K ᾱ).Separable := Algebra.IsSeparable.isSeparable K ᾱ
   have haevalbar : (aeval ᾱ) (minpoly K ᾱ) = 0 := minpoly.aeval K ᾱ
   obtain ⟨αhat, hαroot, hαres⟩ :=
-    mp72a102_t1_exists_completion_root_of_residue_root v hmon hsep haevalbar
+    exists_completion_root_of_residue_root v hmon hsep haevalbar
   exact ⟨sectionOfPrimitiveRoot v hint htop αhat hαroot hαres⟩
 
 noncomputable instance instHasCanonicalLocalResidueKStar [IsCurveOver K F] [PerfectField K] :
@@ -1677,7 +1679,7 @@ noncomputable instance instHasCanonicalLocalResidueKStar [IsCurveOver K F] [Perf
       (Classical.choice (completionSection_nonempty_generic v))
 
 theorem localResidue_eq_resStar [IsCurveOver K F] [PerfectField K] (v : Place K F)
-    (S : Lg37CompletionSection v) (f : F) :
+    (S : LocalCompletionSection v) (f : F) :
     v.localResidue f = resStar v S f := by
   have : FiniteDimensional K v.ResidueField := Place.FiniteResidue.finite
   have : Algebra.IsSeparable K v.ResidueField :=
@@ -1687,7 +1689,7 @@ theorem localResidue_eq_resStar [IsCurveOver K F] [PerfectField K] (v : Place K 
   exact aCoeff_section_indep v _ S _ _
 
 theorem localResidue_eq_resStarₗ [IsCurveOver K F] [PerfectField K] (v : Place K F)
-    (S : Lg37CompletionSection v) :
+    (S : LocalCompletionSection v) :
     v.localResidue = resStarₗ v S :=
   LinearMap.ext (localResidue_eq_resStar v S)
 

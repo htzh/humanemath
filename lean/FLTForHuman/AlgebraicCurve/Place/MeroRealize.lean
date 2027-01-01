@@ -570,7 +570,6 @@ end closure
 
 end FunctionField
 
-set_option linter.style.haveILetI false in
 theorem main (F : Type*) [Field F] [Algebra ℂ F]
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
@@ -587,8 +586,8 @@ theorem main (F : Type*) [Field F] [Algebra ℂ F]
   have htr : Transcendental ℂ t :=
     AlgebraicCurve.Place.transcendental_of_ord_ne_zero v (by rw [ht]; exact one_ne_zero)
   obtain ⟨x, -, hfin⟩ := hfg
-  haveI := hfin
-  haveI : FiniteDimensional (IntermediateField.adjoin ℂ ({t} : Set F)) F :=
+  have := hfin
+  have : FiniteDimensional (IntermediateField.adjoin ℂ ({t} : Set F)) F :=
     AlgebraicCurve.finiteDimensional_adjoin_of_transcendental x htr
   obtain ⟨φ, hφt, hφo⟩ := AlgebraicCurve.Place.exists_algHom_laurentSeries_of_deg_eq_one v
     (IsCurveOver.deg_eq_one_of_isAlgClosed v) t ht

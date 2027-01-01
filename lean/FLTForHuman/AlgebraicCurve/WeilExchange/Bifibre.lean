@@ -49,7 +49,6 @@ public import FLTForHuman.AlgebraicCurve.WeilExchange.GaloisRamification
 set_option autoImplicit false
 
 -- The pin's `haveI`/`letI` walls are kept literal (SET-1 §3).
-set_option linter.style.haveILetI false
 
 noncomputable section
 
@@ -101,10 +100,10 @@ theorem Place.restrictAlong_surjective
     (hfin : AlgebraicCurve.FiniteAlong K φ) (hsep : AlgebraicCurve.SeparableAlong K φ) :
     Function.Surjective (fun w : AlgebraicCurve.Place K F' => w.restrictAlong φ hφ) := by
   intro v
-  letI := algebraAlong φ
-  haveI := isScalarTower_along φ
-  haveI : Module.Finite F F' := hfin
-  haveI : Algebra.IsSeparable F F' := hsep
+  let := algebraAlong φ
+  have := isScalarTower_along φ
+  have : Module.Finite F F' := hfin
+  have : Algebra.IsSeparable F F' := hsep
   obtain ⟨W, hW⟩ := AlgebraicCurve.Place.exists_restrict_eq (K := K) (F' := F) (M := F') v
   exact ⟨W, hW⟩
 
@@ -248,12 +247,12 @@ theorem Place.sum_ramificationIndex_mul_inertiaDeg_bifiber
         * (w₂.ramificationIndex F * w₂.inertiaDeg F) := by
   classical
 
-  haveI : FiniteDimensional F₁ M := Module.Finite.of_restrictScalars_finite F F₁ M
-  haveI : FiniteDimensional F₂ M := Module.Finite.of_restrictScalars_finite F F₂ M
-  haveI : FiniteDimensional E M := Module.Finite.of_restrictScalars_finite F E M
-  haveI : IsGalois F₁ M := IsGalois.tower_top_of_isGalois F F₁ M
-  haveI : IsGalois F₂ M := IsGalois.tower_top_of_isGalois F F₂ M
-  haveI : IsGalois E M := IsGalois.tower_top_of_isGalois F E M
+  have : FiniteDimensional F₁ M := Module.Finite.of_restrictScalars_finite F F₁ M
+  have : FiniteDimensional F₂ M := Module.Finite.of_restrictScalars_finite F F₂ M
+  have : FiniteDimensional E M := Module.Finite.of_restrictScalars_finite F E M
+  have : IsGalois F₁ M := IsGalois.tower_top_of_isGalois F F₁ M
+  have : IsGalois F₂ M := IsGalois.tower_top_of_isGalois F F₂ M
+  have : IsGalois E M := IsGalois.tower_top_of_isGalois F E M
 
   obtain ⟨P₁, hP₁⟩ := Place.exists_restrict_eq (M := M) w₁
   obtain ⟨P₂, hP₂⟩ := Place.exists_restrict_eq (M := M) w₂
