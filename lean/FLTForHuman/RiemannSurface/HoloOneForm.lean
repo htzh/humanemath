@@ -8,12 +8,43 @@ differential-order bridge to `canonicalDivisorOf`.
 -/
 module
 
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.Place
 public import FLTForHuman.RiemannSurface.ChartDiskCover
-public import FLTForHuman.RiemannSurface.MeroFieldBridge
-public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-public import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+public import FLTForHuman.RiemannSurface.MeroField
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
+import FLTForHuman.AlgebraicCurve.Genus.Index
+import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.ChartedSpace
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+import FLTForHuman.RiemannSurface.AnalyticOD
+import FLTForHuman.RiemannSurface.MeroFieldBridge
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -29,22 +60,26 @@ open RiemannSurface.MeroField
 variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
 /-- The image in `ℂ` of an inner chart disk of `𝒟`. -/
-noncomputable def chartTarget (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : Set ℂ :=
+@[expose]
+public noncomputable def chartTarget (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : Set ℂ :=
   (extChartAt 𝓘(ℂ) (𝒟.center i)) '' ((𝒟.innerDisk i : Opens X) : Set X)
 
 /-- The chart transition `τ_ij = ψ_j ∘ ψ_i⁻¹` on the overlap of two inner chart disks. -/
-noncomputable def chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) (z : ℂ) : ℂ :=
+@[expose]
+public noncomputable def chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) (z : ℂ) : ℂ :=
   extChartAt 𝓘(ℂ) (𝒟.center j) ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z)
 
 /-- The overlap of two inner chart disks, read in the chart `i`: coordinates in the target
 of the chart at `center i` whose back-image lies in both inner disks. -/
-noncomputable def chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) : Set ℂ :=
+@[expose]
+public noncomputable def chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) : Set ℂ :=
   { z | z ∈ chartTarget 𝒟 i ∧
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk j : Opens X) : Set X) }
 
 /-- Holomorphic 1-forms on the fixed chart-disk cover, as coefficient families satisfying
 holomorphicity on each inner chart target and the cotangent transition law. -/
-noncomputable def holoOneFormSubmodule (𝒟 : ChartDiskCover X) :
+@[expose]
+public noncomputable def holoOneFormSubmodule (𝒟 : ChartDiskCover X) :
     Submodule ℂ (∀ _ : Fin 𝒟.n, ℂ → ℂ) where
   carrier := { h |
     (∀ (i : Fin 𝒟.n) (z : ℂ), z ∈ chartTarget 𝒟 i → AnalyticAt ℂ (h i) z) ∧
@@ -82,64 +117,68 @@ noncomputable def holoOneFormSubmodule (𝒟 : ChartDiskCover X) :
       simp [Pi.smul_apply, hf_off i z hz]
 
 /-- The complex vector space of holomorphic 1-forms on the fixed chart-disk cover `𝒟`. -/
-abbrev HoloOneForm (𝒟 : ChartDiskCover X) : Type _ := holoOneFormSubmodule 𝒟
+public abbrev HoloOneForm (𝒟 : ChartDiskCover X) : Type _ := holoOneFormSubmodule 𝒟
 
 namespace HoloOneForm
 
 variable {𝒟 : ChartDiskCover X}
 
 /-- The chart coefficient of a holomorphic 1-form in the chart `i`. -/
-def coeff (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ := η.1 i
+@[expose]
+public def coeff (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ := η.1 i
 
-lemma coeff_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) :
+public lemma coeff_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) :
     coeff η i z = (η : ∀ _ : Fin 𝒟.n, ℂ → ℂ) i z := rfl
 
-lemma coeff_analytic (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) {z : ℂ}
+public lemma coeff_analytic (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartTarget 𝒟 i) : AnalyticAt ℂ (coeff η i) z :=
   η.2.1 i z hz
 
-lemma coeff_transition (η : HoloOneForm 𝒟) {i j : Fin 𝒟.n} {z : ℂ}
+public lemma coeff_transition (η : HoloOneForm 𝒟) {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     coeff η i z = coeff η j (chartTransition 𝒟 i j z) *
       deriv (chartTransition 𝒟 i j) z :=
   η.2.2.1 i j z hz
 
-lemma coeff_eq_zero_of_not_mem (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) {z : ℂ}
+public lemma coeff_eq_zero_of_not_mem (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∉ chartTarget 𝒟 i) : coeff η i z = 0 :=
   η.2.2.2 i z hz
 
-@[simp] lemma coeff_zero (i : Fin 𝒟.n) : coeff (0 : HoloOneForm 𝒟) i = 0 := rfl
+@[simp] public lemma coeff_zero (i : Fin 𝒟.n) : coeff (0 : HoloOneForm 𝒟) i = 0 := rfl
 
-@[simp] lemma coeff_add (η ξ : HoloOneForm 𝒟) (i : Fin 𝒟.n) :
+@[simp] public lemma coeff_add (η ξ : HoloOneForm 𝒟) (i : Fin 𝒟.n) :
     coeff (η + ξ) i = coeff η i + coeff ξ i := rfl
 
-@[simp] lemma coeff_smul (c : ℂ) (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) :
+@[simp] public lemma coeff_smul (c : ℂ) (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) :
     coeff (c • η) i = c • coeff η i := rfl
 
-@[ext] lemma ext {η ξ : HoloOneForm 𝒟}
+@[ext] public lemma ext {η ξ : HoloOneForm 𝒟}
     (h : ∀ i : Fin 𝒟.n, coeff η i = coeff ξ i) : η = ξ := by
   apply Subtype.ext
   funext i
   exact h i
 
 /-- Evaluation of the chart coefficient of `η` at a coordinate `z` in chart `i`. -/
-def evalAt (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) : ℂ := coeff η i z
+@[expose]
+public def evalAt (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) : ℂ := coeff η i z
 
 /-- Evaluation of the chart coefficient at the image of a point `P` of the chart disk. -/
-noncomputable def evalAtPoint (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (P : X) : ℂ :=
+@[expose]
+public noncomputable def evalAtPoint (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (P : X) : ℂ :=
   coeff η i (extChartAt 𝓘(ℂ) (𝒟.center i) P)
 
-@[simp] lemma evalAt_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) :
+@[simp] public lemma evalAt_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (z : ℂ) :
     evalAt η i z = coeff η i z := rfl
 
-@[simp] lemma evalAtPoint_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (P : X) :
+@[simp] public lemma evalAtPoint_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (P : X) :
     evalAtPoint η i P = coeff η i (extChartAt 𝓘(ℂ) (𝒟.center i) P) := rfl
 
 /-- Restriction of a chart coefficient to a subset of the chart target. -/
-def restrictCoeff (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (U : Set ℂ) : U → ℂ :=
+@[expose]
+public def restrictCoeff (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (U : Set ℂ) : U → ℂ :=
   fun z => coeff η i z.1
 
-lemma restrictCoeff_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (U : Set ℂ) (z : U) :
+public lemma restrictCoeff_apply (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) (U : Set ℂ) (z : U) :
     restrictCoeff η i U z = coeff η i z.1 := rfl
 
 end HoloOneForm
@@ -151,7 +190,7 @@ section ChartHelpers
 
 variable {𝒟 : ChartDiskCover X}
 
-lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
+public lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
     z ∈ chartTarget 𝒟 i ↔
       z ∈ Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center i) (𝒟.center i)) (𝒟.innerRadius i) := by
   constructor
@@ -166,13 +205,13 @@ lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
       exact ⟨e.map_target hzt, by rw [e.right_inv hzt]; exact hz⟩
     · exact e.right_inv hzt
 
-lemma chartTarget_subset_target (i : Fin 𝒟.n) :
+public lemma chartTarget_subset_target (i : Fin 𝒟.n) :
     chartTarget 𝒟 i ⊆ (extChartAt 𝓘(ℂ) (𝒟.center i)).target := by
   intro z hz
   exact 𝒟.closedBall_inner_subset_target i
     (Metric.ball_subset_closedBall ((mem_chartTarget_iff 𝒟 i).mp hz))
 
-lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget (i : Fin 𝒟.n) {z : ℂ}
+public lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartTarget 𝒟 i) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ (𝒟.innerDisk i : Set X) := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -182,26 +221,26 @@ lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget (i : Fin 𝒟.n) {z : ℂ
   rw [e.right_inv hzt]
   exact (mem_chartTarget_iff 𝒟 i).mp hz
 
-lemma mem_chartOverlap_iff {i j : Fin 𝒟.n} {z : ℂ} :
+public lemma mem_chartOverlap_iff {i j : Fin 𝒟.n} {z : ℂ} :
     z ∈ chartOverlap 𝒟 i j ↔
       z ∈ chartTarget 𝒟 i ∧
         (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ (𝒟.innerDisk j : Set X) := by
   rfl
 
-lemma chartOverlap_mem_chartTarget_left {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_mem_chartTarget_left {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) : z ∈ chartTarget 𝒟 i := hz.1
 
-lemma chartOverlap_symm_mem_innerDisk_left {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_symm_mem_innerDisk_left {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ (𝒟.innerDisk i : Set X) :=
   extChartAt_symm_mem_innerDisk_of_mem_chartTarget i hz.1
 
-lemma chartOverlap_symm_mem_innerDisk_right {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_symm_mem_innerDisk_right {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ (𝒟.innerDisk j : Set X) :=
   (mem_chartOverlap_iff).mp hz |>.2
 
-lemma chartTransition_mem_chartTarget (i j : Fin 𝒟.n) {z : ℂ}
+public lemma chartTransition_mem_chartTarget (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i j z ∈ chartTarget 𝒟 j := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -212,12 +251,12 @@ lemma chartTransition_mem_chartTarget (i j : Fin 𝒟.n) {z : ℂ}
   simp only [chartTransition, Q]
   rfl
 
-lemma chartOverlap_mem_chartTarget_right (i j : Fin 𝒟.n) {z : ℂ}
+public lemma chartOverlap_mem_chartTarget_right (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i j z ∈ chartTarget 𝒟 j :=
   chartTransition_mem_chartTarget i j hz
 
-lemma eventually_mem_chartOverlap {i j : Fin 𝒟.n} {z : ℂ}
+public lemma eventually_mem_chartOverlap {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     ∀ᶠ w in 𝓝 z, w ∈ chartOverlap 𝒟 i j := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -287,7 +326,7 @@ private lemma deriv_chartTransition_aux_ne_zero (P Q : X) {w : ℂ}
   rw [h0, mul_zero] at hone
   exact zero_ne_one hone
 
-lemma analyticAt_chartTransition (i j : Fin 𝒟.n) {z : ℂ}
+public lemma analyticAt_chartTransition (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     AnalyticAt ℂ (chartTransition 𝒟 i j) z := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -298,7 +337,7 @@ lemma analyticAt_chartTransition (i j : Fin 𝒟.n) {z : ℂ}
     𝒟.inner_subset_chart_source j hQj
   exact analyticAt_chartTransition_aux (𝒟.center j) (𝒟.center i) hzt hx
 
-lemma deriv_chartTransition_ne_zero (i j : Fin 𝒟.n) {z : ℂ}
+public lemma deriv_chartTransition_ne_zero (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     deriv (chartTransition 𝒟 i j) z ≠ 0 := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -359,7 +398,7 @@ private lemma rd_eq_comp_local {g : X → ℂ} {P Q : X} {w : ℂ}
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Near a point, the analytic value of a meromorphic class agrees with the pointwise value
 of any representative. -/
-lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
+public lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
     ∀ᶠ z in 𝓝[≠] (ctr P),
       evalAtPoint ((φ P).symm z) (mk X m) = m.toFun ((φ P).symm z) := by
   classical
@@ -406,7 +445,7 @@ lemma evalAtPoint_mk_near (P : X) (m : MeroFun X) :
   simpa [Q] using hval
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
-lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
+public lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
     MeromorphicAt (fun z : ℂ => evalAtPoint ((φ P).symm z) f) (ctr P) := by
   classical
   let m : MeroFun X := Quotient.out f
@@ -420,7 +459,7 @@ lemma meromorphicAt_evalAtPoint_chart (P : X) (f : MeroField X) :
   exact (MeromorphicAt.meromorphicAt_congr hnear').mpr (m.meromorphic P)
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
-lemma meromorphicOrderAt_evalAtPoint_chart (P : X) (f : MeroField X) :
+public lemma meromorphicOrderAt_evalAtPoint_chart (P : X) (f : MeroField X) :
     meromorphicOrderAt (fun z : ℂ => evalAtPoint ((φ P).symm z) f) (ctr P) = orderAt P f := by
   classical
   let m : MeroFun X := Quotient.out f
@@ -445,12 +484,13 @@ variable [T2Space X] [CompactSpace X] [ConnectedSpace X]
 
 /-- The chart coefficient of a global meromorphic function in the inner chart `i`,
 using the analytic value `evalAtPoint`. -/
-noncomputable def algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
+@[expose]
+public noncomputable def algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => evalAtPoint ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z) f
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
-lemma meromorphicAt_algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
+public lemma meromorphicAt_algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     MeromorphicAt (algChartCoeff 𝒟 f i) z := by
   classical
@@ -483,7 +523,7 @@ lemma meromorphicAt_algChartCoeff (𝒟 : ChartDiskCover X) (f : MeroField X)
   exact (MeromorphicAt.meromorphicAt_congr (hev.filter_mono nhdsWithin_le_nhds)).mp hcomp
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
-lemma algChartCoeff_transition (𝒟 : ChartDiskCover X) (f : MeroField X) {i j : Fin 𝒟.n}
+public lemma algChartCoeff_transition (𝒟 : ChartDiskCover X) (f : MeroField X) {i j : Fin 𝒟.n}
     {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     algChartCoeff 𝒟 f i z =
       algChartCoeff 𝒟 f j (chartTransition 𝒟 i j z) := by
@@ -498,7 +538,7 @@ lemma algChartCoeff_transition (𝒟 : ChartDiskCover X) (f : MeroField X) {i j 
   rw [(extChartAt 𝓘(ℂ) (𝒟.center j)).left_inv hQjsrc]
 
 omit [CompactSpace X] [ConnectedSpace X] in
-lemma algChartCoeff_analytic_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
+public lemma algChartCoeff_analytic_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
     (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i)
     (hord : (0 : WithTop ℤ) ≤ orderAt ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z) f) :
     AnalyticAt ℂ (algChartCoeff 𝒟 f i) z := by
@@ -531,7 +571,7 @@ lemma algChartCoeff_analytic_of_regular (𝒟 : ChartDiskCover X) (f : MeroField
   exact (hval (e.symm z') hzW).symm
 
 omit [CompactSpace X] [ConnectedSpace X] in
-lemma deriv_algChartCoeff_transition_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
+public lemma deriv_algChartCoeff_transition_of_regular (𝒟 : ChartDiskCover X) (f : MeroField X)
     {i j : Fin 𝒟.n} {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j)
     (hreg : (0 : WithTop ℤ) ≤
       orderAt ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z) f) :
@@ -582,18 +622,19 @@ variable [T2Space X] [CompactSpace X] [ConnectedSpace X]
 
 /-- The analytic chart coefficient of the algebraic differential `c₀ • D t`, expressed
 through a global coefficient `c₀` and a transcendental coordinate `t`. -/
-noncomputable def algDifferentialCoeff (𝒟 : ChartDiskCover X)
+@[expose]
+public noncomputable def algDifferentialCoeff (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => algChartCoeff 𝒟 c₀ i z * deriv (algChartCoeff 𝒟 t i) z
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
-lemma algDifferentialCoeff_meromorphicAt (𝒟 : ChartDiskCover X)
+public lemma algDifferentialCoeff_meromorphicAt (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     MeromorphicAt (algDifferentialCoeff 𝒟 c₀ t i) z := by
   exact (meromorphicAt_algChartCoeff 𝒟 c₀ i hz).mul
     ((meromorphicAt_algChartCoeff 𝒟 t i hz).deriv)
 
-lemma algDifferentialCoeff_transition_eventually (𝒟 : ChartDiskCover X)
+public lemma algDifferentialCoeff_transition_eventually (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X)
     {i j : Fin 𝒟.n} {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     algDifferentialCoeff 𝒟 c₀ t i =ᶠ[𝓝[≠] z]
@@ -1269,7 +1310,7 @@ private lemma meromorphicOrderAt_deriv_evalAtPoint_chart_eq_ordDifferential
 /-- **Differential-order bridge.**  At every point of every inner chart, the order of the
 derivative of the chart coefficient of the transcendental coordinate `t` is the algebraic
 differential order `ordDifferential (D t)` at the corresponding place. -/
-theorem meromorphicOrderAt_deriv_algChartCoeff_eq_ordDifferential
+public theorem meromorphicOrderAt_deriv_algChartCoeff_eq_ordDifferential
     (𝒟 : ChartDiskCover X) {t : MeroField X} (ht : Transcendental ℂ t)
     (i : Fin 𝒟.n) {P : X} (hP : P ∈ (𝒟.innerDisk i : Set X)) :
     meromorphicOrderAt (deriv (algChartCoeff 𝒟 t i))
@@ -1332,7 +1373,7 @@ variable [T2Space X] [CompactSpace X] [ConnectedSpace X]
 
 omit [CompactSpace X] [T2Space X] [ConnectedSpace X] in
 /-- Order of a chart coefficient of a global meromorphic function in an inner chart. -/
-lemma meromorphicOrderAt_algChartCoeff_eq_orderAt (𝒟 : ChartDiskCover X)
+public lemma meromorphicOrderAt_algChartCoeff_eq_orderAt (𝒟 : ChartDiskCover X)
     (f : MeroField X) (i : Fin 𝒟.n) {P : X}
     (hP : P ∈ (𝒟.innerDisk i : Set X)) :
     meromorphicOrderAt (algChartCoeff 𝒟 f i)
@@ -1374,7 +1415,7 @@ lemma meromorphicOrderAt_algChartCoeff_eq_orderAt (𝒟 : ChartDiskCover X)
     _ = orderAt P f := meromorphicOrderAt_evalAtPoint_chart P f
 
 /-- Order of the chart coefficient of the algebraic differential `c₀ • D t`. -/
-lemma meromorphicOrderAt_algDifferentialCoeff_eq_ordDifferential (𝒟 : ChartDiskCover X)
+public lemma meromorphicOrderAt_algDifferentialCoeff_eq_ordDifferential (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) {ω₀ : Ω[MeroField X⁄ℂ]} (hω₀ : ω₀ ≠ 0)
     (hc₀ : c₀ • KaehlerDifferential.D ℂ (MeroField X) t = ω₀)
     (ht : Transcendental ℂ t) (i : Fin 𝒟.n) {P : X}
@@ -1440,7 +1481,7 @@ lemma meromorphicOrderAt_algDifferentialCoeff_eq_ordDifferential (𝒟 : ChartDi
 
 /-- Order of the chart coefficient of an algebraic differential, with the canonical divisor
 `K_alg = canonicalDivisorOf hω₀` on the right. -/
-lemma meromorphicOrderAt_algDifferentialCoeff_eq_canonicalDivisor (𝒟 : ChartDiskCover X)
+public lemma meromorphicOrderAt_algDifferentialCoeff_eq_canonicalDivisor (𝒟 : ChartDiskCover X)
     (c₀ t : MeroField X) {ω₀ : Ω[MeroField X⁄ℂ]} (hω₀ : ω₀ ≠ 0)
     (hc₀ : c₀ • KaehlerDifferential.D ℂ (MeroField X) t = ω₀)
     (ht : Transcendental ℂ t) (i : Fin 𝒟.n) {P : X}
@@ -1453,7 +1494,8 @@ lemma meromorphicOrderAt_algDifferentialCoeff_eq_canonicalDivisor (𝒟 : ChartD
 
 /-- Local quotient coefficient `h_i / g_i`, where `g_i` is the chart coefficient of
 `c₀ • D t`. -/
-noncomputable def ratioCoeff (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+@[expose]
+public noncomputable def ratioCoeff (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η : HoloOneForm 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => η.coeff i z * (algDifferentialCoeff 𝒟 c₀ t i z)⁻¹
 
@@ -1484,16 +1526,18 @@ private lemma ratioCoeff_eq_on_overlap_of_regular (𝒟 : ChartDiskCover X)
     rfl
 
 /-- A fixed chart index containing a point. -/
-noncomputable def chartIndex (𝒟 : ChartDiskCover X) (P : X) : Fin 𝒟.n :=
+@[expose]
+public noncomputable def chartIndex (𝒟 : ChartDiskCover X) (P : X) : Fin 𝒟.n :=
   Classical.choose (𝒟.exists_mem_innerDisk P)
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-lemma mem_chartIndex (𝒟 : ChartDiskCover X) (P : X) :
+public lemma mem_chartIndex (𝒟 : ChartDiskCover X) (P : X) :
     P ∈ (𝒟.innerDisk (chartIndex 𝒟 P) : Set X) :=
   Classical.choose_spec (𝒟.exists_mem_innerDisk P)
 
 /-- Pointwise total function representing the quotient `η / (c₀ • D t)`. -/
-noncomputable def ratioTotal (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+@[expose]
+public noncomputable def ratioTotal (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η : HoloOneForm 𝒟) (P : X) : ℂ :=
   ratioCoeff 𝒟 c₀ t η (chartIndex 𝒟 P)
     (extChartAt 𝓘(ℂ) (𝒟.center (chartIndex 𝒟 P)) P)
@@ -1563,7 +1607,8 @@ private lemma ratioTotal_eventuallyEq_chart (𝒟 : ChartDiskCover X) (c₀ t : 
   simpa [ratioTotal, chartIndex, Q, e, zi, j] using hratio_j
 
 /-- The quotient as a global meromorphic function. -/
-noncomputable def ratioMeroFun (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+@[expose]
+public noncomputable def ratioMeroFun (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η : HoloOneForm 𝒟) : MeroFun X where
   toFun := ratioTotal 𝒟 c₀ t η
   meromorphic := by
@@ -1596,11 +1641,12 @@ noncomputable def ratioMeroFun (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     exact (MeromorphicAt.meromorphicAt_congr hev).mpr hcomp_mer
 
 /-- The quotient `η / (c₀ • D t)` as an element of the meromorphic function field. -/
-noncomputable def ratioMeroField (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+@[expose]
+public noncomputable def ratioMeroField (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η : HoloOneForm 𝒟) : MeroField X :=
   mk X (ratioMeroFun 𝒟 c₀ t η)
 
-lemma ratioMeroField_add (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
+public lemma ratioMeroField_add (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
     (η ξ : HoloOneForm 𝒟) :
     ratioMeroField 𝒟 c₀ t (η + ξ) = ratioMeroField 𝒟 c₀ t η + ratioMeroField 𝒟 c₀ t ξ := by
   classical
@@ -1615,7 +1661,7 @@ lemma ratioMeroField_add (𝒟 : ChartDiskCover X) (c₀ t : MeroField X)
         MeroFun.addFun (ratioMeroFun 𝒟 c₀ t η) (ratioMeroFun 𝒟 c₀ t ξ) from
       MeroFun.ext hfun, mk_add]
 
-lemma ratioMeroField_smul (𝒟 : ChartDiskCover X) (c₀ t : MeroField X) (c : ℂ)
+public lemma ratioMeroField_smul (𝒟 : ChartDiskCover X) (c₀ t : MeroField X) (c : ℂ)
     (η : HoloOneForm 𝒟) :
     ratioMeroField 𝒟 c₀ t (c • η) = c • ratioMeroField 𝒟 c₀ t η := by
   classical
@@ -1760,7 +1806,7 @@ private lemma ratioMeroField_mem (𝒟 : ChartDiskCover X) (c₀ t : MeroField X
     linarith
 
 /-- **Algebraic upper bound for holomorphic 1-forms on a fixed chart-disk cover.** -/
-theorem HoloOneForm.finrank_le_genus (𝒟 : ChartDiskCover X) :
+public theorem HoloOneForm.finrank_le_genus (𝒟 : ChartDiskCover X) :
     Module.finrank ℂ (HoloOneForm 𝒟) ≤ AlgebraicCurve.genus ℂ (MeroField X) := by
   classical
   obtain ⟨t, ht, _⟩ :=
@@ -1849,12 +1895,12 @@ theorem HoloOneForm.finrank_le_genus (𝒟 : ChartDiskCover X) :
     _ = AlgebraicCurve.genus ℂ (MeroField X) := hell
 
 /-- The algebraic upper bound, without the namespace qualification on `HoloOneForm`. -/
-theorem HoloOneForm_finrank_le_genus (𝒟 : ChartDiskCover X) :
+public theorem HoloOneForm_finrank_le_genus (𝒟 : ChartDiskCover X) :
     Module.finrank ℂ (HoloOneForm 𝒟) ≤ AlgebraicCurve.genus ℂ (MeroField X) :=
   HoloOneForm.finrank_le_genus 𝒟
 
 /-- The genus-zero case: a genus-zero curve has no nonzero holomorphic `1`-forms. -/
-theorem HoloOneForm.finrank_eq_zero_of_genus_eq_zero (𝒟 : ChartDiskCover X)
+public theorem HoloOneForm.finrank_eq_zero_of_genus_eq_zero (𝒟 : ChartDiskCover X)
     (hg : AlgebraicCurve.genus ℂ (MeroField X) = 0) :
     Module.finrank ℂ (HoloOneForm 𝒟) = 0 := by
   have h := HoloOneForm.finrank_le_genus 𝒟

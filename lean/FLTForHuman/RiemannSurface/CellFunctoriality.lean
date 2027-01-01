@@ -14,21 +14,74 @@ and `RiemannSurface/AnalyticSerreDuality.lean`.
 -/
 module
 
+public import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.RiemannSurface.CechDolbeaultLocal
 public import FLTForHuman.RiemannSurface.CellHermitianPairing
 public import FLTForHuman.RiemannSurface.ChartDiskCover
-public import FLTForHuman.RiemannSurface.CechDolbeaultLocal
-public import FLTForHuman.RiemannSurface.AnalyticSerreDuality -- shake: keep
-public import FLTForHuman.RiemannSurface.BddHolo
-public import FLTForHuman.RiemannSurface.FiniteMapSheets
-public import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
-public import FLTForHuman.AlgebraicCurve.Differential.CorrespondenceRegular
-public import Mathlib.Topology.MetricSpace.HausdorffDimension
-public import Mathlib.Geometry.Euclidean.Volume.Measure
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-public import FLTForHuman.RiemannSurface.HoloOneForm
-public import Mathlib.RingTheory.Complex
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.RingTheory.Kaehler.Basic
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
+import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
+import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+import FLTForHuman.AlgebraicCurve.Defs.KaehlerTranscendental
+import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+import FLTForHuman.AlgebraicCurve.Differential.Coefficient
+import FLTForHuman.AlgebraicCurve.Differential.RegularDiffs
+import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+import FLTForHuman.AlgebraicCurve.Place.AnalyticCoord
+import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.ComplexDictionary
+import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+import FLTForHuman.AlgebraicCurve.Place.EvalAtTrace
+import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+import FLTForHuman.AlgebraicCurve.Place.ReadDifferential
+import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
+import FLTForHuman.AlgebraicCurve.RadialRegion.Engine.Recip
+import FLTForHuman.RiemannSurface.AnalyticSerreDuality -- iwyu: keep: opens namespace RiemannSurface.AnalyticSerreDuality
+import FLTForHuman.RiemannSurface.BddHolo
+import FLTForHuman.RiemannSurface.FiniteMapSheets
+import FLTForHuman.RiemannSurface.HoloOneForm
+import FLTForHuman.RiemannSurface.Sheaves
+import Mathlib.FieldTheory.PurelyInseparable.Exponent
+import Mathlib.Geometry.Euclidean.Volume.Measure
+import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.Complex
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.Norm.Transitivity
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.MetricSpace.HausdorffDimension
+import Mathlib.Topology.Separation.CompletelyRegular
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -62,7 +115,7 @@ variable
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
 /-- The canonical chart as an open partial homeomorphism. -/
-noncomputable def chart (p : Place ℂ F) :
+public noncomputable def chart (p : Place ℂ F) :
     OpenPartialHomeomorph (Place ℂ F) ℂ :=
   chartAt ℂ p
 
@@ -103,7 +156,7 @@ private lemma ordDifferential_nonneg_of_mem_regular'
 include hfg hF in
 /-- The chart coefficient of a regular differential is analytic, hence continuous,
 on the canonical chart target of any chart disk of a `ChartDiskCover`. -/
-lemma continuousOn_coeffIn_chartTarget
+public lemma continuousOn_coeffIn_chartTarget
     (𝒟 : ChartDiskCover (Place ℂ F)) (i : Fin 𝒟.n)
     {θ : Ω[F⁄ℂ]} (hθ : θ ∈ regularDifferentials ℂ F) :
     ContinuousOn
@@ -324,12 +377,12 @@ private lemma coeffIn_product_transition
 /-! ## The intrinsic chart pairing -/
 
 /-- A function on the surface read in the canonical chart at `p`. -/
-noncomputable def partitionChart (f : Place ℂ F → ℝ)
+public noncomputable def partitionChart (f : Place ℂ F → ℝ)
     (p : Place ℂ F) (z : ℂ) : ℂ :=
   ((f ((extChartAt 𝓘(ℂ, ℂ) p).symm z) : ℝ) : ℂ)
 
 /-- A partition function read in the canonical chart at `p`. -/
-noncomputable def partitionRead {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
+public noncomputable def partitionRead {ι : Type*} (ρ : ι → Place ℂ F → ℝ)
     (p : Place ℂ F) (i : ι) (z : ℂ) : ℂ :=
   partitionChart (ρ i) p z
 
@@ -409,7 +462,7 @@ private lemma density_transition
 
 -- Keep the chart coefficient continuous on the whole chart target.
 include hfg hF in
-lemma continuousOn_coeffIn_chart (p : Place ℂ F) {θ : Ω[F⁄ℂ]}
+public lemma continuousOn_coeffIn_chart (p : Place ℂ F) {θ : Ω[F⁄ℂ]}
     (hθ : θ ∈ regularDifferentials ℂ F) :
     ContinuousOn (coeffIn (chart p) θ) (chart p).target := by
   intro z hz
@@ -436,7 +489,7 @@ lemma continuousOn_coeffIn_chart (p : Place ℂ F) {θ : Ω[F⁄ℂ]}
 
 /-- The chart-integral (intrinsic) Hermitian pairing on regular differentials,
 computed from a chart-disk cover and a subordinate smooth partition of unity. -/
-noncomputable def intrinsicPair (𝒟 : ChartDiskCover (Place ℂ F))
+public noncomputable def intrinsicPair (𝒟 : ChartDiskCover (Place ℂ F))
     (ρ : SmoothCoverPartition 𝒟)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) : ℂ :=
   ∑ i : Fin 𝒟.n,
@@ -536,7 +589,7 @@ private lemma setIntegral_chartTarget_eq_target
     ((chart (𝒟.center i)).open_target.measurableSet) hsub hzero
 
 /-- **Partition and chart-cover independence of `intrinsicPair`.** -/
-theorem intrinsicPair_independent
+public theorem intrinsicPair_independent
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -899,7 +952,7 @@ private lemma hausdorffMeasure_two_arcSet_zero (R : AlgebraicCurve.RadialRegion)
 
 /-- **Boundary measure zero.**  The boundary `R.K \ R.Kint` of a radial region is
 two-dimensional Lebesgue-null in chart coordinates. -/
-theorem radialRegion_boundary_measure_zero (R : AlgebraicCurve.RadialRegion) :
+public theorem radialRegion_boundary_measure_zero (R : AlgebraicCurve.RadialRegion) :
     volume (R.K \ R.Kint) = 0 := by
   have hsub := radial_K_sdiff_Kint_subset_arcs R
   have hmeas : volume (⋃ k : Fin R.N, R.arcSet k) = 0 := by
@@ -912,7 +965,7 @@ theorem radialRegion_boundary_measure_zero (R : AlgebraicCurve.RadialRegion) :
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- **Boundary measure zero for a cell.**  The radial boundary of every cell has
 two-dimensional Lebesgue measure zero in the cell's own analytic chart. -/
-theorem cell_boundary_measure_zero (C : AlgebraicCurve.Cell F) :
+public theorem cell_boundary_measure_zero (C : AlgebraicCurve.Cell F) :
     volume (C.R.K \ C.R.Kint) = 0 :=
   radialRegion_boundary_measure_zero C.R
 
@@ -1196,7 +1249,7 @@ private lemma chartTarget_eq_chart_image_innerDisk
 /-- **Cell-pair comparison.**  For any cell dissection, chart-disk cover and subordinate
 smooth partition of unity, the cell-sum Hermitian pairing agrees with the intrinsic
 chart-integral pairing. -/
-theorem cellPair_eq_intrinsicPair
+public theorem cellPair_eq_intrinsicPair
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -1742,7 +1795,7 @@ private lemma coeffIn_smul_D_coord_sheet
 and a sheet of `φ x` on `F'` mapped to it by `Place.restrictAlong φ`, the chart
 coefficient of a pulled-back regular differential in the upper sheet equals the chart
 coefficient of the original differential in the lower sheet, at the same coordinate. -/
-theorem coeffIn_pullbackAlong_sheet
+public theorem coeffIn_pullbackAlong_sheet
     {F F' : Type}
     [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
     [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F'] [Algebra.EssFiniteType ℂ F']
@@ -2243,7 +2296,7 @@ private lemma evalAt_traceAlong_sheet_aux
 /-- **Local trace coefficient on matched unramified sheets.**  For a regular differential
 `η'` on `F'`, the chart coefficient of its trace in a lower sheet equals the sum of the
 chart coefficients of `η'` in the matched upper sheets above that sheet. -/
-theorem coeffIn_traceAlong_sheet
+public theorem coeffIn_traceAlong_sheet
     {F F' : Type}
     [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
     [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F'] [Algebra.EssFiniteType ℂ F']
@@ -3070,7 +3123,7 @@ private lemma sheet_piece_sum_eq_integral
 section FiniteMapCoverData
 
 /-- Local sheet data over a single open set `V` in the coordinate plane. -/
-structure BallSheetData
+public structure BallSheetData
     (Fe : Type) [Field Fe] [Algebra ℂ Fe] [IsCurveOver ℂ Fe] [Algebra.EssFiniteType ℂ Fe]
     [TopologicalSpace (Place ℂ Fe)] [ChartedSpace ℂ (Place ℂ Fe)] [T2Space (Place ℂ Fe)]
     (Fe' : Type) [Field Fe'] [Algebra ℂ Fe'] [IsCurveOver ℂ Fe']
@@ -3097,7 +3150,7 @@ structure BallSheetData
       W.ord (φ x - algebraMap ℂ Fe' z) = 1
 
 /-- A countable family of coordinate balls carrying matched sheets for both curves. -/
-structure SheetCoverData
+public structure SheetCoverData
     (Fe : Type) [Field Fe] [Algebra ℂ Fe] [IsCurveOver ℂ Fe] [Algebra.EssFiniteType ℂ Fe]
     [TopologicalSpace (Place ℂ Fe)] [ChartedSpace ℂ (Place ℂ Fe)] [T2Space (Place ℂ Fe)]
     (Fe' : Type) [Field Fe'] [Algebra ℂ Fe'] [IsCurveOver ℂ Fe']
@@ -3919,7 +3972,7 @@ private lemma intrinsicPair_upper_sheet_hasSum
 
 
 /-- **Global pullback scaling law for the intrinsic pairing.** -/
-theorem intrinsicPair_pullbackAlong
+public theorem intrinsicPair_pullbackAlong
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -4085,7 +4138,7 @@ theorem intrinsicPair_pullbackAlong
 
 
 /-- **Global trace–pullback adjunction for the intrinsic pairing.** -/
-theorem intrinsicPair_traceAlong_left
+public theorem intrinsicPair_traceAlong_left
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -4266,7 +4319,7 @@ theorem intrinsicPair_traceAlong_left
 
 
 /-- **Cell-pair pullback scaling law.** -/
-theorem cellPair_pullbackAlong
+public theorem cellPair_pullbackAlong
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -4320,7 +4373,7 @@ theorem cellPair_pullbackAlong
           rw [cellPair_eq_intrinsicPair (F := F) hfg hF 𝒟 𝒟c ρ θ₁ θ₂]
 
 /-- **Cell-pair trace–pullback adjunction.** -/
-theorem cellPair_traceAlong_left
+public theorem cellPair_traceAlong_left
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,

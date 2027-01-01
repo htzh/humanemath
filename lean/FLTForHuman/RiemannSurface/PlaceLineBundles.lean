@@ -1,13 +1,52 @@
 module
 
-public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+public import FLTForHuman.RiemannSurface.AnalyticOD
 public import FLTForHuman.RiemannSurface.AnalyticRR
-public import FLTForHuman.RiemannSurface.Weierstrass
-public import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
-public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
-public import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.LineBundles
+public import FLTForHuman.RiemannSurface.MeroField
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.Basic
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+import FLTForHuman.AlgebraicCurve.Defs.LocalResidue
+import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+import FLTForHuman.AlgebraicCurve.Defs.PushPull
+import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+import FLTForHuman.AlgebraicCurve.Genus.Index
+import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+import FLTForHuman.RiemannSurface.EulerCharacteristic
+import FLTForHuman.RiemannSurface.MeroFieldBridge
+import Mathlib.Analysis.Meromorphic.Order
+import Mathlib.FieldTheory.PurelyInseparable.Exponent
+import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -34,17 +73,18 @@ private lemma coverIdxPlace_mem (𝒰 : FiniteCover (Place ℂ F)) (P : Place �
 /-! ## Bundled divisor line bundles on `Place ℂ F` -/
 
 /-- The bundled holomorphic line bundle `O(D)` on `Place ℂ F` for `D : Divisor ℂ F`. -/
-noncomputable abbrev ofDivisor (D : Divisor ℂ F) : HoloLineBundle (Place ℂ F) :=
+public noncomputable abbrev ofDivisor (D : Divisor ℂ F) : HoloLineBundle (Place ℂ F) :=
   ⟨(DivisorBundleData.ofDivisor D).1,
     bundleOfDivisor (DivisorBundleData.ofDivisor D).1 (DivisorBundleData.ofDivisor D).2⟩
 
 /-- `H⁰(Place ℂ F, O(D)) ≃ₗ[ℂ] L(D)`. -/
-noncomputable def ofDivisorH0Equiv (D : Divisor ℂ F) :
+@[expose]
+public noncomputable def ofDivisorH0Equiv (D : Divisor ℂ F) :
     H0 (ofDivisor D) ≃ₗ[ℂ] riemannRochSpace D :=
   (riemannRochSpaceEquivSectionSpace (DivisorBundleData.ofDivisor D).2).symm
 
 @[simp]
-theorem finrank_H0_ofDivisor (D : Divisor ℂ F) :
+public theorem finrank_H0_ofDivisor (D : Divisor ℂ F) :
     Module.finrank ℂ (H0 (ofDivisor D)) = ell D :=
   (ofDivisorH0Equiv D).finrank_eq
 
@@ -72,7 +112,7 @@ private lemma evalAt_eq_zero_of_ord_pos {v : Place ℂ F} {g : F} (hg : g ≠ 0)
 
 /-! ## Additivity & duality of `ofDivisor` via `BundleEquiv` -/
 
-lemma ord_add_ratio_eq_zero (D₁ D₂ : Divisor ℂ F)
+public lemma ord_add_ratio_eq_zero (D₁ D₂ : Divisor ℂ F)
     (i : Fin (ofDivisor (D₁ + D₂)).cover.n)
     (j : Fin (tensor (ofDivisor D₁) (ofDivisor D₂)).cover.n)
     {q : Place ℂ F}
@@ -94,7 +134,8 @@ lemma ord_add_ratio_eq_zero (D₁ D₂ : Divisor ℂ F)
   simp
 
 /-- `O(D₁ + D₂) ≃ O(D₁) ⊗ O(D₂)` as bundled holomorphic line bundles. -/
-noncomputable def ofDivisorAddEquiv (D₁ D₂ : Divisor ℂ F) :
+@[expose]
+public noncomputable def ofDivisorAddEquiv (D₁ D₂ : Divisor ℂ F) :
     BundleEquiv (ofDivisor (D₁ + D₂)) (tensor (ofDivisor D₁) (ofDivisor D₂)) :=
   let d₁₂ := (DivisorBundleData.ofDivisor (D₁ + D₂)).2
   let d₁ := (DivisorBundleData.ofDivisor D₁).2
@@ -164,7 +205,7 @@ noncomputable def ofDivisorAddEquiv (D₁ D₂ : Divisor ℂ F) :
       rw [htr]
       exact hval }
 
-lemma ord_neg_prod_eq_zero (D : Divisor ℂ F)
+public lemma ord_neg_prod_eq_zero (D : Divisor ℂ F)
     (i : Fin (ofDivisor (-D)).cover.n) (j : Fin (dual (ofDivisor D)).cover.n)
     {q : Place ℂ F}
     (hq : q ∈ ((ofDivisor (-D)).cover.U i ⊓
@@ -179,7 +220,8 @@ lemma ord_neg_prod_eq_zero (D : Divisor ℂ F)
   simp
 
 /-- `O(-D) ≃ O(D)⁻¹` as bundled holomorphic line bundles. -/
-noncomputable def ofDivisorNegEquiv (D : Divisor ℂ F) :
+@[expose]
+public noncomputable def ofDivisorNegEquiv (D : Divisor ℂ F) :
     BundleEquiv (ofDivisor (-D)) (dual (ofDivisor D)) :=
   let dneg := (DivisorBundleData.ofDivisor (-D)).2
   let d := (DivisorBundleData.ofDivisor D).2
@@ -239,7 +281,7 @@ noncomputable def ofDivisorNegEquiv (D : Divisor ℂ F) :
 /-! ## Vanishing, Riemann–Roch, and basepoint-freeness on `ofDivisor` -/
 
 /-- Under `ofDivisorH0Equiv D`, sections vanishing at `v` are precisely `L(D - [v])`. -/
-theorem mem_vanishingSubmodule_ofDivisor_iff (D : Divisor ℂ F) (v : Place ℂ F)
+public theorem mem_vanishingSubmodule_ofDivisor_iff (D : Divisor ℂ F) (v : Place ℂ F)
     (s : H0 (ofDivisor D)) :
     s ∈ vanishingSubmodule (ofDivisor D) v ↔
       (ofDivisorH0Equiv D s).1 ∈ riemannRochSpace (D - Finsupp.single v 1) := by
@@ -284,7 +326,8 @@ theorem mem_vanishingSubmodule_ofDivisor_iff (D : Divisor ℂ F) (v : Place ℂ 
       exact evalAt_eq_zero_of_ord_pos hprod_ne hpos
 
 /-- `vanishingSubmodule (ofDivisor D) v ≃ₗ[ℂ] L(D - [v])`. -/
-noncomputable def vanishingSubmoduleOfDivisorEquiv (D : Divisor ℂ F) (v : Place ℂ F) :
+@[expose]
+public noncomputable def vanishingSubmoduleOfDivisorEquiv (D : Divisor ℂ F) (v : Place ℂ F) :
     vanishingSubmodule (ofDivisor D) v ≃ₗ[ℂ]
       riemannRochSpace (D - Finsupp.single v 1) where
   toFun s := ⟨(ofDivisorH0Equiv D s.1).1,
@@ -310,13 +353,13 @@ noncomputable def vanishingSubmoduleOfDivisorEquiv (D : Divisor ℂ F) (v : Plac
   right_inv f := by apply Subtype.ext; simp
 
 @[simp]
-theorem finrank_vanishingSubmodule_ofDivisor (D : Divisor ℂ F) (v : Place ℂ F) :
+public theorem finrank_vanishingSubmodule_ofDivisor (D : Divisor ℂ F) (v : Place ℂ F) :
     Module.finrank ℂ (vanishingSubmodule (ofDivisor D) v) =
       ell (D - Finsupp.single v 1) :=
   (vanishingSubmoduleOfDivisorEquiv D v).finrank_eq
 
 /-- Negative-degree vanishing for `H⁰(Place ℂ F, O(D))`. -/
-theorem subsingleton_H0_ofDivisor_of_deg_neg [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem subsingleton_H0_ofDivisor_of_deg_neg [HasCanonicalDivisor (K := ℂ) (F := F)]
     {D : Divisor ℂ F} (hdeg : Divisor.degree D < 0) :
     Subsingleton (H0 (ofDivisor D)) := by
   have hell : ell D = 0 := ell_eq_zero_of_degree_neg hdeg
@@ -328,7 +371,7 @@ theorem subsingleton_H0_ofDivisor_of_deg_neg [HasCanonicalDivisor (K := ℂ) (F 
   exact Module.finrank_zero_iff.mp hfin
 
 /-- Line-bundle Riemann–Roch for `O(D)` on `Place ℂ F`. -/
-theorem riemannRoch_ofDivisor [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem riemannRoch_ofDivisor [HasCanonicalDivisor (K := ℂ) (F := F)]
     (D : Divisor ℂ F) {eta : Ω[F⁄ℂ]} (heta : eta ≠ 0) :
     (Module.finrank ℂ (H0 (ofDivisor D)) : ℤ) -
         (Module.finrank ℂ (H0 (ofDivisor (canonicalDivisorOf heta - D))) : ℤ) =
@@ -345,7 +388,7 @@ divisors of `F`; via `MeroFieldBridge`'s order dictionary
 (`chartsRead`/`orderAt_eq_placeAt_ord`) it is the same statement as
 `sturm_vanishing` on the analytic surface attached to `F`, with no modular-curve
 assumptions. -/
-theorem sturm_vanishing_place (D : Divisor ℂ F) (v : Place ℂ F) (f : F)
+public theorem sturm_vanishing_place (D : Divisor ℂ F) (v : Place ℂ F) (f : F)
     (hf : f ∈ riemannRochSpace D)
     (hord : (Divisor.degree D - D v : ℤ) < v.ord f) : f = 0 := by
   by_contra hf0
@@ -379,7 +422,7 @@ order strictly exceeding `2g - 2` at a place `v`, it is zero.  Write a regular
 differential as `f • η₀` for a nonzero canonical differential `η₀`; then
 `f ∈ L(canonicalDivisorOf η₀)` and `sturm_vanishing_place` at
 `D = canonicalDivisorOf η₀` forces `f = 0`. -/
-theorem eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two
+public theorem eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two
     {η : Ω[F⁄ℂ]} (hη : η ∈ regularDifferentials ℂ F) (v : Place ℂ F)
     (hgt : 2 * (AlgebraicCurve.genus ℂ F : ℤ) - 2 < v.ordDifferential η) : η = 0 := by
   by_cases hη0 : η = 0
@@ -408,7 +451,7 @@ theorem eq_zero_of_ordDifferential_gt_two_mul_genus_sub_two
   exact absurd (sturm_vanishing_place (canonicalDivisorOf hη₀) v f hfmem hordf) hf0
 
 /-- Basepoint-freeness criterion: `deg D ≥ 2g` implies `O(D)` is basepoint-free. -/
-theorem isBasepointFree_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem isBasepointFree_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
     {D : Divisor ℂ F} (hdeg : 2 * (AlgebraicCurve.genus ℂ F : ℤ) ≤ Divisor.degree D) :
     IsBasepointFree (ofDivisor D) := by
   intro v
@@ -457,7 +500,7 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [Connected
 
 /-- **Sturm vanishing (universal geometric form):** no nonzero section of `L(mapDivisor D)`
 can vanish at `P` to order strictly exceeding `analyticDegree D - D P`. -/
-theorem sturm_vanishing (D : AnalyticDivisor X) (P : X)
+public theorem sturm_vanishing (D : AnalyticDivisor X) (P : X)
     (f : riemannRochSpace (mapDivisor D)) (hf : (f : MeroField X) ≠ 0)
     (hord : ((analyticDegree D - D P : ℤ) : WithTop ℤ) < orderAt P (f : MeroField X)) :
     False := by
@@ -498,7 +541,7 @@ theorem sturm_vanishing (D : AnalyticDivisor X) (P : X)
 
 /-- **Sturm vanishing (effective/nonnegative at `P`):** when `0 ≤ D P` (e.g. `D` is effective),
 no nonzero section of `L(mapDivisor D)` has order strictly exceeding `analyticDegree D` at `P`. -/
-theorem sturm_vanishing_of_nonneg (D : AnalyticDivisor X) (P : X) (hDP : 0 ≤ D P)
+public theorem sturm_vanishing_of_nonneg (D : AnalyticDivisor X) (P : X) (hDP : 0 ≤ D P)
     (f : riemannRochSpace (mapDivisor D)) (hf : (f : MeroField X) ≠ 0)
     (hord : (analyticDegree D : WithTop ℤ) < orderAt P (f : MeroField X)) :
     False :=

@@ -25,11 +25,11 @@ action on `U.space`.
 -/
 module
 
-public import Mathlib.Topology.Covering.Deck
-public import Mathlib.Topology.Covering.Basic
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Topology.Covering.Basic
+public import Mathlib.Topology.Covering.Deck
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -42,7 +42,7 @@ namespace RiemannSurface.Covering
 The field `space` is the total space `X̃`, `π` is the covering projection, and
 `simplyConnected` records that `X̃` is simply connected. Existence of such a cover is
 not asserted here. -/
-structure UniversalCover (X : Type u) [TopologicalSpace X] where
+public structure UniversalCover (X : Type u) [TopologicalSpace X] where
   /-- The total space `X̃` of the universal cover. -/
   space : Type u
   /-- The topology on the total space. -/
@@ -58,25 +58,25 @@ attribute [instance] UniversalCover.topologicalSpace UniversalCover.simplyConnec
 
 /-- The total space of a universal cover is path connected, inherited from
 `SimplyConnectedSpace`. -/
-instance {X : Type u} [TopologicalSpace X] (U : UniversalCover X) :
+public instance {X : Type u} [TopologicalSpace X] (U : UniversalCover X) :
     PathConnectedSpace U.space :=
   inferInstance
 
 /-- The total space of a universal cover is nonempty, inherited from path
 connectedness. -/
-instance {X : Type u} [TopologicalSpace X] (U : UniversalCover X) :
+public instance {X : Type u} [TopologicalSpace X] (U : UniversalCover X) :
     Nonempty U.space :=
   (inferInstance : PathConnectedSpace U.space).nonempty
 
 /-- The deck transformation group of a universal cover: the group of
 homeomorphisms of the total space `X̃` commuting with the projection `π`. -/
-abbrev DeckTransformationGroup {X : Type u} [TopologicalSpace X]
+public abbrev DeckTransformationGroup {X : Type u} [TopologicalSpace X]
     (U : UniversalCover X) : Type u :=
   deck U.π
 
 /-- Deck transformations preserve the projection: `π (g • x̃) = π x̃`. -/
 @[simp]
-lemma UniversalCover.proj_smul {X : Type u} [TopologicalSpace X]
+public lemma UniversalCover.proj_smul {X : Type u} [TopologicalSpace X]
     (U : UniversalCover X) (g : DeckTransformationGroup U) (e : U.space) :
     U.π (g • e) = U.π e :=
   deck.proj_smul g e

@@ -1,9 +1,40 @@
 module
 
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.LineBundles
 public import FLTForHuman.RiemannSurface.PlaceLineBundles
-public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
+import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+import FLTForHuman.AlgebraicCurve.Defs.PushPull
+import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+import FLTForHuman.AlgebraicCurve.Genus.Index
+import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.FromFunctionField
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+import FLTForHuman.RiemannSurface.EulerCharacteristic
+import FLTForHuman.RiemannSurface.MeroFieldBridge
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Meromorphic.Order
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -20,24 +51,24 @@ section GeneralVeryAmple
 variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
 /-- `L` separates points if for every `P ≠ Q`, some section vanishes at `P` and not at `Q`. -/
-def SeparatesPoints (L : HoloLineBundle X) : Prop :=
+public def SeparatesPoints (L : HoloLineBundle X) : Prop :=
   ∀ P Q : X, P ≠ Q → ∃ s : H0 L, vanishesAt L s P ∧ ¬ vanishesAt L s Q
 
 /-- A section `s ∈ H⁰(L)` vanishes to order at least `2` at `P` if it vanishes at `P` and its
 local chart representatives have vanishing `mfderiv` at `P`. -/
-def vanishesToOrderTwoAt (L : HoloLineBundle X) (s : H0 L) (P : X) : Prop :=
+public def vanishesToOrderTwoAt (L : HoloLineBundle X) (s : H0 L) (P : X) : Prop :=
   vanishesAt L s P ∧
     ∀ i : Fin L.cover.n, ∀ _ : P ∈ L.cover.U i,
       mfderiv 𝓘(ℂ) 𝓘(ℂ) (extendByZero (L.cover.U i) (s.1 i).1) P = 0
 
 /-- `L` separates tangents if at every point `P`, some section vanishes at `P` with nonzero
 differential (`¬ vanishesToOrderTwoAt L s P`). -/
-def SeparatesTangents (L : HoloLineBundle X) : Prop :=
+public def SeparatesTangents (L : HoloLineBundle X) : Prop :=
   ∀ P : X, ∃ s : H0 L, vanishesAt L s P ∧ ¬ vanishesToOrderTwoAt L s P
 
 /-- `L` is very ample (in the surface sense) if it is basepoint-free, separates points, and
 separates tangents. -/
-def IsVeryAmple (L : HoloLineBundle X) : Prop :=
+public def IsVeryAmple (L : HoloLineBundle X) : Prop :=
   IsBasepointFree L ∧ SeparatesPoints L ∧ SeparatesTangents L
 
 end GeneralVeryAmple
@@ -176,7 +207,7 @@ private lemma mem_sub_two_of_vanishesToOrderTwoAt (D : Divisor ℂ F) (v : Place
       exact ((mem_riemannRochSpace_iff).mp f.2 w).resolve_left hf0
 
 /-- **`deg D ≥ 2g + 1` implies `O(D)` separates points.** -/
-theorem separatesPoints_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem separatesPoints_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
     {D : Divisor ℂ F} (hdeg : 2 * (AlgebraicCurve.genus ℂ F : ℤ) + 1 ≤ Divisor.degree D) :
     SeparatesPoints (ofDivisor D) := by
   intro v w hvw
@@ -262,7 +293,7 @@ theorem separatesPoints_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F :
         exact h1
 
 /-- **`deg D ≥ 2g + 1` implies `O(D)` separates tangents.** -/
-theorem separatesTangents_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem separatesTangents_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
     {D : Divisor ℂ F} (hdeg : 2 * (AlgebraicCurve.genus ℂ F : ℤ) + 1 ≤ Divisor.degree D) :
     SeparatesTangents (ofDivisor D) := by
   intro v
@@ -331,7 +362,7 @@ theorem separatesTangents_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F
     simpa [D2, s] using h2
 
 /-- **`deg D ≥ 2g + 1` implies `O(D)` is very ample.** -/
-theorem isVeryAmple_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem isVeryAmple_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)]
     {D : Divisor ℂ F} (hdeg : 2 * (AlgebraicCurve.genus ℂ F : ℤ) + 1 ≤ Divisor.degree D) :
     IsVeryAmple (ofDivisor D) :=
   ⟨isBasepointFree_ofDivisor_of_deg_ge (by linarith),
@@ -339,7 +370,7 @@ theorem isVeryAmple_ofDivisor_of_deg_ge [HasCanonicalDivisor (K := ℂ) (F := F)
    separatesTangents_ofDivisor_of_deg_ge hdeg⟩
 
 /-- **Pluricanonical embedding theorem:** for any curve of genus `g ≥ 2`, `O(3 K)` is very ample. -/
-theorem isVeryAmple_canonical_three_of_genus_ge_two [HasCanonicalDivisor (K := ℂ) (F := F)]
+public theorem isVeryAmple_canonical_three_of_genus_ge_two [HasCanonicalDivisor (K := ℂ) (F := F)]
     (hg : 2 ≤ AlgebraicCurve.genus ℂ F) {eta : Ω[F⁄ℂ]} (heta : eta ≠ 0) :
     IsVeryAmple (ofDivisor (3 • canonicalDivisorOf heta)) := by
   have hpair := riemannRoch_and_constantsAreBase (K := ℂ) (F := F)

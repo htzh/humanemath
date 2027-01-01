@@ -45,16 +45,24 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Differential_correspondence_mem_regularDiffer
 -/
 module
 
-public import FLTForHuman.AlgebraicCurve.Differential.PushPull
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
 public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
-public import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
-public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
 public import FLTForHuman.AlgebraicCurve.Defs.PushPull
 public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-public import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+public import FLTForHuman.AlgebraicCurve.Differential.PushPull
 public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+import FLTForHuman.AlgebraicCurve.Defs.PlaceDictionary
+import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluationAlgebra
+import FLTForHuman.AlgebraicCurve.WeilExchange.Bifibre
+import Mathlib.RingTheory.DedekindDomain.AdicValuation.Valuation
+import Mathlib.RingTheory.DedekindDomain.Factorization
+import Mathlib.RingTheory.Valuation.LocalSubring
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -76,7 +84,7 @@ section SinglePlace
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F] (v : Place K F)
 
-theorem mem_iff_ord_nonneg' {f : F} (hf : f ≠ 0) :
+public theorem mem_iff_ord_nonneg' {f : F} (hf : f ≠ 0) :
     f ∈ v.toValuationSubring ↔ 0 ≤ v.ord f :=
   ⟨ord_nonneg_of_mem v, mem_toValuationSubring_of_ord_nonneg_alt v hf⟩
 
@@ -120,7 +128,7 @@ private theorem map_le_pow_ramificationIdx
 
 omit [Algebra K F'] [IsScalarTower K F F'] in
 
-theorem differentIdeal_le_pow (P : HeightOneSpectrum (integralClosureAt F' v)) :
+public theorem differentIdeal_le_pow (P : HeightOneSpectrum (integralClosureAt F' v)) :
     differentIdeal v.toValuationSubring (integralClosureAt F' v) ≤
       P.asIdeal ^ (P.asIdeal.ramificationIdx v.toValuationSubring - 1) := by
   set e := P.asIdeal.ramificationIdx v.toValuationSubring with he_def
@@ -131,7 +139,7 @@ theorem differentIdeal_le_pow (P : HeightOneSpectrum (integralClosureAt F' v)) :
   exact pow_sub_one_dvd_differentIdeal_aux v.toValuationSubring F F' P.asIdeal
     (maximalIdeal_ne_bot v) (Ideal.dvd_iff_le.mpr (map_le_pow_ramificationIdx v P))
 
-theorem trace_mem_of_le_ord (g : F')
+public theorem trace_mem_of_le_ord (g : F')
     (hg : ∀ w : Place K F', w.restrict F = v → 1 - (w.ramificationIndex F : ℤ) ≤ w.ord g) :
     Algebra.trace F F' g ∈ v.toValuationSubring := by
   rcases eq_or_ne g 0 with rfl | hg0
@@ -205,7 +213,7 @@ namespace LocalDerivation
 
 variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
-theorem exists_mem_finiteDimensional (v : Place K F)
+public theorem exists_mem_finiteDimensional (v : Place K F)
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     ∃ y : F, y ∈ v.toValuationSubring ∧
@@ -227,7 +235,7 @@ theorem exists_mem_finiteDimensional (v : Place K F)
   rw [hE]
   exact hxfin
 
-theorem essFiniteType_of_finiteType (v : Place K F) {R : Type*} [CommRing R]
+public theorem essFiniteType_of_finiteType (v : Place K F) {R : Type*} [CommRing R]
     [IsDedekindDomain R] [Algebra R F] [IsFractionRing R F] [Algebra K R]
     [Algebra.FiniteType K R]
     (hRK : ∀ k : K, algebraMap R F (algebraMap K R k) = algebraMap K F k)
@@ -278,7 +286,7 @@ theorem essFiniteType_of_finiteType (v : Place K F) {R : Type*} [CommRing R]
   rw [hprod]
   exact hφσ a
 
-theorem adjoin_le_of_mem (v : Place K F) {y : F} (hy : y ∈ v.toValuationSubring)
+public theorem adjoin_le_of_mem (v : Place K F) {y : F} (hy : y ∈ v.toValuationSubring)
     {a : F} (ha : a ∈ Algebra.adjoin K ({y} : Set F)) : a ∈ v.toValuationSubring := by
   induction ha using Algebra.adjoin_induction with
   | mem x hx =>
@@ -291,7 +299,7 @@ theorem adjoin_le_of_mem (v : Place K F) {y : F} (hy : y ∈ v.toValuationSubrin
 
 open scoped IntermediateField.algebraAdjoinAdjoin in
 
-theorem essFiniteType_of_mem [CharZero K] (v : Place K F) {y : F}
+public theorem essFiniteType_of_mem [CharZero K] (v : Place K F) {y : F}
     (hyv : y ∈ v.toValuationSubring) [FiniteDimensional K⟮y⟯ F] :
     Algebra.EssFiniteType K v.toValuationSubring := by
   have : CharZero K⟮y⟯ := charZero_of_injective_algebraMap (algebraMap K K⟮y⟯).injective
@@ -334,7 +342,7 @@ theorem essFiniteType_of_mem [CharZero K] (v : Place K F) {y : F}
   · rw [eval_map]
     exact hpb
 
-theorem essFiniteType [CharZero K] (v : Place K F)
+public theorem essFiniteType [CharZero K] (v : Place K F)
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     Algebra.EssFiniteType K v.toValuationSubring := by
@@ -342,7 +350,7 @@ theorem essFiniteType [CharZero K] (v : Place K F)
   have := hfin
   exact essFiniteType_of_mem v hyv
 
-theorem exists_eq_algebraMap_add_mul [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
+public theorem exists_eq_algebraMap_add_mul [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
     {ϖ : v.toValuationSubring} (hϖ : Irreducible ϖ) (a : v.toValuationSubring) :
     ∃ c : K, ∃ b : v.toValuationSubring, a = algebraMap K v.toValuationSubring c + ϖ * b := by
   have : Module.Finite K v.ResidueField := Place.FiniteResidue.finite
@@ -358,7 +366,7 @@ theorem exists_eq_algebraMap_add_mul [IsAlgClosed K] (v : Place K F) [v.FiniteRe
   obtain ⟨b, hb⟩ := hmem
   exact ⟨c, b, by linear_combination -hb⟩
 
-theorem span_D_eq_top [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
+public theorem span_D_eq_top [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
     [Algebra.EssFiniteType K v.toValuationSubring]
     {ϖ : v.toValuationSubring} (hϖ : Irreducible ϖ) :
     Submodule.span v.toValuationSubring
@@ -381,7 +389,7 @@ theorem span_D_eq_top [IsAlgClosed K] (v : Place K F) [v.FiniteResidue]
   exact Submodule.smul_mem_smul (hϖ.maximalIdeal_eq ▸ Ideal.mem_span_singleton_self ϖ)
     Submodule.mem_top
 
-theorem exists_irreducible_coe_eq (v : Place K F) {π : F} (hπ : v.ord π = 1) :
+public theorem exists_irreducible_coe_eq (v : Place K F) {π : F} (hπ : v.ord π = 1) :
     ∃ ϖ : v.toValuationSubring, Irreducible ϖ ∧ (ϖ : F) = π := by
   have hπ0 : π ≠ 0 := by
     rintro rfl
@@ -393,7 +401,7 @@ theorem exists_irreducible_coe_eq (v : Place K F) {π : F} (hπ : v.ord π = 1) 
   refine ⟨(u : v.toValuationSubring) * ϖ₀, ?_, by push_cast; exact hu.symm⟩
   exact Associated.irreducible ⟨u, mul_comm _ _⟩ hϖ₀
 
-theorem exists_D_eq_smul_D [IsAlgClosed K] [CharZero K] (v : Place K F) [v.FiniteResidue]
+public theorem exists_D_eq_smul_D [IsAlgClosed K] [CharZero K] (v : Place K F) [v.FiniteResidue]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
     {π f : F} (hπ : v.ord π = 1) (hf : f ∈ v.toValuationSubring) :
@@ -415,7 +423,7 @@ theorem exists_D_eq_smul_D [IsAlgClosed K] [CharZero K] (v : Place K F) [v.Finit
   rw [← h3]
   exact (algebraMap_smul F g _).symm
 
-theorem D_ne_zero_of_ord_eq_one [IsAlgClosed K] [CharZero K] [Nontrivial (Ω[F⁄K])]
+public theorem D_ne_zero_of_ord_eq_one [IsAlgClosed K] [CharZero K] [Nontrivial (Ω[F⁄K])]
     (v : Place K F) [v.FiniteResidue]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
@@ -444,7 +452,7 @@ theorem D_ne_zero_of_ord_eq_one [IsAlgClosed K] [CharZero K] [Nontrivial (Ω[F�
   rw [htop, Submodule.mem_bot] at hxmem
   exact hx hxmem
 
-theorem isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R] [IsLocalRing R] {a b : R}
+public theorem isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R] [IsLocalRing R] {a b : R}
     (ha : IsUnit a) (hb : b ∈ IsLocalRing.maximalIdeal R) : IsUnit (a + b) := by
   by_contra h
   have h1 : a + b ∈ IsLocalRing.maximalIdeal R := (IsLocalRing.mem_maximalIdeal _).mpr h
@@ -453,7 +461,7 @@ theorem isUnit_add_of_mem_maximalIdeal {R : Type*} [CommRing R] [IsLocalRing R] 
     rwa [add_sub_cancel_right] at this
   exact (IsLocalRing.mem_maximalIdeal _).mp h2 ha
 
-theorem exists_D_eq_smul_D_of_ord_pos [IsAlgClosed K] [CharZero K] (v : Place K F)
+public theorem exists_D_eq_smul_D_of_ord_pos [IsAlgClosed K] [CharZero K] (v : Place K F)
     [v.FiniteResidue]
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
@@ -514,7 +522,7 @@ namespace CorrespondenceRegular
 
 variable {K F F' : Type*} [Field K] [Field F] [Field F'] [Algebra K F] [Algebra K F']
 
-theorem hfg_along (ψ : F →ₐ[K] F') (hψfin : FiniteAlong K ψ)
+public theorem hfg_along (ψ : F →ₐ[K] F') (hψfin : FiniteAlong K ψ)
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F) :
     ∃ x' : F', Transcendental K x' ∧
@@ -543,7 +551,7 @@ theorem hfg_along (ψ : F →ₐ[K] F') (hψfin : FiniteAlong K ψ)
     have : IsScalarTower K⟮x⟯ K⟮ψ x⟯ F' := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
     exact Module.Finite.of_restrictScalars_finite K⟮x⟯ K⟮ψ x⟯ F'
 
-theorem pullbackAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
+public theorem pullbackAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
     (ψ : F →ₐ[K] F') (hψ : ψ.toRingHom.IsIntegral) (hψfin : FiniteAlong K ψ)
     (hfg : ∃ x : F, Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F)) F)
@@ -570,7 +578,7 @@ theorem pullbackAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurv
   refine ⟨ψ f * g, mul_mem hfw hg, ?_⟩
   rw [hωf, hdc, pullbackAlong_smul, pullbackAlong_D, hDg, hdcw, smul_smul]
 
-theorem traceAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
+public theorem traceAlong_mem [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
     (φ : F →ₐ[K] F') (hφ : φ.toRingHom.IsIntegral)
     (hfg' : ∃ x : F', Transcendental K x ∧
       FiniteDimensional (IntermediateField.adjoin K ({x} : Set F')) F')
@@ -663,7 +671,7 @@ end Differential
 namespace Differential
 
 -- pin: AlgebraicCurve.Differential.correspondence_mem_regularDifferentials (Theorems/Thm_AlgebraicCurve_Differential_correspondence_mem_regularDifferentials.lean:12)
-theorem correspondence_mem_regularDifferentials
+public theorem correspondence_mem_regularDifferentials
     (K F F' : Type*) [Field K] [Field F] [Field F'] [Algebra K F] [Algebra K F']
     [IsAlgClosed K] [CharZero K] [IsCurveOver K F] [IsCurveOver K F']
     (hfg : ∃ x : F, Transcendental K x ∧

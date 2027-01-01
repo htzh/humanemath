@@ -1,9 +1,25 @@
 module
 
-public import FLTForHuman.RiemannSurface.RiemannSphere
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.Surface
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.Repartitions
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.LineBundles
 public import FLTForHuman.RiemannSurface.PlaceLineBundles
+public import FLTForHuman.RiemannSurface.RiemannSphere
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -19,21 +35,21 @@ section GeneralPencil
 
 variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ) ω X]
 
-noncomputable def coverIndexPencil (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
+public noncomputable def coverIndexPencil (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
   Classical.choose (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma coverIndexPencil_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (coverIndexPencil 𝒰 P) :=
+public lemma coverIndexPencil_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (coverIndexPencil 𝒰 P) :=
   Classical.choose_spec (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
 /-- Two sections `s₀, s₁ : H0 L` have no common zeros if no point of `X` lies in the zero locus
 of both. -/
-def NoCommonZeros (L : HoloLineBundle X) (s₀ s₁ : H0 L) : Prop :=
+public def NoCommonZeros (L : HoloLineBundle X) (s₀ s₁ : H0 L) : Prop :=
   ∀ P : X, ¬ (vanishesAt L s₀ P ∧ vanishesAt L s₁ P)
 
 /-- The rational/meromorphic map `X → OnePoint ℂ` (`P ↦ [s₀(P) : s₁(P)]`) induced by a pair
 of sections of `L`. -/
-noncomputable def pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) : OnePoint ℂ := by
+public noncomputable def pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) : OnePoint ℂ := by
   classical
   let i := coverIndexPencil L.cover P
   let hP := coverIndexPencil_mem L.cover P
@@ -51,7 +67,7 @@ private lemma extendByZero_apply_of_mem {U : Opens X} (f : U → ℂ) {x : X}
   · exact (hx' hx).elim
 
 /-- `pencilMap L s₀ s₁ P` is independent of the choice of cover chart `i` containing `P`. -/
-theorem pencilMap_eq_of_mem (L : HoloLineBundle X) (s₀ s₁ : H0 L)
+public theorem pencilMap_eq_of_mem (L : HoloLineBundle X) (s₀ s₁ : H0 L)
     {P : X} (i : Fin L.cover.n) (hP : P ∈ L.cover.U i) :
     pencilMap L s₀ s₁ P =
       by classical
@@ -82,7 +98,7 @@ theorem pencilMap_eq_of_mem (L : HoloLineBundle X) (s₀ s₁ : H0 L)
     rw [hs0, hs1]
     field_simp [hg, hz]
 
-theorem pencilMap_eq_infty_iff (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) :
+public theorem pencilMap_eq_infty_iff (L : HoloLineBundle X) (s₀ s₁ : H0 L) (P : X) :
     pencilMap L s₀ s₁ P = OnePoint.infty ↔ vanishesAt L s₁ P := by
   classical
   let i := coverIndexPencil L.cover P
@@ -154,7 +170,7 @@ private lemma mdifferentiableAt_infty_of_eq {f : X → OnePoint ℂ} {g : X → 
 
 /-- **Holomorphicity of `pencilMap`:** for two sections `s₀, s₁ : H0 L` with no common zeros,
 `pencilMap L s₀ s₁ : X → OnePoint ℂ` is holomorphic everywhere. -/
-theorem mdifferentiable_pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L)
+public theorem mdifferentiable_pencilMap (L : HoloLineBundle X) (s₀ s₁ : H0 L)
     (hne : NoCommonZeros L s₀ s₁) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (pencilMap L s₀ s₁) := by
   intro P
@@ -254,7 +270,7 @@ variable {F : Type} [Field F] [Algebra ℂ F] [IsFunctionField ℂ F]
 
 /-- Away from poles and zeros of `f₀ / f₁` and `D`, `pencilMap (ofDivisor D) s₀ s₁` evaluates
 to `(q.evalAt (f₀ / f₁) : OnePoint ℂ)`. -/
-theorem pencilMap_ofDivisor_eq_evalAt_div (D : Divisor ℂ F) (s₀ s₁ : H0 (ofDivisor D))
+public theorem pencilMap_ofDivisor_eq_evalAt_div (D : Divisor ℂ F) (s₀ s₁ : H0 (ofDivisor D))
     {q : Place ℂ F} (hqD : q ∉ D.support)
     (hf₁_ne : (ofDivisorH0Equiv D s₁).1 ≠ 0)
     (hf₁_ord : q.ord (ofDivisorH0Equiv D s₁).1 = 0)

@@ -32,13 +32,24 @@ with both arguments non-zero, in `Differential/Hurwitz.lean`).
 -/
 module
 
-public import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
 public import FLTForHuman.AlgebraicCurve.Defs.AdelicIndex
 public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
 public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import FLTForHuman.AlgebraicCurve.Defs.RiemannRochRows
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+import FLTForHuman.AlgebraicCurve.Canonical.PolarDifferentials
+import FLTForHuman.AlgebraicCurve.Defs.Divisor
+import FLTForHuman.AlgebraicCurve.Defs.PolarDifferentials
+import FLTForHuman.AlgebraicCurve.Genus.Index
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.RRAssembly
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+import Mathlib.RingTheory.Flat.TorsionFree
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -52,7 +63,7 @@ variable {K F : Type*} [Field K] [Field F] [Algebra K F]
 
 namespace RegularDifferentialsFinrank
 
-theorem exists_smul_eq [IsCurveOver K F] {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (ω : Ω[F⁄K]) :
+public theorem exists_smul_eq [IsCurveOver K F] {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (ω : Ω[F⁄K]) :
     ∃ h : F, h • ω₀ = ω :=
   (finrank_eq_one_iff_of_ne_zero' ω₀ hω₀).mp IsCurveOver.finrank_kaehler ω
 
@@ -61,13 +72,14 @@ section Comparison
 variable [IsCurveOver K F] [HasCanonicalDivisor (K := K) (F := F)]
   [∀ v : Place K F, v.DCoordGenerates]
 
-theorem smul_mem_regularDifferentials_iff {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (h : F) :
+public theorem smul_mem_regularDifferentials_iff {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (h : F) :
     h • ω₀ ∈ regularDifferentials K F ↔ h ∈ LSpace (canonicalDivisorOf hω₀) := by
   have hp := PolarFinrank.smul_mem_polarDifferentials_iff (K := K) (F := F)
     (∅ : Finset (Place K F)) hω₀ h
   simpa [polarDivisor, polarDifferentials_empty] using hp
 
-def toRegular {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
+@[expose]
+public def toRegular {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     LSpace (canonicalDivisorOf hω₀) →ₗ[K] regularDifferentials K F where
   toFun h := ⟨(h : F) • ω₀, (smul_mem_regularDifferentials_iff hω₀ (h : F)).mpr h.2⟩
   map_add' h₁ h₂ := by
@@ -77,10 +89,10 @@ def toRegular {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     ext
     simp [smul_assoc]
 
-theorem toRegular_apply {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (h : LSpace (canonicalDivisorOf hω₀)) :
+public theorem toRegular_apply {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) (h : LSpace (canonicalDivisorOf hω₀)) :
     ((toRegular hω₀ h : regularDifferentials K F) : Ω[F⁄K]) = (h : F) • ω₀ := rfl
 
-theorem toRegular_bijective {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
+public theorem toRegular_bijective {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     Function.Bijective (toRegular (K := K) (F := F) hω₀) := by
   constructor
   · intro h₁ h₂ hEq
@@ -95,11 +107,12 @@ theorem toRegular_bijective {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     obtain ⟨h, rfl⟩ := exists_smul_eq hω₀ ω
     exact ⟨⟨h, (smul_mem_regularDifferentials_iff hω₀ h).mp hω⟩, rfl⟩
 
-def lSpaceCanonicalEquivRegular {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
+@[expose]
+public def lSpaceCanonicalEquivRegular {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     LSpace (canonicalDivisorOf hω₀) ≃ₗ[K] regularDifferentials K F :=
   LinearEquiv.ofBijective (toRegular hω₀) (toRegular_bijective hω₀)
 
-theorem ell_canonical_eq_genus (hRR : FunctionFieldRiemannRoch K F) (hC : ConstantsAreBase K F)
+public theorem ell_canonical_eq_genus (hRR : FunctionFieldRiemannRoch K F) (hC : ConstantsAreBase K F)
     {ω₀ : Ω[F⁄K]} (hω₀ : ω₀ ≠ 0) :
     ell (canonicalDivisorOf hω₀) = genus K F := by
   have h := ell_canonicalDivisor_eq_genus_of_riemannRoch hRR hC hω₀
@@ -114,7 +127,7 @@ Verbatim from
 `Theorems/Thm_AlgebraicCurve_finite_and_finrank_regularDifferentials_eq_genus.lean`; the
 proof is the pin's `S_` file's `solution` (`lSpaceCanonicalEquivRegular` onto `L(W)` and
 `ell_canonical_eq_genus`). -/
-theorem finite_and_finrank_regularDifferentials_eq_genus {K F : Type*} [Field K]
+public theorem finite_and_finrank_regularDifferentials_eq_genus {K F : Type*} [Field K]
     [Field F] [Algebra K F] [IsAlgClosed K] [Algebra.EssFiniteType K F]
     [AlgebraicCurve.IsCurveOver K F] [AlgebraicCurve.HasCanonicalDivisor (K := K) (F := F)] :
     Module.Finite K ↥(AlgebraicCurve.regularDifferentials K F) ∧

@@ -9,12 +9,33 @@ spanning identity.
 -/
 module
 
+public import FLTForHuman.RiemannSurface.AnalyticOD
+public import FLTForHuman.RiemannSurface.BddHolo
 public import FLTForHuman.RiemannSurface.CechBound
+public import FLTForHuman.RiemannSurface.CechMontel
+public import FLTForHuman.RiemannSurface.ChartDiskCover
+public import FLTForHuman.RiemannSurface.EulerCharacteristic
 public import FLTForHuman.RiemannSurface.PlanarDbarBounded
-public import FLTForHuman.RiemannSurface.PlanarCousin
-public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import FLTForHuman.RiemannSurface.PlanarDbarDisk
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Calculus.BumpFunction.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Geometry.Manifold.ContMDiff.Defs
+import FLTForHuman.RiemannSurface.CoverBound
+import FLTForHuman.RiemannSurface.PlanarCousin
+import FLTForHuman.RiemannSurface.PlanarDbarOpenDisk
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.Complex.Conformal
+import Mathlib.Combinatorics.Matroid.Basic
+import Mathlib.Geometry.Manifold.PartitionOfUnity
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.UniformSpace.Uniformizable
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -38,20 +59,23 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
 /-! ### Chart coordinate helpers for the fixed chart-disk cover -/
 
 /-- The image in `ℂ` of an inner chart disk of `𝒟`. -/
-noncomputable def chartTarget (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : Set ℂ :=
+@[expose]
+public noncomputable def chartTarget (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : Set ℂ :=
   (extChartAt 𝓘(ℂ) (𝒟.center i)) '' ((𝒟.innerDisk i : Opens X) : Set X)
 
 /-- The chart transition `τ_ij = ψ_j ∘ ψ_i⁻¹` on the overlap of two inner chart disks. -/
-noncomputable def chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) (z : ℂ) : ℂ :=
+@[expose]
+public noncomputable def chartTransition (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) (z : ℂ) : ℂ :=
   extChartAt 𝓘(ℂ) (𝒟.center j) ((extChartAt 𝓘(ℂ) (𝒟.center i)).symm z)
 
 /-- The overlap of two inner chart disks, read in the chart `i`. -/
-noncomputable def chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) : Set ℂ :=
+@[expose]
+public noncomputable def chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) : Set ℂ :=
   { z | z ∈ chartTarget 𝒟 i ∧
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk j : Opens X) : Set X) }
 
 omit [T2Space X] in
-lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
+public lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
     z ∈ chartTarget 𝒟 i ↔
       z ∈ Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center i) (𝒟.center i)) (𝒟.innerRadius i) := by
   constructor
@@ -67,14 +91,14 @@ lemma mem_chartTarget_iff (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ} :
     · exact e.right_inv hzt
 
 omit [T2Space X] in
-lemma chartTarget_subset_target {𝒟 : ChartDiskCover X} (i : Fin 𝒟.n) :
+public lemma chartTarget_subset_target {𝒟 : ChartDiskCover X} (i : Fin 𝒟.n) :
     chartTarget 𝒟 i ⊆ (extChartAt 𝓘(ℂ) (𝒟.center i)).target := by
   intro z hz
   exact 𝒟.closedBall_inner_subset_target i
     (Metric.ball_subset_closedBall ((mem_chartTarget_iff 𝒟 i).mp hz))
 
 omit [T2Space X] in
-lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget {𝒟 : ChartDiskCover X} (i : Fin 𝒟.n)
+public lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget {𝒟 : ChartDiskCover X} (i : Fin 𝒟.n)
     {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk i : Opens X) : Set X) := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -85,30 +109,30 @@ lemma extChartAt_symm_mem_innerDisk_of_mem_chartTarget {𝒟 : ChartDiskCover X}
   exact (mem_chartTarget_iff 𝒟 i).mp hz
 
 omit [T2Space X] in
-lemma mem_chartOverlap_iff {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ} :
+public lemma mem_chartOverlap_iff {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ} :
     z ∈ chartOverlap 𝒟 i j ↔
       z ∈ chartTarget 𝒟 i ∧
         (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk j : Opens X) : Set X) :=
   Iff.rfl
 
 omit [T2Space X] in
-lemma chartOverlap_mem_chartTarget_left {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_mem_chartTarget_left {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) : z ∈ chartTarget 𝒟 i := hz.1
 
 omit [T2Space X] in
-lemma chartOverlap_symm_mem_innerDisk_left {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_symm_mem_innerDisk_left {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk i : Opens X) : Set X) :=
   extChartAt_symm_mem_innerDisk_of_mem_chartTarget i hz.1
 
 omit [T2Space X] in
-lemma chartOverlap_symm_mem_innerDisk_right {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_symm_mem_innerDisk_right {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈ ((𝒟.innerDisk j : Opens X) : Set X) :=
   (mem_chartOverlap_iff).mp hz |>.2
 
 omit [T2Space X] in
-lemma chartTransition_mem_chartTarget {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
+public lemma chartTransition_mem_chartTarget {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i j z ∈ chartTarget 𝒟 j := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -120,13 +144,13 @@ lemma chartTransition_mem_chartTarget {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.
   rfl
 
 omit [T2Space X] in
-lemma chartOverlap_mem_chartTarget_right {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
+public lemma chartOverlap_mem_chartTarget_right {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i j z ∈ chartTarget 𝒟 j :=
   chartTransition_mem_chartTarget i j hz
 
 omit [T2Space X] in
-lemma eventually_mem_chartOverlap {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
+public lemma eventually_mem_chartOverlap {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     ∀ᶠ w in 𝓝 z, w ∈ chartOverlap 𝒟 i j := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -146,7 +170,7 @@ lemma eventually_mem_chartOverlap {𝒟 : ChartDiskCover X} {i j : Fin 𝒟.n} {
 
 omit [T2Space X] in
 /-- Analyticity of the transition between canonical charts at arbitrary points of overlap. -/
-lemma analyticAt_chartTransition_aux (P Q : X) {w : ℂ}
+public lemma analyticAt_chartTransition_aux (P Q : X) {w : ℂ}
     (hw : w ∈ (extChartAt 𝓘(ℂ) Q).target)
     (hx : (extChartAt 𝓘(ℂ) Q).symm w ∈ (extChartAt 𝓘(ℂ) P).source) :
     AnalyticAt ℂ (extChartAt 𝓘(ℂ) P ∘ (extChartAt 𝓘(ℂ) Q).symm) w := by
@@ -159,7 +183,7 @@ lemma analyticAt_chartTransition_aux (P Q : X) {w : ℂ}
   exact (hcd.contDiffAt hsrc).analyticAt
 
 omit [T2Space X] in
-lemma analyticAt_chartTransition {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
+public lemma analyticAt_chartTransition {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     AnalyticAt ℂ (chartTransition 𝒟 i j) z := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -171,7 +195,7 @@ lemma analyticAt_chartTransition {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z
   exact analyticAt_chartTransition_aux (𝒟.center j) (𝒟.center i) hzt hx
 
 omit [T2Space X] in
-lemma deriv_chartTransition_ne_zero {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
+public lemma deriv_chartTransition_ne_zero {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     deriv (chartTransition 𝒟 i j) z ≠ 0 := by
   let φP := extChartAt 𝓘(ℂ) (𝒟.center j)
@@ -220,7 +244,7 @@ lemma deriv_chartTransition_ne_zero {𝒟 : ChartDiskCover X} (i j : Fin 𝒟.n)
 
 /-- Chain rule for the Wirtinger derivative along a holomorphic transition:
 `∂̄ (F ∘ τ)(z) = (∂̄ F)(τ z) · conj(τ'(z))`. -/
-lemma dbar_comp_analytic {F τ : ℂ → ℂ} {z : ℂ}
+public lemma dbar_comp_analytic {F τ : ℂ → ℂ} {z : ℂ}
     (hF : DifferentiableAt ℝ F (τ z)) (hτ : DifferentiableAt ℂ τ z) :
     PlanarDbarDisk.dbar (fun w => F (τ w)) z =
       PlanarDbarDisk.dbar F (τ z) * starRingEnd ℂ (deriv τ z) := by
@@ -263,27 +287,27 @@ lemma dbar_comp_analytic {F τ : ℂ → ℂ} {z : ℂ}
 /-! ### Smooth cutoffs on each chart target -/
 
 /-- Midpoint radius between the inner and outer radii of a chart disk. -/
-noncomputable def cutoffRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : ℝ :=
+public noncomputable def cutoffRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : ℝ :=
   (𝒟.innerRadius j + 𝒟.outerRadius j) / 2
 
 omit [T2Space X] in
-lemma cutoffRadius_lt_outerRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma cutoffRadius_lt_outerRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     cutoffRadius 𝒟 j < 𝒟.outerRadius j := by
   unfold cutoffRadius
   linarith [𝒟.innerRadius_lt_outerRadius j]
 
 omit [T2Space X] in
-lemma innerRadius_lt_cutoffRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma innerRadius_lt_cutoffRadius (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     𝒟.innerRadius j < cutoffRadius 𝒟 j := by
   unfold cutoffRadius
   linarith [𝒟.innerRadius_lt_outerRadius j]
 
 omit [T2Space X] in
-lemma cutoffRadius_pos (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : 0 < cutoffRadius 𝒟 j :=
+public lemma cutoffRadius_pos (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : 0 < cutoffRadius 𝒟 j :=
   lt_trans (𝒟.innerRadius_pos j) (innerRadius_lt_cutoffRadius 𝒟 j)
 
 omit [T2Space X] in
-lemma closedBall_cutoffRadius_subset_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma closedBall_cutoffRadius_subset_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (cutoffRadius 𝒟 j) ⊆
       (extChartAt 𝓘(ℂ) (𝒟.center j)).target :=
   (Metric.closedBall_subset_closedBall (le_of_lt (cutoffRadius_lt_outerRadius 𝒟 j))).trans
@@ -291,7 +315,7 @@ lemma closedBall_cutoffRadius_subset_target (𝒟 : ChartDiskCover X) (j : Fin �
 
 /-- The chosen bump cutoff on the coordinate chart `j`, equal to `1` on the closed inner ball and
 supported in the closed ball of radius `cutoffRadius`. -/
-noncomputable def cutoffBump (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public noncomputable def cutoffBump (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     ContDiffBump (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) where
   rIn := 𝒟.innerRadius j
   rOut := cutoffRadius 𝒟 j
@@ -299,16 +323,16 @@ noncomputable def cutoffBump (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
   rIn_lt_rOut := innerRadius_lt_cutoffRadius 𝒟 j
 
 /-- The complex-valued smooth cutoff on chart `j`. -/
-noncomputable def cutoff (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : ℂ → ℂ :=
+public noncomputable def cutoff (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => ((cutoffBump 𝒟 j z : ℝ) : ℂ)
 
 omit [T2Space X] in
-lemma cutoff_contDiff (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma cutoff_contDiff (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     ContDiff ℝ (⊤ : ℕ∞) (cutoff 𝒟 j) := by
   exact Complex.ofRealCLM.contDiff.comp (cutoffBump 𝒟 j).contDiff
 
 omit [T2Space X] in
-lemma cutoff_tsupport_subset (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma cutoff_tsupport_subset (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     tsupport (cutoff 𝒟 j) ⊆
       Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (cutoffRadius 𝒟 j) := by
   have hsub : tsupport (cutoff 𝒟 j) ⊆
@@ -328,7 +352,7 @@ lemma cutoff_tsupport_subset (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
   rw [hts]
 
 omit [T2Space X] in
-lemma cutoff_hasCompactSupport (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma cutoff_hasCompactSupport (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     HasCompactSupport (cutoff 𝒟 j) := by
   refine HasCompactSupport.intro (K := Metric.closedBall
     (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (cutoffRadius 𝒟 j))
@@ -338,7 +362,7 @@ lemma cutoff_hasCompactSupport (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     hx (cutoff_tsupport_subset 𝒟 j hmem)
 
 omit [T2Space X] in
-lemma cutoff_eq_one_on_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
+public lemma cutoff_eq_one_on_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartTarget 𝒟 j) : cutoff 𝒟 j z = 1 := by
   have hb : z ∈ Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (𝒟.innerRadius j) :=
     (mem_chartTarget_iff 𝒟 j).mp hz
@@ -350,7 +374,7 @@ lemma cutoff_eq_one_on_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z
   simp
 
 omit [T2Space X] in
-lemma cutoff_eq_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
+public lemma cutoff_eq_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∉ (extChartAt 𝓘(ℂ) (𝒟.center j)).target) : cutoff 𝒟 j z = 0 := by
   have hnot : z ∉ tsupport (cutoff 𝒟 j) := by
     intro hmem
@@ -358,7 +382,7 @@ lemma cutoff_eq_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n)
   exact image_eq_zero_of_notMem_tsupport hnot
 
 omit [T2Space X] in
-lemma cutoff_eventually_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
+public lemma cutoff_eventually_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∉ (extChartAt 𝓘(ℂ) (𝒟.center j)).target) :
     ∀ᶠ w in 𝓝 z, cutoff 𝒟 j w = 0 := by
   have hnot : z ∉ tsupport (cutoff 𝒟 j) := by
@@ -371,7 +395,8 @@ lemma cutoff_eventually_zero_of_notMem_target (𝒟 : ChartDiskCover X) (j : Fin
 
 /-- The chart-`j` coefficient of the `(0,1)`-form supported in the chart disk `k` with coordinate
 coefficient `g`.  Outside the coordinate source of the transition it is set to zero. -/
-noncomputable def rawCoeff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) : ℂ → ℂ := by
+@[expose]
+public noncomputable def rawCoeff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) : ℂ → ℂ := by
   classical
   exact fun w => if w ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target ∧
       (extChartAt 𝓘(ℂ) (𝒟.center j)).symm w ∈ (extChartAt 𝓘(ℂ) (𝒟.center k)).source
@@ -379,10 +404,11 @@ noncomputable def rawCoeff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ
     else 0
 
 /-- The smooth compactly supported chart coefficient obtained by cutting off `rawCoeff`. -/
-noncomputable def chartCoeff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) : ℂ → ℂ :=
+@[expose]
+public noncomputable def chartCoeff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) : ℂ → ℂ :=
   fun w => cutoff 𝒟 j w * rawCoeff 𝒟 k j g w
 
-lemma closure_innerDisk_subset_source (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
+public lemma closure_innerDisk_subset_source (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     closure (((𝒟.innerDisk k : Opens X) : Set X)) ⊆
       (extChartAt 𝓘(ℂ) (𝒟.center k)).source := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center k)
@@ -403,7 +429,7 @@ lemma closure_innerDisk_subset_source (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
   exact (closure_minimal hsub hKcomp.isClosed).trans hKsrc
 
 /-- Local smoothness of the raw coefficient at points of the chart target. -/
-lemma rawCoeff_contDiffAt_of_mem_target {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n}
+public lemma rawCoeff_contDiffAt_of_mem_target {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n}
     {g : ℂ → ℂ} (hg : ContDiff ℝ (⊤ : ℕ∞) g)
     (hgsupp : tsupport g ⊆ chartTarget 𝒟 k) {w : ℂ}
     (hw : w ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target) :
@@ -480,7 +506,8 @@ lemma rawCoeff_contDiffAt_of_mem_target {𝒟 : ChartDiskCover X} {k j : Fin �
 
 /-- The complex vector space of smooth compactly supported functions on `ℂ` whose support lies
 inside the inner chart target of chart `k`. -/
-noncomputable def localData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     Submodule ℂ PlanarDbarBounded.CcSmooth where
   carrier := {g | tsupport (g : ℂ → ℂ) ⊆ chartTarget 𝒟 k}
   zero_mem' := by
@@ -506,20 +533,21 @@ noncomputable def localData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     rw [hsm]
     exact (tsupport_smul_subset_right (fun _ : ℂ => c) (f : ℂ → ℂ)).trans hf'
 
-abbrev LocalData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) : Type := localData 𝒟 k
+public abbrev LocalData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) : Type := localData 𝒟 k
 
 /-- The underlying function of a local datum. -/
-def LocalData.toFun {𝒟 : ChartDiskCover X} {k : Fin 𝒟.n} (g : LocalData 𝒟 k) : ℂ → ℂ :=
+@[expose]
+public def LocalData.toFun {𝒟 : ChartDiskCover X} {k : Fin 𝒟.n} (g : LocalData 𝒟 k) : ℂ → ℂ :=
   (g.1 : ℂ → ℂ)
 
 omit [T2Space X] in
-lemma LocalData.toFun_mem {𝒟 : ChartDiskCover X} {k : Fin 𝒟.n} (g : LocalData 𝒟 k) :
+public lemma LocalData.toFun_mem {𝒟 : ChartDiskCover X} {k : Fin 𝒟.n} (g : LocalData 𝒟 k) :
     ContDiff ℝ (⊤ : ℕ∞) g.toFun ∧ HasCompactSupport g.toFun ∧
       tsupport g.toFun ⊆ chartTarget 𝒟 k := by
   refine ⟨g.1.2.1, g.1.2.2, ?_⟩
   exact g.2
 
-lemma chartCoeff_contDiff {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} {g : ℂ → ℂ}
+public lemma chartCoeff_contDiff {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} {g : ℂ → ℂ}
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) (hgsupp : tsupport g ⊆ chartTarget 𝒟 k) :
     ContDiff ℝ (⊤ : ℕ∞) (chartCoeff 𝒟 k j g) := by
   rw [contDiff_iff_contDiffAt]
@@ -535,7 +563,7 @@ lemma chartCoeff_contDiff {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} {g : ℂ 
     exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq hzero
 
 omit [T2Space X] in
-lemma chartCoeff_hasCompactSupport {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} {g : ℂ → ℂ}
+public lemma chartCoeff_hasCompactSupport {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} {g : ℂ → ℂ}
     (_hg : ContDiff ℝ (⊤ : ℕ∞) g) (_hgsupp : tsupport g ⊆ chartTarget 𝒟 k) :
     HasCompactSupport (chartCoeff 𝒟 k j g) := by
   refine HasCompactSupport.intro (K := Metric.closedBall
@@ -549,18 +577,19 @@ lemma chartCoeff_hasCompactSupport {𝒟 : ChartDiskCover X} {k j : Fin 𝒟.n} 
   simp [chartCoeff, hcx]
 
 /-- The chart coefficient of a local datum, packaged as a compactly supported smooth function. -/
-noncomputable def chartCoeffCc (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+@[expose]
+public noncomputable def chartCoeffCc (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     PlanarDbarBounded.CcSmooth :=
   ⟨chartCoeff 𝒟 k j g.toFun,
     chartCoeff_contDiff g.toFun_mem.1 g.toFun_mem.2.2,
     chartCoeff_hasCompactSupport g.toFun_mem.1 g.toFun_mem.2.2⟩
 
-@[simp] lemma chartCoeffCc_coe (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+@[simp] public lemma chartCoeffCc_coe (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     ((chartCoeffCc 𝒟 k j g : PlanarDbarBounded.CcSmooth) : ℂ → ℂ) =
       chartCoeff 𝒟 k j g.toFun := rfl
 
 omit [T2Space X] in
-lemma rawCoeff_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : ℂ → ℂ) :
+public lemma rawCoeff_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : ℂ → ℂ) :
     rawCoeff 𝒟 k j (g + h) = rawCoeff 𝒟 k j g + rawCoeff 𝒟 k j h := by
   classical
   funext w
@@ -574,7 +603,7 @@ lemma rawCoeff_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : ℂ → �
     simp
 
 omit [T2Space X] in
-lemma rawCoeff_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ) (g : ℂ → ℂ) :
+public lemma rawCoeff_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ) (g : ℂ → ℂ) :
     rawCoeff 𝒟 k j (c • g) = c • rawCoeff 𝒟 k j g := by
   classical
   funext w
@@ -588,21 +617,22 @@ lemma rawCoeff_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ) (g : 
     simp
 
 omit [T2Space X] in
-lemma chartCoeff_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : LocalData 𝒟 k) :
+public lemma chartCoeff_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : LocalData 𝒟 k) :
     chartCoeff 𝒟 k j (g.toFun + h.toFun) =
       chartCoeff 𝒟 k j g.toFun + chartCoeff 𝒟 k j h.toFun := by
   funext w
   simp only [chartCoeff, rawCoeff_add, Pi.add_apply, mul_add]
 
 omit [T2Space X] in
-lemma chartCoeff_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ) (g : LocalData 𝒟 k) :
+public lemma chartCoeff_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ) (g : LocalData 𝒟 k) :
     chartCoeff 𝒟 k j (c • g.toFun) = c • chartCoeff 𝒟 k j g.toFun := by
   funext w
   simp only [chartCoeff, rawCoeff_smul, Pi.smul_apply, smul_eq_mul]
   ring
 
 /-- The chart coefficient as a complex-linear map into the compactly supported smooth space. -/
-noncomputable def chartCoeffLinear (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) :
+@[expose]
+public noncomputable def chartCoeffLinear (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) :
     LocalData 𝒟 k →ₗ[ℂ] PlanarDbarBounded.CcSmooth where
   toFun := chartCoeffCc 𝒟 k j
   map_add' g h := by
@@ -618,7 +648,7 @@ omit [T2Space X] in
 /-! ### Transition law for chart coefficients -/
 
 omit [T2Space X] in
-lemma chartTransition_self_eventuallyEq (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ}
+public lemma chartTransition_self_eventuallyEq (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center i)).target) :
     chartTransition 𝒟 i i =ᶠ[𝓝 z] id := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -629,7 +659,7 @@ lemma chartTransition_self_eventuallyEq (𝒟 : ChartDiskCover X) (i : Fin 𝒟.
   exact e.right_inv hw
 
 omit [T2Space X] in
-lemma deriv_chartTransition_self (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ}
+public lemma deriv_chartTransition_self (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center i)).target) :
     deriv (chartTransition 𝒟 i i) z = 1 := by
   have h := (chartTransition_self_eventuallyEq 𝒟 i hz).deriv_eq
@@ -637,7 +667,7 @@ lemma deriv_chartTransition_self (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {z :
   simp
 
 omit [T2Space X] in
-lemma chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
+public lemma chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i k z = chartTransition 𝒟 j k (chartTransition 𝒟 i j z) := by
   let ei := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -652,7 +682,7 @@ lemma chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : �
   rw [ej.left_inv hxjsrc]
 
 omit [T2Space X] in
-lemma chartTransition_comp_eventuallyEq {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
+public lemma chartTransition_comp_eventuallyEq {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j) :
     chartTransition 𝒟 i k =ᶠ[𝓝 z] chartTransition 𝒟 j k ∘ chartTransition 𝒟 i j := by
   filter_upwards [eventually_mem_chartOverlap (𝒟 := 𝒟) (i := i) (j := j) hz] with w hw
@@ -660,7 +690,7 @@ lemma chartTransition_comp_eventuallyEq {𝒟 : ChartDiskCover X} {i j k : Fin �
   exact chartTransition_comp hw
 
 omit [T2Space X] in
-lemma deriv_chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
+public lemma deriv_chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} {z : ℂ}
     (hz : z ∈ chartOverlap 𝒟 i j)
     (hxsrc : (extChartAt 𝓘(ℂ) (𝒟.center i)).symm z ∈
       (extChartAt 𝓘(ℂ) (𝒟.center k)).source) :
@@ -688,7 +718,7 @@ lemma deriv_chartTransition_comp {𝒟 : ChartDiskCover X} {i j k : Fin 𝒟.n} 
 
 omit [T2Space X] in
 /-- The chart-image description of an overlap. -/
-lemma chartImage_innerInter_eq_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
+public lemma chartImage_innerInter_eq_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     chartImage (𝒟.center i) ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) =
       chartOverlap 𝒟 i j := by
   let e := extChartAt 𝓘(ℂ) (𝒟.center i)
@@ -708,19 +738,19 @@ lemma chartImage_innerInter_eq_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin
     exact e.right_inv hzt
 
 omit [T2Space X] in
-lemma isOpen_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
+public lemma isOpen_chartOverlap (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     IsOpen (chartOverlap 𝒟 i j) := by
   rw [← chartImage_innerInter_eq_chartOverlap 𝒟 i j]
   exact isOpen_chartImage (𝒟.center i)
     (fun x hx => 𝒟.inner_subset_chart_source i hx.1)
 
 omit [T2Space X] in
-lemma chartOverlap_subset_target_left (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
+public lemma chartOverlap_subset_target_left (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     chartOverlap 𝒟 i j ⊆ (extChartAt 𝓘(ℂ) (𝒟.center i)).target :=
   fun _ hz => chartTarget_subset_target (𝒟 := 𝒟) i hz.1
 
 omit [T2Space X] in
-lemma chartCoeff_tsupport_subset (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) :
+public lemma chartCoeff_tsupport_subset (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : ℂ → ℂ) :
     tsupport (chartCoeff 𝒟 k j g) ⊆
       Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (cutoffRadius 𝒟 j) := by
   have hsub : tsupport (chartCoeff 𝒟 k j g) ⊆ tsupport (cutoff 𝒟 j) := by
@@ -733,7 +763,7 @@ lemma chartCoeff_tsupport_subset (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g
   exact hsub.trans (cutoff_tsupport_subset 𝒟 j)
 
 omit [T2Space X] in
-lemma chartCoeff_self (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) {g : ℂ → ℂ}
+public lemma chartCoeff_self (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) {g : ℂ → ℂ}
     (hgsupp : tsupport g ⊆ chartTarget 𝒟 k) :
     chartCoeff 𝒟 k k g = g := by
   classical
@@ -770,7 +800,7 @@ lemma chartCoeff_self (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) {g : ℂ → �
 
 omit [T2Space X] in
 /-- Transition law for the chart coefficients of a local datum. -/
-lemma chartCoeff_transition (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n) (g : LocalData 𝒟 k)
+public lemma chartCoeff_transition (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n) (g : LocalData 𝒟 k)
     {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     chartCoeff 𝒟 k i g.toFun z =
       chartCoeff 𝒟 k j g.toFun (chartTransition 𝒟 i j z) *
@@ -824,40 +854,42 @@ lemma chartCoeff_transition (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n) (g : 
 /-! ### The local ∂̄-solution operator and holomorphic cocycle -/
 
 /-- The chart-`j` local solution of a datum supported in chart `k`. -/
-noncomputable def localSolutionLinear (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localSolutionLinear (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) :
     LocalData 𝒟 k →ₗ[ℂ] (ℂ → ℂ) :=
   PlanarDbarBounded.compactSupportSolution.comp (chartCoeffLinear 𝒟 k j)
 
 /-- The chart-`j` local solution of a datum supported in chart `k`. -/
-noncomputable def localSolution (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+@[expose]
+public noncomputable def localSolution (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     ℂ → ℂ :=
   localSolutionLinear 𝒟 k j g
 
-@[simp] lemma localSolution_apply (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+@[simp] public lemma localSolution_apply (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     localSolution 𝒟 k j g =
       PlanarDbarBounded.compactSupportSolution (chartCoeffLinear 𝒟 k j g) := rfl
 
-@[simp] lemma localSolution_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : LocalData 𝒟 k) :
+@[simp] public lemma localSolution_add (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g h : LocalData 𝒟 k) :
     localSolution 𝒟 k j (g + h) = localSolution 𝒟 k j g + localSolution 𝒟 k j h := by
   simp [localSolution]
 
-@[simp] lemma localSolution_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ)
+@[simp] public lemma localSolution_smul (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (c : ℂ)
     (g : LocalData 𝒟 k) :
     localSolution 𝒟 k j (c • g) = c • localSolution 𝒟 k j g := by
   simp [localSolution]
 
-lemma localSolution_contDiff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+public lemma localSolution_contDiff (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     ContDiff ℝ (⊤ : ℕ∞) (localSolution 𝒟 k j g) := by
   rw [localSolution_apply]
   exact PlanarDbarBounded.compactSupportSolution_contDiff (chartCoeffLinear 𝒟 k j g)
 
-lemma localSolution_dbar (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) (z : ℂ) :
+public lemma localSolution_dbar (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) (z : ℂ) :
     PlanarDbarDisk.dbar (localSolution 𝒟 k j g) z = chartCoeff 𝒟 k j g.toFun z := by
   rw [localSolution_apply]
   have h := PlanarDbarBounded.compactSupportSolution_dbar (chartCoeffLinear 𝒟 k j g) z
   simpa [chartCoeffLinear, chartCoeffCc_coe] using h
 
-lemma localSolution_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+public lemma localSolution_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     ∃ C : ℝ, ∀ z : ℂ, ‖localSolution 𝒟 k j g z‖ ≤ C := by
   obtain ⟨C, hCnonneg, hC⟩ := PlanarDbarBounded.exists_bound_compactSupportSolution
     (K := Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j))
@@ -872,38 +904,38 @@ lemma localSolution_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (g : LocalD
   have h := hC (chartCoeffLinear 𝒟 k j g) hsub z
   simpa [localSolution, localSolutionLinear] using h
 
-lemma dbar_congr_of_eventuallyEq {f g : ℂ → ℂ} {z : ℂ}
+public lemma dbar_congr_of_eventuallyEq {f g : ℂ → ℂ} {z : ℂ}
     (h : f =ᶠ[𝓝 z] g) :
     PlanarDbarDisk.dbar f z = PlanarDbarDisk.dbar g z := by
   simp only [PlanarDbarDisk.dbar]
   rw [h.fderiv_eq]
 
 /-- The local cocycle reading `v_j - v_i` in chart `i`, extended by zero off the overlap. -/
-noncomputable def cocyclePlanar (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
+public noncomputable def cocyclePlanar (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n) (g : LocalData 𝒟 k) :
     ℂ → ℂ := by
   classical
   exact fun z => if z ∈ chartOverlap 𝒟 i j then
     localSolution 𝒟 k j g (chartTransition 𝒟 i j z) - localSolution 𝒟 k i g z else 0
 
-lemma cocyclePlanar_apply_of_mem (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_apply_of_mem (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     cocyclePlanar 𝒟 k i j g z =
       localSolution 𝒟 k j g (chartTransition 𝒟 i j z) - localSolution 𝒟 k i g z := by
   classical
   simp [cocyclePlanar, hz]
 
-lemma cocyclePlanar_apply_of_notMem (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_apply_of_notMem (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) {z : ℂ} (hz : z ∉ chartOverlap 𝒟 i j) :
     cocyclePlanar 𝒟 k i j g z = 0 := by
   classical
   simp [cocyclePlanar, hz]
 
-lemma localSolution_differentiableAt_real (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma localSolution_differentiableAt_real (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) (z : ℂ) :
     DifferentiableAt ℝ (localSolution 𝒟 k j g) z :=
   (localSolution_contDiff 𝒟 k j g).differentiable (by norm_num) z
 
-lemma cocyclePlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     DifferentiableAt ℝ
       (fun w => localSolution 𝒟 k j g (chartTransition 𝒟 i j w) -
@@ -918,7 +950,7 @@ lemma cocyclePlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k i
       (chartTransition 𝒟 i j z)).comp z hτR
   exact hcomp.sub (localSolution_differentiableAt_real 𝒟 k i g z)
 
-lemma dbar_cocyclePlanar_formula (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma dbar_cocyclePlanar_formula (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     PlanarDbarDisk.dbar
       (fun w => localSolution 𝒟 k j g (chartTransition 𝒟 i j w) -
@@ -938,7 +970,7 @@ lemma dbar_cocyclePlanar_formula (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
   rw [← chartCoeff_transition (𝒟 := 𝒟) k i j g hz]
   ring
 
-lemma cocyclePlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 i j) :
     DifferentiableAt ℂ (cocyclePlanar 𝒟 k i j g) z := by
   let F : ℂ → ℂ := fun w => localSolution 𝒟 k j g (chartTransition 𝒟 i j w) -
@@ -955,14 +987,14 @@ lemma cocyclePlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k i j : 
     exact dbar_cocyclePlanar_formula 𝒟 k i j g hz
   exact PlanarCousin.differentiableAt_of_dbar_eq_zero_local hdiff hdbar
 
-lemma cocyclePlanar_analyticOn (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_analyticOn (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) :
     AnalyticOn ℂ (cocyclePlanar 𝒟 k i j g) (chartOverlap 𝒟 i j) := by
   have hdiff : DifferentiableOn ℂ (cocyclePlanar 𝒟 k i j g) (chartOverlap 𝒟 i j) :=
     fun z hz => (cocyclePlanar_differentiableAt_complex 𝒟 k i j g hz).differentiableWithinAt
   exact hdiff.analyticOn (isOpen_chartOverlap 𝒟 i j)
 
-lemma cocyclePlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocyclePlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) :
     cocyclePlanar 𝒟 k i j g ∈
       BddHolCarrier (chartImage (𝒟.center i) ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X))) := by
@@ -981,7 +1013,8 @@ lemma cocyclePlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
       _ = Ci + Cj := by ring
 
 /-- The bounded holomorphic cocycle component `c_ij = v_j - v_i` on the inner overlap. -/
-noncomputable def cocycleComponent (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+@[expose]
+public noncomputable def cocycleComponent (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k) : BddHolo (X := X) (𝒟.innerDisk i ⊓ 𝒟.innerDisk j) :=
   ofPlanar (𝒟.center i)
     (by
@@ -989,13 +1022,13 @@ noncomputable def cocycleComponent (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n
       exact 𝒟.inner_subset_chart_source i hxi)
     ⟨cocyclePlanar 𝒟 k i j g, cocyclePlanar_mem_BddHol 𝒟 k i j g⟩
 
-lemma cocycleComponent_apply (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocycleComponent_apply (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k)
     (x : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     ((cocycleComponent 𝒟 k i j g).1.1 x) =
       cocyclePlanar 𝒟 k i j g (extChartAt 𝓘(ℂ) (𝒟.center i) x) := rfl
 
-lemma cocycleComponent_apply_sub (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocycleComponent_apply_sub (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g : LocalData 𝒟 k)
     (x : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     ((cocycleComponent 𝒟 k i j g).1.1 x) =
@@ -1018,27 +1051,27 @@ lemma cocycleComponent_apply_sub (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
 /-! ### The holomorphic Čech cocycle and its linearity -/
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma bddHolo_zero_apply {U : Opens X} (x : U) :
+@[simp] public lemma bddHolo_zero_apply {U : Opens X} (x : U) :
     ((0 : BddHolo (X := X) U).1.1 x) = 0 := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma bddHolo_value_sub {U : Opens X} (f g : BddHolo (X := X) U) (x : U) :
+@[simp] public lemma bddHolo_value_sub {U : Opens X} (f g : BddHolo (X := X) U) (x : U) :
     ((f - g).1.1 x) = f.1.1 x - g.1.1 x := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma bddHolo_value_add {U : Opens X} (f g : BddHolo (X := X) U) (x : U) :
+@[simp] public lemma bddHolo_value_add {U : Opens X} (f g : BddHolo (X := X) U) (x : U) :
     ((f + g).1.1 x) = f.1.1 x + g.1.1 x := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma bddHolo_value_smul {U : Opens X} (c : ℂ) (f : BddHolo (X := X) U) (x : U) :
+@[simp] public lemma bddHolo_value_smul {U : Opens X} (c : ℂ) (f : BddHolo (X := X) U) (x : U) :
     ((c • f).1.1 x) = c * f.1.1 x := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma bddHolo_restrict_apply_value {U V : Opens X} (h : V ≤ U)
+@[simp] public lemma bddHolo_restrict_apply_value {U V : Opens X} (h : V ≤ U)
     (f : BddHolo (X := X) U) (x : ↥(V : Set X)) :
     ((BddHolo.restrict h f).1.1 x) = f.1.1 ⟨x.1, h x.2⟩ := rfl
 
-lemma cocycleComponent_add (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocycleComponent_add (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (g h : LocalData 𝒟 k) :
     cocycleComponent 𝒟 k i j (g + h) =
       cocycleComponent 𝒟 k i j g + cocycleComponent 𝒟 k i j h := by
@@ -1052,7 +1085,7 @@ lemma cocycleComponent_add (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
   simp only [localSolution_add, Pi.add_apply]
   ring
 
-lemma cocycleComponent_smul (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma cocycleComponent_smul (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (c : ℂ) (g : LocalData 𝒟 k) :
     cocycleComponent 𝒟 k i j (c • g) =
       c • cocycleComponent 𝒟 k i j g := by
@@ -1066,7 +1099,8 @@ lemma cocycleComponent_smul (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
   ring
 
 /-- The bounded holomorphic Čech `1`-cocycle associated to a local datum. -/
-noncomputable def localCocycle (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+@[expose]
+public noncomputable def localCocycle (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (g : LocalData 𝒟 k) : Z1Bdd 𝒟 :=
   ⟨fun i j => cocycleComponent 𝒟 k i j g, by
     show bddDelta1 𝒟.innerDisk (fun i j => cocycleComponent 𝒟 k i j g) = 0
@@ -1092,12 +1126,14 @@ noncomputable def localCocycle (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     rfl⟩
 
 /-- The class of a local datum in `Ȟ¹_bdd`. -/
-noncomputable def localClass (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+@[expose]
+public noncomputable def localClass (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (g : LocalData 𝒟 k) : H1Bdd 𝒟 :=
   h1BddMk 𝒟 (localCocycle 𝒟 k g)
 
 /-- The local cocycle map is complex-linear into `Z¹_bdd`. -/
-noncomputable def localCocycleLinear (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localCocycleLinear (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     LocalData 𝒟 k →ₗ[ℂ] Z1Bdd 𝒟 where
   toFun := localCocycle 𝒟 k
   map_add' g h := by
@@ -1110,11 +1146,12 @@ noncomputable def localCocycleLinear (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) 
     exact cocycleComponent_smul 𝒟 k i j c g
 
 /-- The local class map is complex-linear into `Ȟ¹_bdd`. -/
-noncomputable def localH1Linear (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localH1Linear (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) :
     LocalData 𝒟 k →ₗ[ℂ] H1Bdd 𝒟 :=
   (Submodule.mkQ (LinearMap.range (deltaBdd 𝒟).toLinearMap)).comp (localCocycleLinear 𝒟 k)
 
-@[simp] lemma localH1Linear_apply (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+@[simp] public lemma localH1Linear_apply (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (g : LocalData 𝒟 k) :
     localH1Linear 𝒟 k g = localClass 𝒟 k g := rfl
 
@@ -1122,7 +1159,7 @@ omit [T2Space X] in
 /-! ### `∂̄`-closedness of the local complex and the lift of a local datum -/
 
 omit [T2Space X] in
-lemma contDiff_dbar (_𝒟 : ChartDiskCover X) {g : ℂ → ℂ}
+public lemma contDiff_dbar (_𝒟 : ChartDiskCover X) {g : ℂ → ℂ}
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) :
     ContDiff ℝ (⊤ : ℕ∞) (PlanarDbarDisk.dbar g) := by
   have hD : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℂ × ℂ => (fderiv ℝ g p.1) p.2) :=
@@ -1138,7 +1175,7 @@ lemma contDiff_dbar (_𝒟 : ChartDiskCover X) {g : ℂ → ℂ}
   funext z
   simp [PlanarDbarDisk.dbar]
 
-lemma tsupport_dbar_subset (g : ℂ → ℂ) :
+public lemma tsupport_dbar_subset (g : ℂ → ℂ) :
     tsupport (PlanarDbarDisk.dbar g) ⊆ tsupport g := by
   have hsupp : Function.support (PlanarDbarDisk.dbar g) ⊆ tsupport g := by
     intro z hz
@@ -1153,7 +1190,8 @@ lemma tsupport_dbar_subset (g : ℂ → ℂ) :
   exact closure_minimal hsupp (isClosed_tsupport g)
 
 /-- The local datum `∂̄ φ` of a compactly supported smooth function in chart `k`. -/
-noncomputable def dbarData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+@[expose]
+public noncomputable def dbarData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     LocalData 𝒟 k := by
   refine ⟨⟨PlanarDbarDisk.dbar φ.toFun,
     contDiff_dbar 𝒟 φ.toFun_mem.1,
@@ -1161,19 +1199,19 @@ noncomputable def dbarData (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : Loca
   exact (tsupport_dbar_subset φ.toFun).trans φ.toFun_mem.2.2
 
 omit [T2Space X] in
-@[simp] lemma dbarData_toFun (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+@[simp] public lemma dbarData_toFun (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     (dbarData 𝒟 k φ).toFun = PlanarDbarDisk.dbar φ.toFun := rfl
 
 /-- The chart-`j` reading of the global smooth function obtained by extending `φ` by zero off the
 inner disk `k`. -/
-noncomputable def liftChart (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ) : ℂ → ℂ := by
+public noncomputable def liftChart (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ) : ℂ → ℂ := by
   classical
   exact fun z => if z ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target ∧
       (extChartAt 𝓘(ℂ) (𝒟.center j)).symm z ∈ ((𝒟.innerDisk k : Opens X) : Set X)
     then φ (chartTransition 𝒟 j k z) else 0
 
 omit [T2Space X] in
-lemma liftChart_chart_apply_of_mem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ)
+public lemma liftChart_chart_apply_of_mem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ)
     {x : X} (hx : x ∈ ((𝒟.innerDisk j : Opens X) : Set X))
     (hxk : x ∈ ((𝒟.innerDisk k : Opens X) : Set X)) :
     liftChart 𝒟 k j φ (extChartAt 𝓘(ℂ) (𝒟.center j) x) =
@@ -1197,7 +1235,7 @@ lemma liftChart_chart_apply_of_mem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) 
   rw [(extChartAt 𝓘(ℂ) (𝒟.center j)).left_inv hxsrc]
 
 omit [T2Space X] in
-lemma liftChart_chart_apply_of_notMem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ)
+public lemma liftChart_chart_apply_of_notMem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : ℂ → ℂ)
     {x : X} (hx : x ∈ ((𝒟.innerDisk j : Opens X) : Set X))
     (hxk : x ∉ ((𝒟.innerDisk k : Opens X) : Set X)) :
     liftChart 𝒟 k j φ (extChartAt 𝓘(ℂ) (𝒟.center j) x) = 0 := by
@@ -1215,7 +1253,7 @@ lemma liftChart_chart_apply_of_notMem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.
   unfold liftChart
   rw [ite_eq_right hcond]
 
-lemma liftChart_eventually_zero_of_notMem_innerDisk (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma liftChart_eventually_zero_of_notMem_innerDisk (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     {φ : ℂ → ℂ} (hφcomp : HasCompactSupport φ)
     (hφsupp : tsupport φ ⊆ chartTarget 𝒟 k)
     {z : ℂ} (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target)
@@ -1262,7 +1300,7 @@ lemma liftChart_eventually_zero_of_notMem_innerDisk (𝒟 : ChartDiskCover X) (k
     rfl
 
 omit [T2Space X] in
-lemma liftChart_eventuallyEq_comp_of_mem_innerDisk (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma liftChart_eventuallyEq_comp_of_mem_innerDisk (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (φ : ℂ → ℂ) {z : ℂ} (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target)
     (hxV : (extChartAt 𝓘(ℂ) (𝒟.center j)).symm z ∈
       ((𝒟.innerDisk k : Opens X) : Set X)) :
@@ -1278,7 +1316,7 @@ lemma liftChart_eventuallyEq_comp_of_mem_innerDisk (𝒟 : ChartDiskCover X) (k 
   unfold liftChart
   rw [ite_eq_left ⟨hwT, hwV⟩]
 
-lemma liftChart_contDiffAt_of_mem_target (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma liftChart_contDiffAt_of_mem_target (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     {φ : ℂ → ℂ} (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφcomp : HasCompactSupport φ)
     (hφsupp : tsupport φ ⊆ chartTarget 𝒟 k)
     {z : ℂ} (hz : z ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).target) :
@@ -1300,7 +1338,7 @@ lemma liftChart_contDiffAt_of_mem_target (𝒟 : ChartDiskCover X) (k j : Fin �
     exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq hev
 
 omit [T2Space X] in
-lemma liftChart_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) {φ : ℂ → ℂ}
+public lemma liftChart_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) {φ : ℂ → ℂ}
     (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφcomp : HasCompactSupport φ) :
     ∃ C : ℝ, ∀ z : ℂ, ‖liftChart 𝒟 k j φ z‖ ≤ C := by
   classical
@@ -1315,7 +1353,7 @@ lemma liftChart_bdd (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) {φ : ℂ → �
     rw [ite_eq_right hcond]
     simp
 
-lemma chartCoeff_dbar_eq_dbar_lift (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma chartCoeff_dbar_eq_dbar_lift (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (φ : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     chartCoeff 𝒟 k j (PlanarDbarDisk.dbar φ.toFun) z =
       PlanarDbarDisk.dbar (liftChart 𝒟 k j φ.toFun) z := by
@@ -1386,43 +1424,43 @@ omit [T2Space X] in
 /-! ### Exactness on `∂̄`-exact compactly supported data -/
 
 omit [T2Space X] in
-lemma chartTarget_eq_ball (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma chartTarget_eq_ball (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     chartTarget 𝒟 j =
       Metric.ball (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j)) (𝒟.innerRadius j) := by
   ext z
   exact mem_chartTarget_iff 𝒟 j
 
 omit [T2Space X] in
-lemma isOpen_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma isOpen_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     IsOpen (chartTarget 𝒟 j) := by
   rw [chartTarget_eq_ball 𝒟 j]
   exact Metric.isOpen_ball
 
 omit [T2Space X] in
-lemma chartImage_innerDisk_eq_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma chartImage_innerDisk_eq_chartTarget (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     chartImage (𝒟.center j) ((𝒟.innerDisk j : Opens X)) = chartTarget 𝒟 j := rfl
 
 /-- The planar chart-`j` representative of the holomorphic coboundary produced by `∂̄ φ`. -/
-noncomputable def exactPlanar (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+public noncomputable def exactPlanar (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     ℂ → ℂ := by
   classical
   exact fun z => if z ∈ chartTarget 𝒟 j then
     localSolution 𝒟 k j (dbarData 𝒟 k φ) z - liftChart 𝒟 k j φ.toFun z else 0
 
-lemma exactPlanar_apply_of_mem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
+public lemma exactPlanar_apply_of_mem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
     {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     exactPlanar 𝒟 k j φ z =
       localSolution 𝒟 k j (dbarData 𝒟 k φ) z - liftChart 𝒟 k j φ.toFun z := by
   classical
   simp [exactPlanar, hz]
 
-lemma exactPlanar_apply_of_notMem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
+public lemma exactPlanar_apply_of_notMem (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
     {z : ℂ} (hz : z ∉ chartTarget 𝒟 j) :
     exactPlanar 𝒟 k j φ z = 0 := by
   classical
   simp [exactPlanar, hz]
 
-lemma exactPlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma exactPlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (φ : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     DifferentiableAt ℝ
       (fun w => localSolution 𝒟 k j (dbarData 𝒟 k φ) w - liftChart 𝒟 k j φ.toFun w) z := by
@@ -1435,7 +1473,7 @@ lemma exactPlanar_formula_differentiableAt_real (𝒟 : ChartDiskCover X) (k j :
       hzT).differentiableAt (by norm_num)
   exact hloc.sub hlift
 
-lemma dbar_exactPlanar_formula (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
+public lemma dbar_exactPlanar_formula (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
     {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     PlanarDbarDisk.dbar
       (fun w => localSolution 𝒟 k j (dbarData 𝒟 k φ) w - liftChart 𝒟 k j φ.toFun w) z = 0 := by
@@ -1453,7 +1491,7 @@ lemma dbar_exactPlanar_formula (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ 
   rw [chartCoeff_dbar_eq_dbar_lift 𝒟 k j φ hz]
   ring
 
-lemma exactPlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma exactPlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (φ : LocalData 𝒟 k) {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     DifferentiableAt ℂ (exactPlanar 𝒟 k j φ) z := by
   let F : ℂ → ℂ := fun w =>
@@ -1470,13 +1508,13 @@ lemma exactPlanar_differentiableAt_complex (𝒟 : ChartDiskCover X) (k j : Fin 
     exact dbar_exactPlanar_formula 𝒟 k j φ hz
   exact PlanarCousin.differentiableAt_of_dbar_eq_zero_local hdiff hdbar
 
-lemma exactPlanar_analyticOn (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+public lemma exactPlanar_analyticOn (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     AnalyticOn ℂ (exactPlanar 𝒟 k j φ) (chartTarget 𝒟 j) := by
   have hdiff : DifferentiableOn ℂ (exactPlanar 𝒟 k j φ) (chartTarget 𝒟 j) :=
     fun z hz => (exactPlanar_differentiableAt_complex 𝒟 k j φ hz).differentiableWithinAt
   exact hdiff.analyticOn (isOpen_chartTarget 𝒟 j)
 
-lemma exactPlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+public lemma exactPlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     exactPlanar 𝒟 k j φ ∈
       BddHolCarrier (chartImage (𝒟.center j) ((𝒟.innerDisk j : Opens X))) := by
   rw [chartImage_innerDisk_eq_chartTarget 𝒟 j]
@@ -1493,23 +1531,24 @@ lemma exactPlanar_mem_BddHol (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : 
       _ ≤ Cs + Cl := add_le_add (hCs z) (hCl z)
 
 /-- The bounded holomorphic degree-zero cochain splitting the cocycle of `∂̄ φ`. -/
-noncomputable def exactHolo (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+@[expose]
+public noncomputable def exactHolo (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     BddHolo (X := X) (𝒟.innerDisk j) :=
   ofPlanar (𝒟.center j)
     (fun _ hx => 𝒟.inner_subset_chart_source j hx)
     ⟨exactPlanar 𝒟 k j φ, exactPlanar_mem_BddHol 𝒟 k j φ⟩
 
-lemma exactHolo_apply (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
+public lemma exactHolo_apply (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n) (φ : LocalData 𝒟 k)
     (x : (𝒟.innerDisk j : Opens X)) :
     ((exactHolo 𝒟 k j φ).1.1 x) =
       exactPlanar 𝒟 k j φ (extChartAt 𝓘(ℂ) (𝒟.center j) x) := rfl
 
 /-- The bounded holomorphic degree-zero cochain associated to an exact local datum. -/
-noncomputable def exactCochain0 (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+public noncomputable def exactCochain0 (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     BddCochain0 𝒟 :=
   fun j => exactHolo 𝒟 k j φ
 
-lemma exactCochain0_value_on_overlap (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma exactCochain0_value_on_overlap (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (φ : LocalData 𝒟 k)
     (x : ↥(((𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X) : Set X))) :
     ((exactHolo 𝒟 k j φ).1.1 ⟨x.1, x.2.2⟩) =
@@ -1520,7 +1559,7 @@ lemma exactCochain0_value_on_overlap (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟
     ⟨(x : X), x.2.2, rfl⟩
   exact exactPlanar_apply_of_mem 𝒟 k j φ hxT
 
-lemma exactHolo_chart_value_eq (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
+public lemma exactHolo_chart_value_eq (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
     (φ : LocalData 𝒟 k)
     (x : ↥(((𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X) : Set X))) :
     ((exactHolo 𝒟 k j φ).1.1 ⟨x.1, x.2.2⟩) -
@@ -1549,7 +1588,7 @@ lemma exactHolo_chart_value_eq (𝒟 : ChartDiskCover X) (k i j : Fin 𝒟.n)
       liftChart_chart_apply_of_notMem (𝒟 := 𝒟) (k := k) (j := i) (φ := φ.toFun) hxi hxk]
     ring
 
-lemma deltaBdd_exactCochain0 (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
+public lemma deltaBdd_exactCochain0 (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : LocalData 𝒟 k) :
     deltaBdd 𝒟 (exactCochain0 𝒟 k φ) = localCocycle 𝒟 k (dbarData 𝒟 k φ) := by
   apply Subtype.ext
   funext i j
@@ -1564,7 +1603,7 @@ lemma deltaBdd_exactCochain0 (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n) (φ : Lo
 
 /-- **Exactness on `∂̄`-exact data.**  If a local datum is `∂̄ φ` for a compactly supported smooth
 function `φ` in chart `k`, its class in `Ȟ¹_bdd` vanishes. -/
-lemma localClass_dbarData_eq_zero (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+public lemma localClass_dbarData_eq_zero (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (φ : LocalData 𝒟 k) :
     localClass 𝒟 k (dbarData 𝒟 k φ) = 0 := by
   have hmem : localCocycle 𝒟 k (dbarData 𝒟 k φ) ∈
@@ -1575,7 +1614,7 @@ lemma localClass_dbarData_eq_zero (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (p := LinearMap.range (deltaBdd 𝒟).toLinearMap)).mpr hmem
 
 omit [T2Space X] in
-lemma isManifold_real_of_complex : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) X := by
+public lemma isManifold_real_of_complex : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) X := by
   have : IsManifold 𝓘(ℂ) (∞ : ℕ∞ω) X := inferInstance
   apply isManifold_of_contDiffOn
   intro e e' he he'
@@ -1592,7 +1631,7 @@ lemma isManifold_real_of_complex : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) X 
 /-! ### Smooth partitions of unity on the inner cover -/
 
 /-- A smooth real partition of unity subordinate to the inner chart cover. -/
-structure SmoothCoverPartition (𝒟 : ChartDiskCover X) where
+public structure SmoothCoverPartition (𝒟 : ChartDiskCover X) where
   /-- The partition functions. -/
   rho : Fin 𝒟.n → X → ℝ
   /-- Smoothness of each partition function. -/
@@ -1608,7 +1647,7 @@ structure SmoothCoverPartition (𝒟 : ChartDiskCover X) where
 
 /-- Existence of a smooth partition of unity on the compact manifold `X`, subordinate to the
 inner cover of any `ChartDiskCover`. -/
-theorem exists_smoothCoverPartition [CompactSpace X] (𝒟 : ChartDiskCover X) :
+public theorem exists_smoothCoverPartition [CompactSpace X] (𝒟 : ChartDiskCover X) :
     Nonempty (SmoothCoverPartition 𝒟) := by
   classical
   have : IsManifold 𝓘(ℝ, ℂ) (∞ : ℕ∞ω) X := isManifold_real_of_complex
@@ -1633,24 +1672,24 @@ theorem exists_smoothCoverPartition [CompactSpace X] (𝒟 : ChartDiskCover X) :
   rwa [finsum_eq_sum_of_fintype] at h
 
 /-- Chart coordinate expression of a partition-of-unity function. -/
-noncomputable def rhoChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public noncomputable def rhoChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (k j : Fin 𝒟.n) : ℂ → ℂ :=
   fun z => ((ρ.rho k ((extChartAt 𝓘(ℂ) (𝒟.center j)).symm z) : ℝ) : ℂ)
 
 omit [T2Space X] in
-lemma extChartAt_target_real_eq (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
+public lemma extChartAt_target_real_eq (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) :
     (extChartAt 𝓘(ℝ, ℂ) (𝒟.center j)).target =
       (extChartAt 𝓘(ℂ) (𝒟.center j)).target := by
   simp
 
 omit [T2Space X] in
-lemma extChartAt_symm_real_eq (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) (z : ℂ) :
+public lemma extChartAt_symm_real_eq (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) (z : ℂ) :
     (extChartAt 𝓘(ℝ, ℂ) (𝒟.center j)).symm z =
       (extChartAt 𝓘(ℂ) (𝒟.center j)).symm z := by
   simp
 
 omit [T2Space X] in
-lemma rhoChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma rhoChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (k j : Fin 𝒟.n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (rhoChart 𝒟 ρ k j)
       (extChartAt 𝓘(ℂ) (𝒟.center j)).target := by
@@ -1676,7 +1715,7 @@ lemma rhoChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
     Complex.ofRealCLM.contDiff.comp_contDiffOn hcdR
   exact hcast
 
-lemma contDiffOn_dbar {s : Set ℂ} (hs : IsOpen s) {f : ℂ → ℂ}
+public lemma contDiffOn_dbar {s : Set ℂ} (hs : IsOpen s) {f : ℂ → ℂ}
     (hf : ContDiffOn ℝ (⊤ : ℕ∞) f s) :
     ContDiffOn ℝ (⊤ : ℕ∞) (PlanarDbarDisk.dbar f) s := by
   rw [hs.contDiffOn_iff] at hf ⊢
@@ -1696,7 +1735,7 @@ lemma contDiffOn_dbar {s : Set ℂ} (hs : IsOpen s) {f : ℂ → ℂ}
   simp [PlanarDbarDisk.dbar]
 
 /-- The Čech splitting function `s_i = ∑_k ρ_k c_{ki}` read in chart `i`. -/
-noncomputable def sChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public noncomputable def sChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ := by
   classical
   exact fun z => if z ∈ chartTarget 𝒟 i then
@@ -1706,7 +1745,7 @@ noncomputable def sChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
     else 0
 
 omit [T2Space X] in
-lemma sChart_apply_of_mem (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_apply_of_mem (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     sChart 𝒟 ρ c i z =
       ∑ k : Fin 𝒟.n, rhoChart 𝒟 ρ k i z *
@@ -1717,7 +1756,7 @@ lemma sChart_apply_of_mem (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
 
 omit [T2Space X] in
 /-- Local smoothness of each summand of the Čech splitting function. -/
-lemma sChart_term_contDiffAt (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_term_contDiffAt (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i k : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     ContDiffAt ℝ (⊤ : ℕ∞)
       (fun w => rhoChart 𝒟 ρ k i w *
@@ -1768,7 +1807,7 @@ lemma sChart_term_contDiffAt (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartitio
     exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq hzero
 
 omit [T2Space X] in
-lemma sChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (sChart 𝒟 ρ c i) (chartTarget 𝒟 i) := by
   rw [(isOpen_chartTarget 𝒟 i).contDiffOn_iff]
@@ -1787,18 +1826,18 @@ lemma sChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
   exact hsum.congr_of_eventuallyEq hev
 
 /-- The local `(0,1)` datum `η_i = ∂̄ s_i` read in chart `i`. -/
-noncomputable def etaChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public noncomputable def etaChart (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) : ℂ → ℂ :=
   PlanarDbarDisk.dbar (sChart 𝒟 ρ c i)
 
 omit [T2Space X] in
-lemma etaChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma etaChart_contDiffOn (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) :
     ContDiffOn ℝ (⊤ : ℕ∞) (etaChart 𝒟 ρ c i) (chartTarget 𝒟 i) :=
   contDiffOn_dbar (isOpen_chartTarget 𝒟 i) (sChart_contDiffOn 𝒟 ρ c i)
 
 omit [T2Space X] in
-lemma chartTarget_eventually_notMem_of_notMem_target (𝒟 : ChartDiskCover X)
+public lemma chartTarget_eventually_notMem_of_notMem_target (𝒟 : ChartDiskCover X)
     (k : Fin 𝒟.n) {z : ℂ} (hz : z ∉ (extChartAt 𝓘(ℂ) (𝒟.center k)).target) :
     ∀ᶠ w in 𝓝 z, w ∉ chartTarget 𝒟 k := by
   let c := extChartAt 𝓘(ℂ) (𝒟.center k) (𝒟.center k)
@@ -1831,14 +1870,15 @@ lemma chartTarget_eventually_notMem_of_notMem_target (𝒟 : ChartDiskCover X)
 
 /-- The compactly supported smooth local datum in chart `k` obtained by multiplying `η_k` with
 the `k`-th partition function. -/
-noncomputable def spanDataFun (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+@[expose]
+public noncomputable def spanDataFun (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) : ℂ → ℂ := by
   classical
   exact fun z => if z ∈ chartTarget 𝒟 k then
     rhoChart 𝒟 ρ k k z * etaChart 𝒟 ρ c k z else 0
 
 omit [T2Space X] in
-lemma spanDataFun_contDiff (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma spanDataFun_contDiff (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) :
     ContDiff ℝ (⊤ : ℕ∞) (spanDataFun 𝒟 ρ c k) := by
   classical
@@ -1886,7 +1926,7 @@ lemma spanDataFun_contDiff (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 
     exact (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq hzero
 
 omit [T2Space X] in
-lemma spanDataFun_tsupport_subset [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma spanDataFun_tsupport_subset [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) :
     tsupport (spanDataFun 𝒟 ρ c k) ⊆ chartTarget 𝒟 k := by
   classical
@@ -1917,7 +1957,7 @@ lemma spanDataFun_tsupport_subset [CompactSpace X] (𝒟 : ChartDiskCover X)
   exact (closure_minimal hsupp hKcomp.isClosed).trans hKsub
 
 omit [T2Space X] in
-lemma spanDataFun_hasCompactSupport [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma spanDataFun_hasCompactSupport [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) :
     HasCompactSupport (spanDataFun 𝒟 ρ c k) := by
   classical
@@ -1942,7 +1982,8 @@ lemma spanDataFun_hasCompactSupport [CompactSpace X] (𝒟 : ChartDiskCover X)
   · simp [spanDataFun, hzT]
 
 /-- The local datum `ρ_k η_k` in chart `k`. -/
-noncomputable def spanDataLocal [CompactSpace X] (𝒟 : ChartDiskCover X)
+@[expose]
+public noncomputable def spanDataLocal [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) : LocalData 𝒟 k :=
   ⟨⟨spanDataFun 𝒟 ρ c k,
     spanDataFun_contDiff 𝒟 ρ c k,
@@ -1950,7 +1991,7 @@ noncomputable def spanDataLocal [CompactSpace X] (𝒟 : ChartDiskCover X)
     spanDataFun_tsupport_subset 𝒟 ρ c k⟩
 
 omit [T2Space X] in
-@[simp] lemma spanDataLocal_toFun [CompactSpace X] (𝒟 : ChartDiskCover X)
+@[simp] public lemma spanDataLocal_toFun [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (k : Fin 𝒟.n) :
     (spanDataLocal 𝒟 ρ c k).toFun = spanDataFun 𝒟 ρ c k := rfl
 
@@ -1958,7 +1999,7 @@ omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-! ### Chart readings of the splitting cocycle -/
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma holoRead_chart_apply_of_mem {V : Opens X} (p : X) {x : X}
+public lemma holoRead_chart_apply_of_mem {V : Opens X} (p : X) {x : X}
     (hxsrc : x ∈ (extChartAt 𝓘(ℂ) p).source)
     (hxV : x ∈ (V : Set X)) (f : Holo (X := X) V) :
     holoRead V p f (extChartAt 𝓘(ℂ) p x) = f.1 ⟨x, hxV⟩ := by
@@ -1969,7 +2010,7 @@ lemma holoRead_chart_apply_of_mem {V : Opens X} (p : X) {x : X}
   exact extendByZero_apply_of_mem hxV
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma holoRead_chart_apply_of_notMem {V : Opens X} (p : X) {x : X}
+public lemma holoRead_chart_apply_of_notMem {V : Opens X} (p : X) {x : X}
     (hxsrc : x ∈ (extChartAt 𝓘(ℂ) p).source)
     (hxV : x ∉ (V : Set X)) (f : Holo (X := X) V) :
     holoRead V p f (extChartAt 𝓘(ℂ) p x) = 0 := by
@@ -1980,7 +2021,7 @@ lemma holoRead_chart_apply_of_notMem {V : Opens X} (p : X) {x : X}
   exact extendByZero_apply_of_not_mem hxV
 
 omit [T2Space X] in
-lemma rhoChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma rhoChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (k j : Fin 𝒟.n) {x : X} (hx : x ∈ ((𝒟.innerDisk j : Opens X) : Set X)) :
     rhoChart 𝒟 ρ k j (extChartAt 𝓘(ℂ) (𝒟.center j) x) = (ρ.rho k x : ℂ) := by
   have hxsrc : x ∈ (extChartAt 𝓘(ℂ) (𝒟.center j)).source :=
@@ -1990,7 +2031,7 @@ lemma rhoChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 
 
 open Classical in
 omit [T2Space X] in
-lemma sChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) {x : X}
     (hx : x ∈ ((𝒟.innerDisk i : Opens X) : Set X)) :
     sChart 𝒟 ρ c i (extChartAt 𝓘(ℂ) (𝒟.center i) x) =
@@ -2021,14 +2062,14 @@ lemma sChart_chart_apply (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
     rw [holoRead_chart_apply_of_notMem (𝒟.center i) hxsrc hxV ((c.1 k i).1)]
 
 omit [T2Space X] in
-lemma rho_eq_zero_of_notMem_innerDisk (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma rho_eq_zero_of_notMem_innerDisk (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (k : Fin 𝒟.n) {x : X} (hx : x ∉ ((𝒟.innerDisk k : Opens X) : Set X)) :
     ρ.rho k x = 0 := by
   by_contra hne
   exact hx (ρ.support k (subset_tsupport _ hne))
 
 omit [T2Space X] in
-lemma sChart_chart_sub (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_chart_sub (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) {i j : Fin 𝒟.n} {x : X}
     (hi : x ∈ ((𝒟.innerDisk i : Opens X) : Set X))
     (hj : x ∈ ((𝒟.innerDisk j : Opens X) : Set X)) :
@@ -2085,7 +2126,7 @@ lemma sChart_chart_sub (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟
   rw [hsum1, one_mul]
 
 omit [T2Space X] in
-lemma sChart_comp_sub_holo (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_comp_sub_holo (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (j k : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 j k) :
     (fun w => sChart 𝒟 ρ c k (chartTransition 𝒟 j k w) -
         sChart 𝒟 ρ c j w) =ᶠ[𝓝 z]
@@ -2115,7 +2156,7 @@ lemma sChart_comp_sub_holo (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 
   exact hholo.symm
 
 omit [T2Space X] in
-lemma etaChart_transition (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma etaChart_transition (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (j k : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartOverlap 𝒟 j k) :
     etaChart 𝒟 ρ c j z =
       etaChart 𝒟 ρ c k (chartTransition 𝒟 j k z) *
@@ -2173,7 +2214,7 @@ lemma etaChart_transition (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition �
   exact hchain
 
 omit [T2Space X] in
-lemma sum_chartCoeff_spanData (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sum_chartCoeff_spanData (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     ∑ k : Fin 𝒟.n, chartCoeff 𝒟 k j (spanDataFun 𝒟 ρ c k) z =
       etaChart 𝒟 ρ c j z := by
@@ -2266,7 +2307,7 @@ lemma sum_chartCoeff_spanData (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartiti
 /-! ### Bounds for the splitting functions -/
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma holoRead_bddHolo_norm_le {V : Opens X} (p : X) (f : BddHolo (X := X) V) (z : ℂ) :
+public lemma holoRead_bddHolo_norm_le {V : Opens X} (p : X) (f : BddHolo (X := X) V) (z : ℂ) :
     ‖holoRead (X := X) V p f.1 z‖ ≤ ‖f‖ := by
   classical
   unfold holoRead
@@ -2277,14 +2318,14 @@ lemma holoRead_bddHolo_norm_le {V : Opens X} (p : X) (f : BddHolo (X := X) V) (z
     simp [norm_nonneg]
 
 omit [T2Space X] in
-lemma rhoChart_norm_le (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma rhoChart_norm_le (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (k j : Fin 𝒟.n) (z : ℂ) : ‖rhoChart 𝒟 ρ k j z‖ ≤ 1 := by
   unfold rhoChart
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ρ.nonneg k _)]
   exact ρ.le_one k _
 
 omit [T2Space X] in
-lemma sChart_norm_le (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
+public lemma sChart_norm_le (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
     (c : Z1Bdd 𝒟) (i : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 i) :
     ‖sChart 𝒟 ρ c i z‖ ≤ ∑ k : Fin 𝒟.n, ‖c.1 k i‖ := by
   classical
@@ -2310,14 +2351,14 @@ lemma sChart_norm_le (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟)
 
 /-- The planar representative of the holomorphic coboundary produced by the partition-of-unity
 splitting. -/
-noncomputable def splitHoloPlanar [CompactSpace X] (𝒟 : ChartDiskCover X)
+public noncomputable def splitHoloPlanar [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) : ℂ → ℂ := by
   classical
   exact fun z => if z ∈ chartTarget 𝒟 j then
     (∑ k : Fin 𝒟.n, localSolution 𝒟 k j (spanDataLocal 𝒟 ρ c k) z) -
       sChart 𝒟 ρ c j z else 0
 
-lemma splitHoloPlanar_apply_of_mem [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHoloPlanar_apply_of_mem [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∈ chartTarget 𝒟 j) :
     splitHoloPlanar 𝒟 ρ c j z =
@@ -2326,14 +2367,14 @@ lemma splitHoloPlanar_apply_of_mem [CompactSpace X] (𝒟 : ChartDiskCover X)
   classical
   simp [splitHoloPlanar, hz]
 
-lemma splitHoloPlanar_apply_of_notMem [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHoloPlanar_apply_of_notMem [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) {z : ℂ}
     (hz : z ∉ chartTarget 𝒟 j) :
     splitHoloPlanar 𝒟 ρ c j z = 0 := by
   classical
   simp [splitHoloPlanar, hz]
 
-lemma splitHoloPlanar_differentiableAt_complex [CompactSpace X]
+public lemma splitHoloPlanar_differentiableAt_complex [CompactSpace X]
     (𝒟 : ChartDiskCover X) (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟)
     (j : Fin 𝒟.n) {z : ℂ} (hz : z ∈ chartTarget 𝒟 j) :
     DifferentiableAt ℂ (splitHoloPlanar 𝒟 ρ c j) z := by
@@ -2376,14 +2417,14 @@ lemma splitHoloPlanar_differentiableAt_complex [CompactSpace X]
     ring
   exact PlanarCousin.differentiableAt_of_dbar_eq_zero_local hdiff hdbar
 
-lemma splitHoloPlanar_analyticOn [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHoloPlanar_analyticOn [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) :
     AnalyticOn ℂ (splitHoloPlanar 𝒟 ρ c j) (chartTarget 𝒟 j) := by
   have hdiff : DifferentiableOn ℂ (splitHoloPlanar 𝒟 ρ c j) (chartTarget 𝒟 j) :=
     fun z hz => (splitHoloPlanar_differentiableAt_complex 𝒟 ρ c j hz).differentiableWithinAt
   exact hdiff.analyticOn (isOpen_chartTarget 𝒟 j)
 
-lemma splitHoloPlanar_bdd [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHoloPlanar_bdd [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) :
     ∃ C : ℝ, ∀ z ∈ chartTarget 𝒟 j, ‖splitHoloPlanar 𝒟 ρ c j z‖ ≤ C := by
   classical
@@ -2405,7 +2446,7 @@ lemma splitHoloPlanar_bdd [CompactSpace X] (𝒟 : ChartDiskCover X)
           _ ≤ ∑ k : Fin 𝒟.n, Cl k := Finset.sum_le_sum fun k _ => hCl k z
       · exact sChart_norm_le 𝒟 ρ c j hz
 
-lemma splitHoloPlanar_mem_BddHol [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHoloPlanar_mem_BddHol [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) :
     splitHoloPlanar 𝒟 ρ c j ∈
       BddHolCarrier (chartImage (𝒟.center j) ((𝒟.innerDisk j : Opens X))) := by
@@ -2416,26 +2457,27 @@ lemma splitHoloPlanar_mem_BddHol [CompactSpace X] (𝒟 : ChartDiskCover X)
   · exact splitHoloPlanar_bdd 𝒟 ρ c j
 
 /-- The bounded holomorphic degree-zero cochain produced by the partition-of-unity splitting. -/
-noncomputable def splitHolo [CompactSpace X] (𝒟 : ChartDiskCover X)
+@[expose]
+public noncomputable def splitHolo [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n) :
     BddHolo (X := X) (𝒟.innerDisk j) :=
   ofPlanar (𝒟.center j)
     (fun _ hx => 𝒟.inner_subset_chart_source j hx)
     ⟨splitHoloPlanar 𝒟 ρ c j, splitHoloPlanar_mem_BddHol 𝒟 ρ c j⟩
 
-lemma splitHolo_apply [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitHolo_apply [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) (j : Fin 𝒟.n)
     (x : (𝒟.innerDisk j : Opens X)) :
     ((splitHolo 𝒟 ρ c j).1.1 x) =
       splitHoloPlanar 𝒟 ρ c j (extChartAt 𝓘(ℂ) (𝒟.center j) x) := rfl
 
 /-- The bounded holomorphic degree-zero cochain for the splitting. -/
-noncomputable def splitCochain0 [CompactSpace X] (𝒟 : ChartDiskCover X)
+public noncomputable def splitCochain0 [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) : BddCochain0 𝒟 :=
   fun j => splitHolo 𝒟 ρ c j
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma bddHolo_finset_sum_apply {ι : Type*} {U : Opens X} (s : Finset ι)
+public lemma bddHolo_finset_sum_apply {ι : Type*} {U : Opens X} (s : Finset ι)
     (f : ι → BddHolo (X := X) U) (x : U) :
     ((∑ i ∈ s, f i).1.1 x) = ∑ i ∈ s, (f i).1.1 x := by
   classical
@@ -2444,7 +2486,7 @@ lemma bddHolo_finset_sum_apply {ι : Type*} {U : Opens X} (s : Finset ι)
   | insert a s ha ih =>
       rw [Finset.sum_insert ha, Finset.sum_insert ha, bddHolo_value_add, ih]
 
-lemma splitCochain0_delta_eq [CompactSpace X] (𝒟 : ChartDiskCover X)
+public lemma splitCochain0_delta_eq [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) :
     deltaBdd 𝒟 (splitCochain0 𝒟 ρ c) =
       (∑ k : Fin 𝒟.n, localCocycle 𝒟 k (spanDataLocal 𝒟 ρ c k)) - c := by
@@ -2506,7 +2548,7 @@ lemma splitCochain0_delta_eq [CompactSpace X] (𝒟 : ChartDiskCover X)
 /-! ### The partition-of-unity spanning theorem -/
 
 omit [T2Space X] in
-lemma h1BddMk_sub (𝒟 : ChartDiskCover X) (x y : Z1Bdd 𝒟) :
+public lemma h1BddMk_sub (𝒟 : ChartDiskCover X) (x y : Z1Bdd 𝒟) :
     h1BddMk 𝒟 (x - y) = h1BddMk 𝒟 x - h1BddMk 𝒟 y := by
   change (Submodule.mkQ (LinearMap.range (deltaBdd 𝒟).toLinearMap)) (x - y) =
     (Submodule.mkQ (LinearMap.range (deltaBdd 𝒟).toLinearMap)) x -
@@ -2514,7 +2556,7 @@ lemma h1BddMk_sub (𝒟 : ChartDiskCover X) (x y : Z1Bdd 𝒟) :
   exact map_sub (Submodule.mkQ (LinearMap.range (deltaBdd 𝒟).toLinearMap)) x y
 
 omit [T2Space X] in
-lemma h1BddMk_sum {ι : Type*} (𝒟 : ChartDiskCover X) (s : Finset ι)
+public lemma h1BddMk_sum {ι : Type*} (𝒟 : ChartDiskCover X) (s : Finset ι)
     (f : ι → Z1Bdd 𝒟) :
     h1BddMk 𝒟 (∑ i ∈ s, f i) = ∑ i ∈ s, h1BddMk 𝒟 (f i) := by
   change (Submodule.mkQ (LinearMap.range (deltaBdd 𝒟).toLinearMap))
@@ -2526,7 +2568,7 @@ lemma h1BddMk_sum {ι : Type*} (𝒟 : ChartDiskCover X) (s : Finset ι)
 subordinate to the inner cover, every bounded holomorphic Čech class is a sum of the classes of
 the local compactly supported pieces `ρ_k η_k`, where `η = ∂̄ s` is the glued `(0,1)`-datum of the
 partition-of-unity splitting. -/
-theorem spanning_of_partition [CompactSpace X] (𝒟 : ChartDiskCover X)
+public theorem spanning_of_partition [CompactSpace X] (𝒟 : ChartDiskCover X)
     (ρ : SmoothCoverPartition 𝒟) (c : Z1Bdd 𝒟) :
     h1BddMk 𝒟 c =
       ∑ k : Fin 𝒟.n, localClass 𝒟 k (spanDataLocal 𝒟 ρ c k) := by
@@ -2548,7 +2590,7 @@ theorem spanning_of_partition [CompactSpace X] (𝒟 : ChartDiskCover X)
 /-- Existence form of the spanning theorem: for every chart-disk cover and bounded cocycle there
 exists a smooth partition of unity subordinate to the inner cover such that the class is the sum
 of the classes of compactly supported local data in the individual chart disks. -/
-theorem exists_localClass_spanning [CompactSpace X] (𝒟 : ChartDiskCover X) (c : Z1Bdd 𝒟) :
+public theorem exists_localClass_spanning [CompactSpace X] (𝒟 : ChartDiskCover X) (c : Z1Bdd 𝒟) :
     ∃ ρ : SmoothCoverPartition 𝒟,
       h1BddMk 𝒟 c =
         ∑ k : Fin 𝒟.n, localClass 𝒟 k (spanDataLocal 𝒟 ρ c k) := by
@@ -2559,14 +2601,14 @@ omit [T2Space X] in
 /-! ### Boundedness of the local map in the sup norm -/
 
 omit [T2Space X] in
-lemma cutoff_norm_le (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) (w : ℂ) :
+public lemma cutoff_norm_le (𝒟 : ChartDiskCover X) (j : Fin 𝒟.n) (w : ℂ) :
     ‖cutoff 𝒟 j w‖ ≤ 1 := by
   unfold cutoff
   rw [Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (cutoffBump 𝒟 j).nonneg]
   exact (cutoffBump 𝒟 j).le_one
 
-lemma exists_bound_chartTransition_deriv (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma exists_bound_chartTransition_deriv (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 k) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ w : ℂ,
       w ∈ Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center j) (𝒟.center j))
@@ -2626,7 +2668,7 @@ lemma exists_bound_chartTransition_deriv (𝒟 : ChartDiskCover X) (k j : Fin �
   have hwW : w ∈ W := ⟨ej.symm w, ⟨hxSj, hxSk⟩, hright⟩
   exact (hD0 w hwW).trans (le_max_left _ _)
 
-lemma exists_bound_chartCoeff (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+public lemma exists_bound_chartCoeff (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 k), tsupport g.toFun ⊆ K → ∀ j : Fin 𝒟.n,
       PlanarDbarBounded.supNorm (chartCoeff 𝒟 k j g.toFun) ≤
@@ -2711,7 +2753,7 @@ lemma exists_bound_chartCoeff (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
   refine ciSup_le (fun w => ?_)
   exact hbound w
 
-lemma exists_bound_localSolution (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
+public lemma exists_bound_localSolution (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 k), tsupport g.toFun ⊆ K →
       ∀ z : ℂ, ‖localSolution 𝒟 k j g z‖ ≤ C * PlanarDbarBounded.supNorm g.toFun := by
@@ -2744,7 +2786,7 @@ lemma exists_bound_localSolution (𝒟 : ChartDiskCover X) (k j : Fin 𝒟.n)
     _ = (L * B) * PlanarDbarBounded.supNorm g.toFun := by ring
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma bddHolo_norm_le_of_pointwise {U : Opens X} {f : BddHolo (X := X) U} {M : ℝ}
+public lemma bddHolo_norm_le_of_pointwise {U : Opens X} {f : BddHolo (X := X) U} {M : ℝ}
     (hM : 0 ≤ M) (h : ∀ x : U, ‖f.1.1 x‖ ≤ M) : ‖f‖ ≤ M := by
   rw [BddHolo.norm_def]
   refine (BoundedContinuousFunction.norm_le hM).mpr fun x => ?_
@@ -2752,7 +2794,7 @@ lemma bddHolo_norm_le_of_pointwise {U : Opens X} {f : BddHolo (X := X) U} {M : �
   exact h x
 
 omit [T2Space X] in
-lemma bddCochain1_norm_le (𝒟 : ChartDiskCover X) {f : BddCochain1 𝒟} {M : ℝ} (hM : 0 ≤ M)
+public lemma bddCochain1_norm_le (𝒟 : ChartDiskCover X) {f : BddCochain1 𝒟} {M : ℝ} (hM : 0 ≤ M)
     (h : ∀ i j : Fin 𝒟.n, ‖f i j‖ ≤ M) : ‖f‖ ≤ M := by
   rw [pi_norm_le_iff_of_nonneg hM]
   intro i
@@ -2763,7 +2805,7 @@ lemma bddCochain1_norm_le (𝒟 : ChartDiskCover X) {f : BddCochain1 𝒟} {M : 
 /-- **Sup-norm boundedness of the local cocycle map.**  On data supported in a fixed compact
 subset `K` of a chart target, the local cocycle is bounded in the Čech sup norm by a constant
 times the sup norm of the datum. -/
-theorem exists_bound_localCocycle [CompactSpace X] (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+public theorem exists_bound_localCocycle [CompactSpace X] (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 k), tsupport g.toFun ⊆ K →
       ‖localCocycle 𝒟 k g‖ ≤ C * PlanarDbarBounded.supNorm g.toFun := by
@@ -2813,7 +2855,7 @@ theorem exists_bound_localCocycle [CompactSpace X] (𝒟 : ChartDiskCover X) (k 
   exact bddCochain1_norm_le 𝒟 hM_nonneg fun i j => hcomp_bound i j
 
 /-- Sup-norm boundedness of the induced class map into `Ȟ¹_bdd`. -/
-theorem exists_bound_localClass [CompactSpace X] (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
+public theorem exists_bound_localClass [CompactSpace X] (𝒟 : ChartDiskCover X) (k : Fin 𝒟.n)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 k), tsupport g.toFun ⊆ K →
       ‖localClass 𝒟 k g‖ ≤ C * PlanarDbarBounded.supNorm g.toFun := by
@@ -2829,29 +2871,31 @@ theorem exists_bound_localClass [CompactSpace X] (𝒟 : ChartDiskCover X) (k : 
 
 /-- The local functional `T_i(g) = lam([c(g)])` on compactly supported data in the inner disk `i`,
 with `lam` a complex-linear functional on the bounded Čech group `Ȟ¹_bdd`. -/
-noncomputable def localFunctionalH1 (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+@[expose]
+public noncomputable def localFunctionalH1 (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) : LocalData 𝒟 i →ₗ[ℂ] ℂ :=
   lam.comp (localH1Linear 𝒟 i)
 
-@[simp] lemma localFunctionalH1_apply (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+@[simp] public lemma localFunctionalH1_apply (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) (g : LocalData 𝒟 i) :
     localFunctionalH1 𝒟 i lam g = lam (localClass 𝒟 i g) := rfl
 
 /-- The local functional on the fixed-cover holomorphic Čech `H¹`:
 `T_i(g) = lam(j_𝒟([c(g)]))`. -/
-noncomputable def localFunctionalCech (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+@[expose]
+public noncomputable def localFunctionalCech (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ) :
     LocalData 𝒟 i →ₗ[ℂ] ℂ :=
   lam.comp ((jBdd 𝒟).comp (localH1Linear 𝒟 i))
 
-@[simp] lemma localFunctionalCech_apply (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+@[simp] public lemma localFunctionalCech_apply (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ)
     (g : LocalData 𝒟 i) :
     localFunctionalCech 𝒟 i lam g = lam (jBdd 𝒟 (localClass 𝒟 i g)) := rfl
 
 /-- **Local sup-norm boundedness for `T_i`.**  On data supported in a compact subset of a chart
 target, the local functional is bounded by a constant times the sup norm of the datum. -/
-theorem localFunctionalH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public theorem localFunctionalH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 i) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 i), tsupport g.toFun ⊆ K →
@@ -2875,7 +2919,7 @@ theorem localFunctionalH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : 
 
 /-- Boundedness of the local functionals arising from a functional on the fixed-cover Čech
 `H¹`. -/
-theorem localFunctionalCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public theorem localFunctionalCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 i) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : LocalData 𝒟 i), tsupport g.toFun ⊆ K →
@@ -2885,13 +2929,13 @@ theorem localFunctionalCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i 
   simpa [localFunctionalH1] using h
 
 /-- **Annihilation of `∂̄`-exact data** for the local functionals on `Ȟ¹_bdd`. -/
-theorem localFunctionalH1_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
+public theorem localFunctionalH1_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
     (i : Fin 𝒟.n) (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) (φ : LocalData 𝒟 i) :
     lam (localClass 𝒟 i (dbarData 𝒟 i φ)) = 0 := by
   rw [localClass_dbarData_eq_zero, map_zero]
 
 /-- **Annihilation of `∂̄`-exact data** for the local functionals on the fixed-cover Čech `H¹`. -/
-theorem localFunctionalCech_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
+public theorem localFunctionalCech_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
     (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ)
     (φ : LocalData 𝒟 i) :
@@ -2902,7 +2946,8 @@ theorem localFunctionalCech_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskC
 
 /-- The submodule of smooth compactly supported functions on `ℂ` whose support lies in the
 inner chart target `i`, viewed inside all functions `ℂ → ℂ`. -/
-noncomputable def localDataFunSubmodule (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localDataFunSubmodule (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     Submodule ℂ (ℂ → ℂ) where
   carrier := {g | ContDiff ℝ (⊤ : ℕ∞) g ∧ HasCompactSupport g ∧
     tsupport g ⊆ chartTarget 𝒟 i}
@@ -2924,19 +2969,21 @@ noncomputable def localDataFunSubmodule (𝒟 : ChartDiskCover X) (i : Fin 𝒟.
 
 /-- A smooth compactly supported function supporting in a chart target, packaged as a local
 datum. -/
-noncomputable def LocalData.ofFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {g : ℂ → ℂ}
+@[expose]
+public noncomputable def LocalData.ofFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {g : ℂ → ℂ}
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) (hgc : HasCompactSupport g)
     (hgs : tsupport g ⊆ chartTarget 𝒟 i) : LocalData 𝒟 i :=
   ⟨⟨g, hg, hgc⟩, hgs⟩
 
 omit [T2Space X] in
-@[simp] lemma LocalData.ofFun_toFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {g : ℂ → ℂ}
+@[simp] public lemma LocalData.ofFun_toFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) {g : ℂ → ℂ}
     (hg : ContDiff ℝ (⊤ : ℕ∞) g) (hgc : HasCompactSupport g)
     (hgs : tsupport g ⊆ chartTarget 𝒟 i) :
     (LocalData.ofFun 𝒟 i hg hgc hgs).toFun = g := rfl
 
 /-- Linear equivalence between `LocalData` and its image as a submodule of all functions. -/
-noncomputable def localDataEquivFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[expose]
+public noncomputable def localDataEquivFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     LocalData 𝒟 i ≃ₗ[ℂ] localDataFunSubmodule 𝒟 i where
   toFun g := ⟨g.toFun, g.toFun_mem⟩
   invFun g := LocalData.ofFun 𝒟 i g.2.1 g.2.2.1 g.2.2.2
@@ -2948,12 +2995,12 @@ noncomputable def localDataEquivFun (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
 /-- An extension of the local functional to all functions `ℂ → ℂ`, via the algebraic extension of
 linear maps from a subspace.  On functions supported in the chart target it agrees with
 `localFunctionalH1`. -/
-noncomputable def localFunctionalVecH1 (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public noncomputable def localFunctionalVecH1 (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) : (ℂ → ℂ) →ₗ[ℂ] ℂ :=
   Classical.choose (LinearMap.exists_extend
     ((localFunctionalH1 𝒟 i lam).comp (localDataEquivFun 𝒟 i).symm.toLinearMap))
 
-lemma localFunctionalVecH1_apply_localData (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public lemma localFunctionalVecH1_apply_localData (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) (g : LocalData 𝒟 i) :
     localFunctionalVecH1 𝒟 i lam g.toFun = lam (localClass 𝒟 i g) := by
   classical
@@ -2975,12 +3022,12 @@ lemma localFunctionalVecH1_apply_localData (𝒟 : ChartDiskCover X) (i : Fin �
   exact hval
 
 /-- Extension to all functions of a local functional on the fixed-cover Čech `H¹`. -/
-noncomputable def localFunctionalVecCech (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public noncomputable def localFunctionalVecCech (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ) :
     (ℂ → ℂ) →ₗ[ℂ] ℂ :=
   localFunctionalVecH1 𝒟 i (lam.comp (jBdd 𝒟))
 
-lemma localFunctionalVecCech_apply_localData (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public lemma localFunctionalVecCech_apply_localData (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ)
     (g : LocalData 𝒟 i) :
     localFunctionalVecCech 𝒟 i lam g.toFun = lam (jBdd 𝒟 (localClass 𝒟 i g)) := by
@@ -2989,7 +3036,7 @@ lemma localFunctionalVecCech_apply_localData (𝒟 : ChartDiskCover X) (i : Fin 
 
 /-- The exact Planar-Weyl interface hypotheses: sup-norm boundedness on a compact subset `K`
 of a chart target. -/
-theorem localFunctionalVecH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public theorem localFunctionalVecH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) (K : Set ℂ) (hK : IsCompact K)
     (hKsub : K ⊆ chartTarget 𝒟 i) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : ℂ → ℂ), ContDiff ℝ (⊤ : ℕ∞) g →
@@ -3010,7 +3057,7 @@ theorem localFunctionalVecH1_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i
   rw [hEq]
   simpa [hfun] using h
 
-theorem localFunctionalVecCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
+public theorem localFunctionalVecCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ)
     (K : Set ℂ) (hK : IsCompact K) (hKsub : K ⊆ chartTarget 𝒟 i) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : ℂ → ℂ), ContDiff ℝ (⊤ : ℕ∞) g →
@@ -3021,7 +3068,7 @@ theorem localFunctionalVecCech_bound [CompactSpace X] (𝒟 : ChartDiskCover X) 
 
 /-- **Planar-Weyl annihilation** in vector-space form: for a compactly supported smooth
 function `φ` in chart `i`, the extended local functional vanishes on `∂̄ φ`. -/
-theorem localFunctionalVecH1_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
+public theorem localFunctionalVecH1_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
     (i : Fin 𝒟.n) (lam : H1Bdd 𝒟 →ₗ[ℂ] ℂ) (φ : ℂ → ℂ)
     (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ)
     (hφs : tsupport φ ⊆ chartTarget 𝒟 i) :
@@ -3032,7 +3079,7 @@ theorem localFunctionalVecH1_annihilates_dbar [CompactSpace X] (𝒟 : ChartDisk
   rw [hfun] at h
   rw [h, localFunctionalH1_annihilates_dbar]
 
-theorem localFunctionalVecCech_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
+public theorem localFunctionalVecCech_annihilates_dbar [CompactSpace X] (𝒟 : ChartDiskCover X)
     (i : Fin 𝒟.n)
     (lam : RiemannSurface.Sheaf.CechH1 (RiemannSurface.Sheaf.holomorphicSheaf (X := X)) 𝒟.innerFiniteCover →ₗ[ℂ] ℂ) (φ : ℂ → ℂ)
     (hφ : ContDiff ℝ (⊤ : ℕ∞) φ) (hφc : HasCompactSupport φ)

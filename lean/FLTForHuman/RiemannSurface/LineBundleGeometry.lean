@@ -1,9 +1,18 @@
 module
 
 public import FLTForHuman.RiemannSurface.LineBundles
-public import Mathlib.Logic.Equiv.Fin.Basic
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+import Mathlib.FieldTheory.PurelyInseparable.Basic
+import Mathlib.Geometry.Manifold.MFDeriv.SpecificFunctions
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -54,44 +63,46 @@ private lemma unitHolo_zero_apply {U : Opens X} (x : U) :
 /-! ## Cover-independent bundled line bundles -/
 
 /-- A holomorphic line bundle on `X` together with its finite trivialising cover. -/
-structure HoloLineBundle (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
+public structure HoloLineBundle (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] where
   cover : FiniteCover X
   bundle : HolomorphicLineBundle X cover
 
 /-- Global holomorphic sections `H⁰(X, L)` of a bundled line bundle. -/
-abbrev H0 (L : HoloLineBundle X) : Type :=
+public abbrev H0 (L : HoloLineBundle X) : Type :=
   SectionSpace L.cover L.bundle
 
 /-- A trivial one-open cover `Fin 1 → Opens X`. -/
-noncomputable def trivialCover (X : Type) [TopologicalSpace X] : FiniteCover X where
+public noncomputable def trivialCover (X : Type) [TopologicalSpace X] : FiniteCover X where
   n := 1
   U _ := ⊤
   covers := by simp
 
 /-- The trivial bundled line bundle `O_X`. -/
-noncomputable def trivialHoloLineBundle (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
+public noncomputable def trivialHoloLineBundle (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] : HoloLineBundle X :=
   ⟨trivialCover X, trivialLineBundle (trivialCover X)⟩
 
 /-- Dual bundled line bundle `L⁻¹`. -/
-noncomputable def dual (L : HoloLineBundle X) : HoloLineBundle X :=
+@[expose]
+public noncomputable def dual (L : HoloLineBundle X) : HoloLineBundle X :=
   ⟨L.cover, dualBundle L.bundle⟩
 
 /-- Tensor power `L^{\otimes k}` on the same cover (`k : ℤ`). -/
-noncomputable def zpow (L : HoloLineBundle X) (k : ℤ) : HoloLineBundle X :=
+public noncomputable def zpow (L : HoloLineBundle X) (k : ℤ) : HoloLineBundle X :=
   ⟨L.cover,
     { g := k • L.bundle.g
       cocycle := by rw [map_zsmul, L.bundle.cocycle, smul_zero] }⟩
 
 /-- Nonnegative tensor power `L^{\otimes k}` (`k : ℕ`). -/
-noncomputable def pow (L : HoloLineBundle X) (k : ℕ) : HoloLineBundle X :=
+public noncomputable def pow (L : HoloLineBundle X) (k : ℕ) : HoloLineBundle X :=
   zpow L (k : ℤ)
 
 /-! ## Product of two finite covers and tensor product `L₁ ⊗ L₂` -/
 
 /-- Common refinement of two finite covers via intersections `U₁ i ⊓ U₂ j`. -/
-noncomputable def prodCover (𝒰₁ 𝒰₂ : FiniteCover X) : FiniteCover X where
+@[expose]
+public noncomputable def prodCover (𝒰₁ 𝒰₂ : FiniteCover X) : FiniteCover X where
   n := 𝒰₁.n * 𝒰₂.n
   U idx :=
     let p := finProdFinEquiv.symm idx
@@ -108,16 +119,17 @@ noncomputable def prodCover (𝒰₁ 𝒰₂ : FiniteCover X) : FiniteCover X wh
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
-lemma prodCover_n (𝒰₁ 𝒰₂ : FiniteCover X) : (prodCover 𝒰₁ 𝒰₂).n = 𝒰₁.n * 𝒰₂.n := rfl
+public lemma prodCover_n (𝒰₁ 𝒰₂ : FiniteCover X) : (prodCover 𝒰₁ 𝒰₂).n = 𝒰₁.n * 𝒰₂.n := rfl
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
-lemma prodCover_U (𝒰₁ 𝒰₂ : FiniteCover X) (idx : Fin (𝒰₁.n * 𝒰₂.n)) :
+public lemma prodCover_U (𝒰₁ 𝒰₂ : FiniteCover X) (idx : Fin (𝒰₁.n * 𝒰₂.n)) :
     (prodCover 𝒰₁ 𝒰₂).U idx =
       𝒰₁.U (finProdFinEquiv.symm idx).1 ⊓ 𝒰₂.U (finProdFinEquiv.symm idx).2 := rfl
 
 /-- Tensor product of two bundled line bundles on arbitrary covers. -/
-noncomputable def tensor (L₁ L₂ : HoloLineBundle X) : HoloLineBundle X :=
+@[expose]
+public noncomputable def tensor (L₁ L₂ : HoloLineBundle X) : HoloLineBundle X :=
   ⟨prodCover L₁.cover L₂.cover,
     { g := fun idx₁ idx₂ =>
         let p₁ := finProdFinEquiv.symm idx₁
@@ -179,14 +191,15 @@ noncomputable def tensor (L₁ L₂ : HoloLineBundle X) : HoloLineBundle X :=
 /-! ## Multiplication of holomorphic sections: `H⁰(L₁) →ₗ H⁰(L₂) →ₗ H⁰(L₁ ⊗ L₂)` -/
 
 /-- Pointwise product of two holomorphic functions on the same open set. -/
-noncomputable def holoMul {U : Opens X} (f g : Holo (X := X) U) : Holo (X := X) U :=
+@[expose]
+public noncomputable def holoMul {U : Opens X} (f g : Holo (X := X) U) : Holo (X := X) U :=
   ⟨fun x => f.1 x * g.1 x, f.2.mul g.2⟩
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] lemma holoMul_apply {U : Opens X} (f g : Holo (X := X) U) (x : U) :
+@[simp] public lemma holoMul_apply {U : Opens X} (f g : Holo (X := X) U) (x : U) :
     (holoMul f g : U → ℂ) x = f.1 x * g.1 x := rfl
 
-noncomputable def sectionMultiplication (L₁ L₂ : HoloLineBundle X) (s₁ : H0 L₁) (s₂ : H0 L₂) :
+public noncomputable def sectionMultiplication (L₁ L₂ : HoloLineBundle X) (s₁ : H0 L₁) (s₂ : H0 L₂) :
     H0 (tensor L₁ L₂) :=
   ⟨fun idx =>
     holoMul
@@ -227,7 +240,7 @@ noncomputable def sectionMultiplication (L₁ L₂ : HoloLineBundle X) (s₁ : H
     ring⟩
 
 /-- Bilinear multiplication map on global sections `H⁰(L₁) →ₗ[ℂ] H⁰(L₂) →ₗ[ℂ] H⁰(L₁ ⊗ L₂)`. -/
-noncomputable def sectionMul (L₁ L₂ : HoloLineBundle X) :
+public noncomputable def sectionMul (L₁ L₂ : HoloLineBundle X) :
     H0 L₁ →ₗ[ℂ] H0 L₂ →ₗ[ℂ] H0 (tensor L₁ L₂) where
   toFun s₁ :=
     { toFun := sectionMultiplication L₁ L₂ s₁
@@ -269,7 +282,7 @@ noncomputable def sectionMul (L₁ L₂ : HoloLineBundle X) :
 /-! ## Cross-cover bundle equivalence `BundleEquiv L₁ L₂` -/
 
 /-- An isomorphism between two bundled line bundles on possibly different covers. -/
-structure BundleEquiv (L₁ L₂ : HoloLineBundle X) where
+public structure BundleEquiv (L₁ L₂ : HoloLineBundle X) where
   ψ : ∀ (i : Fin L₁.cover.n) (j : Fin L₂.cover.n),
     UnitHolo (X := X) (L₁.cover.U i ⊓ L₂.cover.U j)
   compat_left : ∀ (i i' : Fin L₁.cover.n) (j : Fin L₂.cover.n)
@@ -284,15 +297,15 @@ structure BundleEquiv (L₁ L₂ : HoloLineBundle X) where
       ((ψ i j').toMul.1 ⟨x.1, x.2.1, x.2.2.2⟩ : ℂ)
 
 /-- Choose a cover index containing `P`. -/
-noncomputable def localCoverIndex (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
+public noncomputable def localCoverIndex (𝒰 : FiniteCover X) (P : X) : Fin 𝒰.n :=
   Classical.choose (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma localCoverIndex_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (localCoverIndex 𝒰 P) :=
+public lemma localCoverIndex_mem (𝒰 : FiniteCover X) (P : X) : P ∈ 𝒰.U (localCoverIndex 𝒰 P) :=
   Classical.choose_spec (Opens.mem_iSup.mp (by rw [𝒰.covers]; trivial : P ∈ ⨆ i, 𝒰.U i))
 
 /-- Inverse of a `BundleEquiv`: `ψ⁻¹ j i = (ψ i j)⁻¹`. -/
-noncomputable def BundleEquiv.symm {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
+public noncomputable def BundleEquiv.symm {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
     BundleEquiv L₂ L₁ :=
   { ψ := fun j i => -(unitHoloRes (X := X) (le_inf inf_le_right inf_le_left) (e.ψ i j))
     compat_left := fun j j' i x => by
@@ -305,18 +318,18 @@ noncomputable def BundleEquiv.symm {L₁ L₂ : HoloLineBundle X} (e : BundleEqu
       rw [hl, mul_inv, mul_right_comm, inv_mul_cancel₀ (Units.ne_zero _), one_mul] }
 
 @[simp]
-lemma BundleEquiv.symm_ψ_apply {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
+public lemma BundleEquiv.symm_ψ_apply {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
     (j : Fin L₂.cover.n) (i : Fin L₁.cover.n) (x : ↥(L₂.cover.U j ⊓ L₁.cover.U i)) :
     ((e.symm.ψ j i).toMul.1 x : ℂ) = ((e.ψ i j).toMul.1 ⟨x.1, x.2.2, x.2.1⟩ : ℂ)⁻¹ := by
   simp [BundleEquiv.symm]
 
-noncomputable def bundleEquivMapFunction {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
+public noncomputable def bundleEquivMapFunction {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
     (s : H0 L₂) (i : Fin L₁.cover.n) (x : L₁.cover.U i) : ℂ :=
   let j := localCoverIndex L₂.cover x.1
   ((e.ψ i j).toMul.1 ⟨x.1, x.2, localCoverIndex_mem L₂.cover x.1⟩ : ℂ) *
     (s.1 j).1 ⟨x.1, localCoverIndex_mem L₂.cover x.1⟩
 
-lemma bundleEquivMapFunction_eq {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
+public lemma bundleEquivMapFunction_eq {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
     (s : H0 L₂) (i : Fin L₁.cover.n) (j : Fin L₂.cover.n)
     (x : L₁.cover.U i) (hxj : x.1 ∈ L₂.cover.U j) :
     bundleEquivMapFunction e s i x =
@@ -329,7 +342,7 @@ lemma bundleEquivMapFunction_eq {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv 
     ((L₂.bundle.transition j₀ j).toMul.1 ⟨x.1, hx0, hxj⟩ : ℂ) * (s.1 j).1 ⟨x.1, hxj⟩ at hs
   rw [hs, ← mul_assoc, e.compat_right i j₀ j ⟨x.1, x.2, hx0, hxj⟩]
 
-lemma bundleEquivMapFunction_mdiff {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
+public lemma bundleEquivMapFunction_mdiff {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂)
     (s : H0 L₂) (i : Fin L₁.cover.n) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (bundleEquivMapFunction e s i) := by
   intro x
@@ -354,7 +367,7 @@ lemma bundleEquivMapFunction_mdiff {L₁ L₂ : HoloLineBundle X} (e : BundleEqu
   rfl
 
 /-- Linear map `H⁰(L₂) →ₗ[ℂ] H⁰(L₁)` induced by `e : BundleEquiv L₁ L₂`. -/
-noncomputable def BundleEquiv.toLinearMap {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
+public noncomputable def BundleEquiv.toLinearMap {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
     H0 L₂ →ₗ[ℂ] H0 L₁ where
   toFun s :=
     ⟨fun i => ⟨bundleEquivMapFunction e s i, bundleEquivMapFunction_mdiff e s i⟩,
@@ -378,7 +391,7 @@ noncomputable def BundleEquiv.toLinearMap {L₁ L₂ : HoloLineBundle X} (e : Bu
     simp [bundleEquivMapFunction]; ring
 
 /-- Linear equivalence `H⁰(L₁) ≃ₗ[ℂ] H⁰(L₂)` induced by `e : BundleEquiv L₁ L₂`. -/
-noncomputable def BundleEquiv.h0Equiv {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
+public noncomputable def BundleEquiv.h0Equiv {L₁ L₂ : HoloLineBundle X} (e : BundleEquiv L₁ L₂) :
     H0 L₁ ≃ₗ[ℂ] H0 L₂ where
   toFun := e.symm.toLinearMap
   invFun := e.toLinearMap
@@ -413,12 +426,13 @@ noncomputable def BundleEquiv.h0Equiv {L₁ L₂ : HoloLineBundle X} (e : Bundle
 
 /-- A section `s ∈ H⁰(L)` vanishes at `P` if all local chart representatives covering `P`
 vanish at `P`. -/
-def vanishesAt (L : HoloLineBundle X) (s : H0 L) (P : X) : Prop :=
+@[expose]
+public def vanishesAt (L : HoloLineBundle X) (s : H0 L) (P : X) : Prop :=
   ∀ i : Fin L.cover.n, ∀ hP : P ∈ L.cover.U i, (s.1 i).1 ⟨P, hP⟩ = 0
 
 /-- Vanishing in one chart containing `P` implies vanishing in all charts containing `P`,
 because transition functions take values in `ℂˣ`. -/
-lemma vanishesAt_iff_mem (L : HoloLineBundle X) (s : H0 L) {P : X}
+public lemma vanishesAt_iff_mem (L : HoloLineBundle X) (s : H0 L) {P : X}
     (i : Fin L.cover.n) (hP : P ∈ L.cover.U i) :
     vanishesAt L s P ↔ (s.1 i).1 ⟨P, hP⟩ = 0 := by
   refine ⟨fun h => h i hP, fun hi j hj => ?_⟩
@@ -428,29 +442,31 @@ lemma vanishesAt_iff_mem (L : HoloLineBundle X) (s : H0 L) {P : X}
   rw [hji, hi, mul_zero]
 
 /-- Linear evaluation map `H⁰(L) →ₗ[ℂ] ℂ` in a chosen chart around `P`. -/
-noncomputable def evalAtPointLinear (L : HoloLineBundle X) (P : X) : H0 L →ₗ[ℂ] ℂ where
+public noncomputable def evalAtPointLinear (L : HoloLineBundle X) (P : X) : H0 L →ₗ[ℂ] ℂ where
   toFun s := (s.1 (localCoverIndex L.cover P)).1 ⟨P, localCoverIndex_mem L.cover P⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 /-- The submodule of sections vanishing at `P`. -/
-noncomputable def vanishingSubmodule (L : HoloLineBundle X) (P : X) : Submodule ℂ (H0 L) where
+@[expose]
+public noncomputable def vanishingSubmodule (L : HoloLineBundle X) (P : X) : Submodule ℂ (H0 L) where
   carrier := {s | vanishesAt L s P}
   zero_mem' _ _ := rfl
   add_mem' ha hb i hP := by simp [ha i hP, hb i hP]
   smul_mem' c a ha i hP := by simp [ha i hP]
 
-lemma mem_vanishingSubmodule_iff (L : HoloLineBundle X) (P : X) (s : H0 L) :
+public lemma mem_vanishingSubmodule_iff (L : HoloLineBundle X) (P : X) (s : H0 L) :
     s ∈ vanishingSubmodule L P ↔ evalAtPointLinear L P s = 0 :=
   vanishesAt_iff_mem L s (localCoverIndex L.cover P) (localCoverIndex_mem L.cover P)
 
 /-- A line bundle `L` is basepoint-free if at every point `P` some section does not vanish. -/
-def IsBasepointFree (L : HoloLineBundle X) : Prop :=
+@[expose]
+public def IsBasepointFree (L : HoloLineBundle X) : Prop :=
   ∀ P : X, ∃ s : H0 L, ¬ vanishesAt L s P
 
 /-- On a basepoint-free bundle, `H⁰(L(-P))` (= `vanishingSubmodule L P`) has codimension
 exactly `1` inside `H⁰(L)`. -/
-theorem finrank_vanishingSubmodule_add_one (L : HoloLineBundle X)
+public theorem finrank_vanishingSubmodule_add_one (L : HoloLineBundle X)
     [FiniteDimensional ℂ (H0 L)] (hL : IsBasepointFree L) (P : X) :
     Module.finrank ℂ (vanishingSubmodule L P) + 1 = Module.finrank ℂ (H0 L) := by
   obtain ⟨s₀, hs₀⟩ := hL P

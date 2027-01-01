@@ -8,10 +8,36 @@ positivity of `cellPair`, and its bijectivity by dimension count.
 -/
 module
 
+public import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
+public import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
+public import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
 public import FLTForHuman.RiemannSurface.CellRiemannBilinear
-public import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.Canonical.RegularDifferentialsFinrank
+import FLTForHuman.AlgebraicCurve.CellDissection.Assembly
+import FLTForHuman.AlgebraicCurve.CellDissection.Combinatorics
+import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+import FLTForHuman.LinearAlgebra.Symplectic
+import FLTForHuman.RiemannSurface.CellHermitianPairing
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.Finiteness.Prod
+import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+import Mathlib.RingTheory.Flat.TorsionFree
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -46,7 +72,7 @@ variable
 
 include hfg hF in
 /-- The holomorphic-holomorphic cotree period pairing is isotropic on regular differentials. -/
-theorem period_isotropy
+public theorem period_isotropy
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F) (hvert : Function.Injective 𝒟.vert)
     (V : 𝒟.ιC → Set ℂ) (Ψ : Fin n → 𝒟.ιC → ℂ → ℂ) (J : 𝒟.ιE → Fin n → ℂ)
@@ -156,7 +182,7 @@ variable
           (extChartAt 𝓘(ℂ, ℂ) v v) = (v.ord f : WithTop ℤ))
 
 /-- The ℝ-linear holomorphic period map to the cotree-cycle periods. -/
-noncomputable def hodgePeriodMap
+public noncomputable def hodgePeriodMap
     (𝒟 : CellDissection F) (𝒯 𝒯s : Finset 𝒟.ιE)
     (Z : 𝒟.ιE → 𝒟.ιE → ℤ) :
     (↥(regularDifferentials ℂ F) × ↥(regularDifferentials ℂ F)) →ₗ[ℝ]
@@ -265,7 +291,7 @@ private lemma hodgePeriodMap_ker_eq_zero
 
 /-- **Holomorphic Hodge period-map bijection.**  The cotree-cycle period map on pairs of
 regular differentials is bijective whenever the number of cotree cycles is `2 * dim H^{1,0}`. -/
-theorem hodgePeriodMap_bijective
+public theorem hodgePeriodMap_bijective
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F) (hvert : Function.Injective 𝒟.vert)
     (V : 𝒟.ιC → Set ℂ) (Ψ : Fin n → 𝒟.ιC → ℂ → ℂ) (J : 𝒟.ιE → Fin n → ℂ)
@@ -320,7 +346,7 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
 /-- **Unconditional holomorphic Hodge period-map bijection** for a compact connected
 Riemann surface over `ℂ`: some basis, cell dissection, tree/cotree and cotree flow give
 a bijective holomorphic period map. -/
-theorem exists_hodgePeriodMap_bijective
+public theorem exists_hodgePeriodMap_bijective
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,

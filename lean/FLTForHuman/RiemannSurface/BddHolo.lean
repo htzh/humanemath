@@ -9,10 +9,20 @@ Montel compactness of restrictions.
 -/
 module
 
-public import FLTForHuman.RiemannSurface.CechMontel
 public import FLTForHuman.RiemannSurface.AnalyticOD
+public import FLTForHuman.RiemannSurface.CechMontel
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -30,7 +40,8 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
 /-- Carrier submodule of bounded holomorphic functions on an open set `U`. -/
-noncomputable def BddHoloCarrier (U : Opens X) : Submodule ℂ (Holo (X := X) U) where
+@[expose]
+public noncomputable def BddHoloCarrier (U : Opens X) : Submodule ℂ (Holo (X := X) U) where
   carrier := {f | ∃ C, ∀ x : U, ‖f.1 x‖ ≤ C}
   zero_mem' := ⟨0, fun x => by simp⟩
   add_mem' := by
@@ -47,39 +58,42 @@ noncomputable def BddHoloCarrier (U : Opens X) : Submodule ℂ (Holo (X := X) U)
       _ ≤ ‖c‖ * Cf := by gcongr; exact hf x
 
 /-- The complex Banach space of bounded holomorphic functions on `U`. -/
-def BddHolo (U : Opens X) : Type := ↥(BddHoloCarrier (X := X) U)
+@[expose]
+public def BddHolo (U : Opens X) : Type := ↥(BddHoloCarrier (X := X) U)
 
 namespace BddHolo
 
 variable {U : Opens X}
 
-noncomputable instance : AddCommGroup (BddHolo U) :=
+public noncomputable instance : AddCommGroup (BddHolo U) :=
   inferInstanceAs (AddCommGroup ↥(BddHoloCarrier (X := X) U))
-noncomputable instance : Module ℂ (BddHolo U) :=
+public noncomputable instance : Module ℂ (BddHolo U) :=
   inferInstanceAs (Module ℂ ↥(BddHoloCarrier (X := X) U))
 
 /-- The underlying holomorphic function on `U`. -/
-def toHolo (f : BddHolo U) : Holo (X := X) U := f.1
+@[expose]
+public def toHolo (f : BddHolo U) : Holo (X := X) U := f.1
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem toHolo_add (f g : BddHolo U) : (f + g).toHolo = f.toHolo + g.toHolo := rfl
+@[simp] public theorem toHolo_add (f g : BddHolo U) : (f + g).toHolo = f.toHolo + g.toHolo := rfl
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem toHolo_smul (c : ℂ) (f : BddHolo U) :
+@[simp] public theorem toHolo_smul (c : ℂ) (f : BddHolo U) :
     (c • f).toHolo = c • f.toHolo := rfl
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem toHolo_zero : (0 : BddHolo U).toHolo = 0 := rfl
+@[simp] public theorem toHolo_zero : (0 : BddHolo U).toHolo = 0 := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem bddOn (f : BddHolo U) : ∃ C, ∀ x : U, ‖f.1.1 x‖ ≤ C := f.2
+public theorem bddOn (f : BddHolo U) : ∃ C, ∀ x : U, ‖f.1.1 x‖ ≤ C := f.2
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem continuous_toFun (f : BddHolo U) : Continuous (fun x : U => f.1.1 x) :=
+public theorem continuous_toFun (f : BddHolo U) : Continuous (fun x : U => f.1.1 x) :=
   f.1.2.continuous
 
 /-- Restriction of a bounded holomorphic function to a smaller open set. -/
-noncomputable def restrict {V : Opens X} (h : V ≤ U) (f : BddHolo U) : BddHolo V :=
+@[expose]
+public noncomputable def restrict {V : Opens X} (h : V ≤ U) (f : BddHolo U) : BddHolo V :=
   ⟨holoRes (X := X) h f.1, by
     obtain ⟨C, hC⟩ := f.bddOn
     refine ⟨C, fun x => ?_⟩
@@ -87,11 +101,12 @@ noncomputable def restrict {V : Opens X} (h : V ≤ U) (f : BddHolo U) : BddHolo
     exact hC ⟨x.1, h x.2⟩⟩
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrict_toHolo {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
+@[simp] public theorem restrict_toHolo {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
     (restrict h f).toHolo = holoRes (X := X) h f.1 := rfl
 
 /-- Restriction of `f` to the subtype `↥U`, as a bounded continuous function. -/
-noncomputable def toBcf (f : BddHolo U) : U →ᵇ ℂ :=
+@[expose]
+public noncomputable def toBcf (f : BddHolo U) : U →ᵇ ℂ :=
   ⟨⟨fun x => f.1.1 x, f.continuous_toFun⟩,
     2 * Classical.choose f.bddOn, fun x y => by
       have hC := Classical.choose_spec f.bddOn
@@ -102,10 +117,11 @@ noncomputable def toBcf (f : BddHolo U) : U →ᵇ ℂ :=
         _ = 2 * Classical.choose f.bddOn := by ring⟩
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem toBcf_apply (f : BddHolo U) (x : U) : f.toBcf x = f.1.1 x := rfl
+@[simp] public theorem toBcf_apply (f : BddHolo U) (x : U) : f.toBcf x = f.1.1 x := rfl
 
 /-- Bounded-continuous embedding as a complex-linear map. -/
-noncomputable def toBcfₗ : BddHolo U →ₗ[ℂ] (U →ᵇ ℂ) where
+@[expose]
+public noncomputable def toBcfₗ : BddHolo U →ₗ[ℂ] (U →ᵇ ℂ) where
   toFun := toBcf
   map_add' f g := by
     ext x
@@ -115,10 +131,10 @@ noncomputable def toBcfₗ : BddHolo U →ₗ[ℂ] (U →ᵇ ℂ) where
     rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem toBcfₗ_apply (f : BddHolo U) : toBcfₗ f = f.toBcf := rfl
+@[simp] public theorem toBcfₗ_apply (f : BddHolo U) : toBcfₗ f = f.toBcf := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem toBcf_injective : Function.Injective (toBcf : BddHolo U → (U →ᵇ ℂ)) := by
+public theorem toBcf_injective : Function.Injective (toBcf : BddHolo U → (U →ᵇ ℂ)) := by
   intro f g h
   apply Subtype.ext
   apply Subtype.ext
@@ -126,22 +142,22 @@ theorem toBcf_injective : Function.Injective (toBcf : BddHolo U → (U →ᵇ �
   have := congrArg (fun φ => φ x) h
   simpa [toBcf_apply] using this
 
-noncomputable instance : NormedAddCommGroup (BddHolo U) :=
+public noncomputable instance : NormedAddCommGroup (BddHolo U) :=
   NormedAddCommGroup.induced (BddHolo U) (U →ᵇ ℂ) toBcfₗ toBcf_injective
 
-noncomputable instance : NormedSpace ℂ (BddHolo U) :=
+public noncomputable instance : NormedSpace ℂ (BddHolo U) :=
   NormedSpace.induced ℂ (BddHolo U) (U →ᵇ ℂ) toBcfₗ
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem norm_def (f : BddHolo U) : ‖f‖ = ‖f.toBcf‖ := rfl
+public theorem norm_def (f : BddHolo U) : ‖f‖ = ‖f.toBcf‖ := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem norm_toFun_le (f : BddHolo U) (x : U) : ‖f.1.1 x‖ ≤ ‖f‖ := by
+public theorem norm_toFun_le (f : BddHolo U) (x : U) : ‖f.1.1 x‖ ≤ ‖f‖ := by
   rw [norm_def]
   exact (BoundedContinuousFunction.norm_le (norm_nonneg f.toBcf)).mp le_rfl x
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma norm_restrict_le {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
+public lemma norm_restrict_le {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
     ‖restrict h f‖ ≤ ‖f‖ := by
   rw [norm_def, norm_def]
   refine (BoundedContinuousFunction.norm_le (norm_nonneg f.toBcf)).mpr fun x => ?_
@@ -149,7 +165,8 @@ lemma norm_restrict_le {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
   rw [← norm_def]
   exact f.norm_toFun_le ⟨x.1, h x.2⟩
 
-noncomputable def restrictₗ {V : Opens X} (h : V ≤ U) : BddHolo U →ₗ[ℂ] BddHolo V where
+@[expose]
+public noncomputable def restrictₗ {V : Opens X} (h : V ≤ U) : BddHolo U →ₗ[ℂ] BddHolo V where
   toFun := restrict h
   map_add' f g := by
     apply Subtype.ext; apply Subtype.ext
@@ -161,31 +178,31 @@ noncomputable def restrictₗ {V : Opens X} (h : V ≤ U) : BddHolo U →ₗ[ℂ
     rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrictₗ_apply {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
+@[simp] public theorem restrictₗ_apply {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
     restrictₗ h f = restrict h f := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrict_zero {V : Opens X} (h : V ≤ U) :
+@[simp] public theorem restrict_zero {V : Opens X} (h : V ≤ U) :
     restrict h (0 : BddHolo U) = 0 :=
   (restrictₗ h).map_zero
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrict_add {V : Opens X} (h : V ≤ U) (f g : BddHolo U) :
+@[simp] public theorem restrict_add {V : Opens X} (h : V ≤ U) (f g : BddHolo U) :
     restrict h (f + g) = restrict h f + restrict h g :=
   (restrictₗ h).map_add f g
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrict_smul {V : Opens X} (h : V ≤ U) (c : ℂ) (f : BddHolo U) :
+@[simp] public theorem restrict_smul {V : Opens X} (h : V ≤ U) (c : ℂ) (f : BddHolo U) :
     restrict h (c • f) = c • restrict h f :=
   (restrictₗ h).map_smul c f
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrict_sub {V : Opens X} (h : V ≤ U) (f g : BddHolo U) :
+@[simp] public theorem restrict_sub {V : Opens X} (h : V ≤ U) (f g : BddHolo U) :
     restrict h (f - g) = restrict h f - restrict h g :=
   (restrictₗ h).map_sub f g
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem restrict_restrict {W V : Opens X} (hWV : W ≤ V) (hVU : V ≤ U)
+public theorem restrict_restrict {W V : Opens X} (hWV : W ≤ V) (hVU : V ≤ U)
     (f : BddHolo U) :
     restrict hWV (restrict hVU f) = restrict (hWV.trans hVU) f := by
   apply Subtype.ext
@@ -193,17 +210,18 @@ theorem restrict_restrict {W V : Opens X} (hWV : W ≤ V) (hVU : V ≤ U)
   funext x
   rfl
 
-noncomputable def restrictCLM {V : Opens X} (h : V ≤ U) : BddHolo U →L[ℂ] BddHolo V :=
+@[expose]
+public noncomputable def restrictCLM {V : Opens X} (h : V ≤ U) : BddHolo U →L[ℂ] BddHolo V :=
   (restrictₗ h).mkContinuous 1 fun f => by
     rw [one_mul]
     exact norm_restrict_le h f
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-@[simp] theorem restrictCLM_apply {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
+@[simp] public theorem restrictCLM_apply {V : Opens X} (h : V ≤ U) (f : BddHolo U) :
     restrictCLM h f = restrict h f := rfl
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-theorem norm_restrictCLM_le {V : Opens X} (h : V ≤ U) : ‖restrictCLM h‖ ≤ 1 :=
+public theorem norm_restrictCLM_le {V : Opens X} (h : V ≤ U) : ‖restrictCLM h‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 end BddHolo
@@ -213,11 +231,12 @@ end BddHolo
 section ChartTransfer
 
 /-- The planar chart image of an open subset `U` under the canonical chart at `p`. -/
-noncomputable def chartImage (p : X) (U : Opens X) : Set ℂ :=
+@[expose]
+public noncomputable def chartImage (p : X) (U : Opens X) : Set ℂ :=
   extChartAt 𝓘(ℂ) p '' (U : Set X)
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma isOpen_chartImage (p : X) {U : Opens X}
+public lemma isOpen_chartImage (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     IsOpen (chartImage p U) := by
   let e := extChartAt 𝓘(ℂ) p
@@ -233,7 +252,7 @@ lemma isOpen_chartImage (p : X) {U : Opens X}
     (isOpen_extChartAt_target (I := 𝓘(ℂ)) p) U.isOpen
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma symm_mem_of_mem_chartImage (p : X) {U : Opens X}
+public lemma symm_mem_of_mem_chartImage (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) {z : ℂ}
     (hz : z ∈ chartImage p U) :
     (extChartAt 𝓘(ℂ) p).symm z ∈ (U : Set X) := by
@@ -246,7 +265,7 @@ lemma symm_mem_of_mem_chartImage (p : X) {U : Opens X}
 
 omit [T2Space X] in
 /-- The chart reading of a section is analytic at every point of the chart image. -/
-lemma analyticAt_holoRead_mem_chartImage (p : X) {U : Opens X}
+public lemma analyticAt_holoRead_mem_chartImage (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source)
     (f : Holo (X := X) U) {z0 : ℂ} (hz0 : z0 ∈ chartImage p U) :
     AnalyticAt ℂ (holoRead U p f) z0 := by
@@ -280,13 +299,14 @@ lemma analyticAt_holoRead_mem_chartImage (p : X) {U : Opens X}
   exact Complex.analyticAt_iff_eventually_differentiableAt.mpr hev
 
 omit [T2Space X] in
-theorem analyticOn_holoRead_chartImage (p : X) {U : Opens X}
+public theorem analyticOn_holoRead_chartImage (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : Holo (X := X) U) :
     AnalyticOn ℂ (holoRead U p f) (chartImage p U) :=
   fun _ hz => (analyticAt_holoRead_mem_chartImage p hU f hz).analyticWithinAt
 
 /-- Planar representative of a bounded holomorphic function on `U`. -/
-noncomputable def toPlanarFun (p : X) {U : Opens X}
+@[expose]
+public noncomputable def toPlanarFun (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) : ℂ → ℂ := by
   classical
   exact fun z => if hz : z ∈ chartImage p U then
@@ -294,7 +314,7 @@ noncomputable def toPlanarFun (p : X) {U : Opens X}
   else 0
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma toPlanarFun_eq_holoRead (p : X) {U : Opens X}
+public lemma toPlanarFun_eq_holoRead (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) :
     ∀ z ∈ chartImage p U, toPlanarFun p hU f z = holoRead U p f.1 z := by
   intro z hz
@@ -306,7 +326,8 @@ lemma toPlanarFun_eq_holoRead (p : X) {U : Opens X}
   unfold holoRead
   rw [extendByZero_apply_of_mem hzU]
 
-noncomputable def toPlanar (p : X) {U : Opens X}
+@[expose]
+public noncomputable def toPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     BddHolo U →ₗ[ℂ] BddHol (chartImage p U) where
   toFun f :=
@@ -369,7 +390,8 @@ noncomputable def toPlanar (p : X) {U : Opens X}
       simp [hz]
 
 /-- Inverse chart transfer: pull a planar bounded holomorphic function back to `U`. -/
-noncomputable def ofPlanar (p : X) {U : Opens X}
+@[expose]
+public noncomputable def ofPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     BddHol (chartImage p U) →ₗ[ℂ] BddHolo U where
   toFun g :=
@@ -415,7 +437,7 @@ noncomputable def ofPlanar (p : X) {U : Opens X}
     funext x; rfl
 
 omit [T2Space X] in
-lemma toPlanar_ofPlanar (p : X) {U : Opens X}
+public lemma toPlanar_ofPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source)
     (g : BddHol (chartImage p U)) :
     toPlanar p hU (ofPlanar p hU g) = g := by
@@ -442,7 +464,7 @@ lemma toPlanar_ofPlanar (p : X) {U : Opens X}
     simp [hz, g.zero_off z hz]
 
 omit [T2Space X] in
-lemma ofPlanar_toPlanar (p : X) {U : Opens X}
+public lemma ofPlanar_toPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) :
     ofPlanar p hU (toPlanar p hU f) = f := by
   apply Subtype.ext; apply Subtype.ext
@@ -459,7 +481,7 @@ lemma ofPlanar_toPlanar (p : X) {U : Opens X}
       exact symm_mem_of_mem_chartImage p hU hxmem⟩ : U) = x := Subtype.ext hleft
   rw [hpt]
 
-noncomputable def chartEquiv (p : X) {U : Opens X}
+public noncomputable def chartEquiv (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     BddHolo U ≃ₗ[ℂ] BddHol (chartImage p U) where
   toFun := toPlanar p hU
@@ -471,7 +493,7 @@ noncomputable def chartEquiv (p : X) {U : Opens X}
 
 omit [T2Space X] in
 /-- Pointwise value of the planar representative at a point of the chart image. -/
-lemma toPlanar_apply (p : X) {U : Opens X}
+public lemma toPlanar_apply (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) {z : ℂ}
     (hz : z ∈ chartImage p U) :
     (toPlanar p hU f).toFun z =
@@ -482,7 +504,7 @@ lemma toPlanar_apply (p : X) {U : Opens X}
   simp only [hz, dite_true]
 
 omit [T2Space X] in
-lemma toPlanar_toFun_of_notMem (p : X) {U : Opens X}
+public lemma toPlanar_toFun_of_notMem (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) {z : ℂ}
     (hz : z ∉ chartImage p U) :
     (toPlanar p hU f).toFun z = 0 := by
@@ -493,7 +515,7 @@ lemma toPlanar_toFun_of_notMem (p : X) {U : Opens X}
 
 omit [T2Space X] in
 /-- Chart reading is norm non-expanding. -/
-theorem norm_toPlanar_le (p : X) {U : Opens X}
+public theorem norm_toPlanar_le (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) :
     ‖toPlanar p hU f‖ ≤ ‖f‖ := by
   rw [BddHol.norm_def]
@@ -504,7 +526,7 @@ theorem norm_toPlanar_le (p : X) {U : Opens X}
 
 omit [T2Space X] in
 /-- Chart reading preserves the sup norm (the inverse chart transfer is norm non-expanding). -/
-theorem le_norm_toPlanar (p : X) {U : Opens X}
+public theorem le_norm_toPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) :
     ‖f‖ ≤ ‖toPlanar p hU f‖ := by
   rw [BddHolo.norm_def, BddHol.norm_def]
@@ -522,20 +544,20 @@ theorem le_norm_toPlanar (p : X) {U : Opens X}
 
 omit [T2Space X] in
 /-- Chart reading is an isometric linear map. -/
-theorem norm_toPlanar (p : X) {U : Opens X}
+public theorem norm_toPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (f : BddHolo U) :
     ‖toPlanar p hU f‖ = ‖f‖ :=
   le_antisymm (norm_toPlanar_le p hU f) (le_norm_toPlanar p hU f)
 
 omit [T2Space X] in
 /-- The inverse chart transfer is an isometric linear map. -/
-theorem norm_ofPlanar (p : X) {U : Opens X}
+public theorem norm_ofPlanar (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (g : BddHol (chartImage p U)) :
     ‖ofPlanar p hU g‖ = ‖g‖ := by
   rw [← norm_toPlanar p hU (ofPlanar p hU g), toPlanar_ofPlanar]
 
 /-- Chart reading as a linear isometric equivalence. -/
-noncomputable def chartIsometry (p : X) {U : Opens X}
+public noncomputable def chartIsometry (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     BddHolo U ≃ₗᵢ[ℂ] BddHol (chartImage p U) where
   toFun := toPlanar p hU
@@ -553,7 +575,7 @@ namespace BddHolo
 omit [T2Space X] in
 /-- The intrinsic bounded holomorphic space over any open set contained in a chart source is
 complete: transfer the completeness of the planar `BddHol` space through the chart isometry. -/
-theorem completeSpace (p : X) {U : Opens X}
+public theorem completeSpace (p : X) {U : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) :
     CompleteSpace (BddHolo U) := by
   have : CompleteSpace (BddHol (chartImage p U)) :=
@@ -573,18 +595,18 @@ namespace RiemannSurface.CechMontel
 namespace BddHol
 
 /-- The restricted function, extended by zero off `V`. -/
-noncomputable def restrictOpenFun {U V : Set ℂ} (_hVU : V ⊆ U) (f : BddHol U) : ℂ → ℂ := by
+public noncomputable def restrictOpenFun {U V : Set ℂ} (_hVU : V ⊆ U) (f : BddHol U) : ℂ → ℂ := by
   classical
   exact fun z => if hz : z ∈ V then f.toFun z else 0
 
-theorem restrictOpenFun_apply_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
+public theorem restrictOpenFun_apply_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
     {z : ℂ} (hz : z ∈ V) :
     restrictOpenFun hVU f z = f.toFun z := by
   classical
   unfold restrictOpenFun
   rw [dite_eq_left hz]
 
-theorem restrictOpenFun_apply_of_notMem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
+public theorem restrictOpenFun_apply_of_notMem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
     {z : ℂ} (hz : z ∉ V) :
     restrictOpenFun hVU f z = 0 := by
   classical
@@ -592,7 +614,7 @@ theorem restrictOpenFun_apply_of_notMem {U V : Set ℂ} (hVU : V ⊆ U) (f : Bdd
   rw [dite_eq_right hz]
 
 /-- Restriction of a bounded holomorphic function on `U` to an open subset `V ⊆ U`. -/
-noncomputable def restrictOpen {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U) : BddHol V :=
+public noncomputable def restrictOpen {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U) : BddHol V :=
   ⟨restrictOpenFun hVU f, by
     refine ⟨?_, ?_, ?_⟩
     · intro z hz
@@ -609,18 +631,18 @@ noncomputable def restrictOpen {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U) : 
       rw [restrictOpenFun_apply_of_mem hVU f hz]
       exact hC z (hVU hz)⟩
 
-@[simp] theorem restrictOpen_toFun_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
+@[simp] public theorem restrictOpen_toFun_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
     {z : ℂ} (hz : z ∈ V) :
     (restrictOpen hVU f).toFun z = f.toFun z :=
   restrictOpenFun_apply_of_mem hVU f hz
 
-theorem restrictOpen_toFun_of_notMem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
+public theorem restrictOpen_toFun_of_notMem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
     {z : ℂ} (hz : z ∉ V) :
     (restrictOpen hVU f).toFun z = 0 :=
   restrictOpenFun_apply_of_notMem hVU f hz
 
 /-- Restriction as a complex-linear map. -/
-noncomputable def restrictOpenₗ {U V : Set ℂ} (hVU : V ⊆ U) :
+public noncomputable def restrictOpenₗ {U V : Set ℂ} (hVU : V ⊆ U) :
     BddHol U →ₗ[ℂ] BddHol V where
   toFun := restrictOpen hVU
   map_add' f g := by
@@ -643,7 +665,7 @@ noncomputable def restrictOpenₗ {U V : Set ℂ} (hVU : V ⊆ U) :
         restrictOpen_toFun_of_notMem hVU f hz, smul_zero]
 
 /-- Restriction as a continuous linear map of operator norm at most `1`. -/
-noncomputable def restrictOpenCLM {U V : Set ℂ} (hVU : V ⊆ U) :
+public noncomputable def restrictOpenCLM {U V : Set ℂ} (hVU : V ⊆ U) :
     BddHol U →L[ℂ] BddHol V :=
   (restrictOpenₗ hVU).mkContinuous 1 fun f => by
     rw [one_mul, BddHol.norm_def, BddHol.norm_def]
@@ -654,18 +676,18 @@ noncomputable def restrictOpenCLM {U V : Set ℂ} (hVU : V ⊆ U) :
     rw [BddHol.norm_def] at hle
     exact hle
 
-@[simp] theorem restrictOpenCLM_toFun_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
+@[simp] public theorem restrictOpenCLM_toFun_of_mem {U V : Set ℂ} (hVU : V ⊆ U) (f : BddHol U)
     {z : ℂ} (hz : z ∈ V) :
     (restrictOpenCLM hVU f).toFun z = f.toFun z :=
   restrictOpen_toFun_of_mem hVU f hz
 
-theorem norm_restrictOpenCLM_le {U V : Set ℂ} (hVU : V ⊆ U) :
+public theorem norm_restrictOpenCLM_le {U V : Set ℂ} (hVU : V ⊆ U) :
     ‖restrictOpenCLM hVU‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 /-- **Montel compactness for an open relatively-compact inclusion `V ⋐ U`.**
 The restriction `BddHol U →L[ℂ] BddHol V` is a compact operator. -/
-theorem isCompactOperator_restrictOpenCLM_of_compact {U V : Set ℂ}
+public theorem isCompactOperator_restrictOpenCLM_of_compact {U V : Set ℂ}
     (hU : IsOpen U) (hV : IsOpen V) (hVU : V ⊆ U)
     (hKcpt : IsCompact (closure V)) (hKU : closure V ⊆ U) :
     IsCompactOperator (restrictOpenCLM (U := U) (V := V) hVU) := by
@@ -759,12 +781,12 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
 omit [T2Space X] [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma opens_le_to_set {U V : Opens X} (h : V ≤ U) : (V : Set X) ⊆ (U : Set X) := by
+public lemma opens_le_to_set {U V : Opens X} (h : V ≤ U) : (V : Set X) ⊆ (U : Set X) := by
   intro x hx
   exact (h : (V : Set X) ⊆ (U : Set X)) hx
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma chartImage_mono (p : X) {U V : Opens X} (h : V ≤ U) :
+public lemma chartImage_mono (p : X) {U V : Opens X} (h : V ≤ U) :
     chartImage p V ⊆ chartImage p U := by
   rintro z ⟨x, hx, rfl⟩
   exact ⟨x, (h : (V : Set X) ⊆ (U : Set X)) hx, rfl⟩
@@ -772,7 +794,7 @@ lemma chartImage_mono (p : X) {U V : Opens X} (h : V ≤ U) :
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The closure of the chart image of a relatively compact open set lies in the chart image of its
 containing open set. -/
-lemma closure_chartImage_subset (p : X) {U V : Opens X}
+public lemma closure_chartImage_subset (p : X) {U V : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (hVU : V ≤ U)
     (hVcpt : IsCompact (closure (V : Set X)))
     (hclV : closure (V : Set X) ⊆ (U : Set X)) :
@@ -790,7 +812,7 @@ lemma closure_chartImage_subset (p : X) {U V : Opens X}
   exact Set.image_mono hclV
 
 omit [T2Space X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma isCompact_closure_chartImage (p : X) {U V : Opens X}
+public lemma isCompact_closure_chartImage (p : X) {U V : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (hVU : V ≤ U)
     (hVcpt : IsCompact (closure (V : Set X)))
     (hclV : closure (V : Set X) ⊆ (U : Set X)) :
@@ -806,7 +828,7 @@ lemma isCompact_closure_chartImage (p : X) {U V : Opens X}
 
 omit [T2Space X] in
 /-- Chart reading commutes with restriction to a smaller open subset. -/
-lemma toPlanar_restrict (p : X) {U V : Opens X}
+public lemma toPlanar_restrict (p : X) {U V : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (hVU : V ≤ U)
     (f : BddHolo U) :
     toPlanar p ((opens_le_to_set hVU).trans hU) (BddHolo.restrict (X := X) hVU f) =
@@ -833,7 +855,7 @@ omit [T2Space X] in
 `closure V` is compact, and `U` is contained in a chart source, then restriction
 `BddHolo U →L[ℂ] BddHolo V` is a compact operator (Montel's theorem transported through the
 chart isometry). -/
-theorem restrictCLM_isCompactOperator (p : X) {U V : Opens X}
+public theorem restrictCLM_isCompactOperator (p : X) {U V : Opens X}
     (hU : (U : Set X) ⊆ (extChartAt 𝓘(ℂ) p).source) (hVU : V ≤ U)
     (hVcpt : IsCompact (closure (V : Set X)))
     (hclV : closure (V : Set X) ⊆ (U : Set X)) :

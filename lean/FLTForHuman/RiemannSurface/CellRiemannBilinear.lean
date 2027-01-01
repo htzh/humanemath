@@ -8,11 +8,34 @@ radial Green identity of `RadialLoop.lean` and the primitive/jump bookkeeping of
 -/
 module
 
-public import FLTForHuman.RiemannSurface.CellHermitianPairing
 public import FLTForHuman.AlgebraicCurve.AbelJacobi.ReciprocityRaw
-public import Mathlib.MeasureTheory.Measure.OpenPos
+public import FLTForHuman.AlgebraicCurve.CellDissection.ArcValues
+public import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import FLTForHuman.RiemannSurface.CellHermitianPairing
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.CellDissection.Crossing
+import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+import FLTForHuman.AlgebraicCurve.CellDissection.RadialLoop
+import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -91,7 +114,7 @@ variable
 
 include hfg hF in
 /-- The per-cell polar Green identity for the conjugate pairing. -/
-theorem cell_area_eq_boundary_conj
+public theorem cell_area_eq_boundary_conj
     (C : Cell F) (θ₁ η : Ω[F⁄ℂ])
     (hθ₁ : θ₁ ∈ regularDifferentials ℂ F)
     (hη : η ∈ regularDifferentials ℂ F)
@@ -362,7 +385,7 @@ variable
 include hfg hF in
 /-- For a basis family with normalized primitives and jump table, the complex conjugate of
 the jumps unfolds the cell pairing into the edge integrals. -/
-theorem two_mul_I_mul_cellPair_eq_sum_edgeInt_mul_conj_jump
+public theorem two_mul_I_mul_cellPair_eq_sum_edgeInt_mul_conj_jump
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F)
     (V : 𝒟.ιC → Set ℂ) (Ψ : Fin n → 𝒟.ιC → ℂ → ℂ) (J : 𝒟.ιE → Fin n → ℂ)
@@ -566,7 +589,7 @@ private lemma intervalIntegrable_bdryIntegrand (C : Cell F)
 
 include hfg hF in
 /-- Additivity of the edge integral in the differential slot. -/
-theorem edgeInt_add (𝒟 : CellDissection F)
+public theorem edgeInt_add (𝒟 : CellDissection F)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) (e : 𝒟.ιE) :
     edgeInt 𝒟 (((θ₁ + θ₂ : ↥(regularDifferentials ℂ F)) : Ω[F⁄ℂ])) e =
       edgeInt 𝒟 (θ₁ : Ω[F⁄ℂ]) e + edgeInt 𝒟 (θ₂ : Ω[F⁄ℂ]) e := by
@@ -585,7 +608,7 @@ theorem edgeInt_add (𝒟 : CellDissection F)
 
 omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
 /-- Homogeneity of the edge integral in the differential slot. -/
-theorem edgeInt_smul (𝒟 : CellDissection F) (c : ℂ)
+public theorem edgeInt_smul (𝒟 : CellDissection F) (c : ℂ)
     (θ : ↥(regularDifferentials ℂ F)) (e : 𝒟.ιE) :
     edgeInt 𝒟 (((c • θ : ↥(regularDifferentials ℂ F)) : Ω[F⁄ℂ])) e =
       c * edgeInt 𝒟 (θ : Ω[F⁄ℂ]) e := by
@@ -617,18 +640,19 @@ private lemma per_edgeInt_smul (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.
   ring
 
 /-- The period functional on regular differentials associated to a cotree flow. -/
-noncomputable def period (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
+@[expose]
+public noncomputable def period (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     (θ : ↥(regularDifferentials ℂ F)) (j : 𝒟.ιE) : ℂ :=
   per Z (fun e => edgeInt 𝒟 (θ : Ω[F⁄ℂ]) e) j
 
 include hfg hF in
-lemma period_add (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
+public lemma period_add (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) (j : 𝒟.ιE) :
     period 𝒟 Z (θ₁ + θ₂) j = period 𝒟 Z θ₁ j + period 𝒟 Z θ₂ j := by
   simpa only [period, Submodule.coe_add] using per_edgeInt_add hfg hF 𝒟 Z θ₁ θ₂ j
 
 omit hfg hF [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-lemma period_smul (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ) (c : ℂ)
+public lemma period_smul (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ) (c : ℂ)
     (θ : ↥(regularDifferentials ℂ F)) (j : 𝒟.ιE) :
     period 𝒟 Z (c • θ) j = c * period 𝒟 Z θ j := by
   simpa only [period, Submodule.coe_smul] using per_edgeInt_smul 𝒟 Z c θ j
@@ -802,13 +826,13 @@ private lemma cellPair_sum_right {n : ℕ}
 
 include hfg hF in
 omit hfg hF [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-lemma period_zero (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
+public lemma period_zero (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     (j : 𝒟.ιE) : period 𝒟 Z 0 j = 0 := by
   have h := period_smul 𝒟 Z (0 : ℂ) (0 : ↥(regularDifferentials ℂ F)) j
   simpa using h
 
 include hfg hF in
-lemma period_sum {n : ℕ}
+public lemma period_sum {n : ℕ}
     (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F) (Z : 𝒟.ιE → 𝒟.ιE → ℤ)
     (s : Finset (Fin n)) (f : Fin n → ℂ) (j : 𝒟.ιE) :
@@ -825,7 +849,7 @@ lemma period_sum {n : ℕ}
 
 include hfg hF in
 /-- The conjugate Riemann bilinear identity for arbitrary regular differentials. -/
-theorem two_mul_I_mul_cellPair_eq_bilinear
+public theorem two_mul_I_mul_cellPair_eq_bilinear
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F) (hvert : Function.Injective 𝒟.vert)
     (V : 𝒟.ιC → Set ℂ) (Ψ : Fin n → 𝒟.ιC → ℂ → ℂ) (J : 𝒟.ιE → Fin n → ℂ)
@@ -925,7 +949,7 @@ theorem two_mul_I_mul_cellPair_eq_bilinear
 
 include hfg hF in
 /-- The conjugate Riemann bilinear identity in the `cellPair_eq_frame_pairing` form. -/
-theorem cellPair_eq_frame_pairing
+public theorem cellPair_eq_frame_pairing
     {n : ℕ} (b : Module.Basis (Fin n) ℂ ↥(regularDifferentials ℂ F))
     (𝒟 : CellDissection F) (hvert : Function.Injective 𝒟.vert)
     (V : 𝒟.ιC → Set ℂ) (Ψ : Fin n → 𝒟.ιC → ℂ → ℂ) (J : 𝒟.ιE → Fin n → ℂ)

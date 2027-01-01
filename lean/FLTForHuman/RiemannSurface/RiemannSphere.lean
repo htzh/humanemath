@@ -1,12 +1,9 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Geometry.Manifold.IsManifold.Basic
-public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
-public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Complex-manifold atlas on `OnePoint ℂ`
@@ -15,7 +12,7 @@ Endows `OnePoint ℂ` (the Riemann sphere `ℂ ∪ {∞}`) with its standard two
 `ChartedSpace ℂ (OnePoint ℂ)` and `IsManifold 𝓘(ℂ) ω (OnePoint ℂ)` instances.
 -/
 
-@[expose] public section
+section
 
 noncomputable section
 
@@ -25,23 +22,24 @@ open scoped Topology Manifold ContDiff
 open Filter Topology Bornology Set
 
 /-- Inversion involution on `OnePoint ℂ`: swaps `∞ ↔ (0 : ℂ)` and sends `z ↦ z⁻¹` for `z ≠ 0`. -/
-def invFun (x : OnePoint ℂ) : OnePoint ℂ :=
+@[expose]
+public def invFun (x : OnePoint ℂ) : OnePoint ℂ :=
   OnePoint.elim x ((0 : ℂ) : OnePoint ℂ)
     (fun z => if z = 0 then OnePoint.infty else ((z⁻¹ : ℂ) : OnePoint ℂ))
 
-@[simp] theorem invFun_infty : invFun OnePoint.infty = ((0 : ℂ) : OnePoint ℂ) := rfl
+@[simp] public theorem invFun_infty : invFun OnePoint.infty = ((0 : ℂ) : OnePoint ℂ) := rfl
 
-@[simp] theorem invFun_coe (z : ℂ) :
+@[simp] public theorem invFun_coe (z : ℂ) :
     invFun (z : OnePoint ℂ) = if z = 0 then OnePoint.infty else ((z⁻¹ : ℂ) : OnePoint ℂ) := rfl
 
-@[simp] theorem invFun_zero : invFun ((0 : ℂ) : OnePoint ℂ) = OnePoint.infty := by
+@[simp] public theorem invFun_zero : invFun ((0 : ℂ) : OnePoint ℂ) = OnePoint.infty := by
   simp
 
-@[simp] theorem invFun_coe_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
+@[simp] public theorem invFun_coe_of_ne_zero {z : ℂ} (hz : z ≠ 0) :
     invFun (z : OnePoint ℂ) = ((z⁻¹ : ℂ) : OnePoint ℂ) := by
   simp [hz]
 
-theorem invFun_involutive : Function.Involutive invFun := by
+public theorem invFun_involutive : Function.Involutive invFun := by
   intro x
   cases x using OnePoint.rec with
   | infty => simp
@@ -55,7 +53,7 @@ private theorem coclosedCompact_complex_eq_cobounded :
     Filter.coclosedCompact ℂ = Bornology.cobounded ℂ := by
   rw [Filter.coclosedCompact_eq_cocompact, Metric.cobounded_eq_cocompact]
 
-theorem continuous_invFun : Continuous invFun := by
+public theorem continuous_invFun : Continuous invFun := by
   rw [OnePoint.continuous_iff]
   constructor
   · -- At `∞`, inversion tends to `0`; along `coclosedCompact` this is `z ↦ z⁻¹ → 0`.
@@ -104,21 +102,23 @@ theorem continuous_invFun : Continuous invFun := by
       simp [invFun_coe, hz]
 
 /-- Inversion homeomorphism `OnePoint ℂ ≃ₜ OnePoint ℂ`. -/
-def invHomeo : OnePoint ℂ ≃ₜ OnePoint ℂ where
+@[expose]
+public def invHomeo : OnePoint ℂ ≃ₜ OnePoint ℂ where
   toEquiv := invFun_involutive.toPerm
   continuous_toFun := continuous_invFun
   continuous_invFun := by
     simpa [Function.Involutive.toPerm_symm] using continuous_invFun
 
-@[simp] theorem invHomeo_apply (x : OnePoint ℂ) : invHomeo x = invFun x := rfl
+@[simp] public theorem invHomeo_apply (x : OnePoint ℂ) : invHomeo x = invFun x := rfl
 
-@[simp] theorem invHomeo_symm_apply (x : OnePoint ℂ) : invHomeo.symm x = invFun x := by
+@[simp] public theorem invHomeo_symm_apply (x : OnePoint ℂ) : invHomeo.symm x = invFun x := by
   change invFun_involutive.toPerm.symm x = invFun x
   rw [Function.Involutive.toPerm_symm]
   rfl
 
 /-- Standard finite chart on `OnePoint ℂ \ {∞}`. -/
-def finiteChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
+@[expose]
+public def finiteChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
   toFun x := OnePoint.elim x 0 id
   invFun := OnePoint.some
   source := Set.range (OnePoint.some : ℂ → OnePoint ℂ)
@@ -137,7 +137,8 @@ def finiteChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
   continuousOn_invFun := OnePoint.continuous_coe.continuousOn
 
 /-- Standard chart around `∞`: `∞ ↦ 0` and `z ↦ z⁻¹` for `z ≠ 0`. -/
-def inftyChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
+@[expose]
+public def inftyChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
   toFun x := OnePoint.elim x 0 (fun z => z⁻¹)
   invFun z := if z = 0 then OnePoint.infty else ((z⁻¹ : ℂ) : OnePoint ℂ)
   source := {x | x ≠ ((0 : ℂ) : OnePoint ℂ)}
@@ -190,43 +191,44 @@ def inftyChart : OpenPartialHomeomorph (OnePoint ℂ) ℂ where
       continuous_invFun.comp OnePoint.continuous_coe
     exact hcont.continuousOn
 
-@[simp] theorem finiteChart_coe (z : ℂ) : finiteChart (z : OnePoint ℂ) = z := rfl
+@[simp] public theorem finiteChart_coe (z : ℂ) : finiteChart (z : OnePoint ℂ) = z := rfl
 
-@[simp] theorem finiteChart_infty : finiteChart OnePoint.infty = 0 := rfl
+@[simp] public theorem finiteChart_infty : finiteChart OnePoint.infty = 0 := rfl
 
-@[simp] theorem finiteChart_symm (z : ℂ) : finiteChart.symm z = (z : OnePoint ℂ) := rfl
+@[simp] public theorem finiteChart_symm (z : ℂ) : finiteChart.symm z = (z : OnePoint ℂ) := rfl
 
-@[simp] theorem finiteChart_source :
+@[simp] public theorem finiteChart_source :
     finiteChart.source = Set.range (OnePoint.some : ℂ → OnePoint ℂ) := rfl
 
-@[simp] theorem finiteChart_target : finiteChart.target = Set.univ := rfl
+@[simp] public theorem finiteChart_target : finiteChart.target = Set.univ := rfl
 
-@[simp] theorem inftyChart_infty : inftyChart OnePoint.infty = 0 := rfl
+@[simp] public theorem inftyChart_infty : inftyChart OnePoint.infty = 0 := rfl
 
-@[simp] theorem inftyChart_coe (z : ℂ) : inftyChart (z : OnePoint ℂ) = z⁻¹ := rfl
+@[simp] public theorem inftyChart_coe (z : ℂ) : inftyChart (z : OnePoint ℂ) = z⁻¹ := rfl
 
-@[simp] theorem inftyChart_symm (z : ℂ) :
+@[simp] public theorem inftyChart_symm (z : ℂ) :
     inftyChart.symm z =
       if z = 0 then OnePoint.infty else ((z⁻¹ : ℂ) : OnePoint ℂ) := rfl
 
-@[simp] theorem inftyChart_coe_of_ne_zero {z : ℂ} (_hz : z ≠ 0) :
+@[simp] public theorem inftyChart_coe_of_ne_zero {z : ℂ} (_hz : z ≠ 0) :
     inftyChart (z : OnePoint ℂ) = z⁻¹ := by
   simp
 
-@[simp] theorem inftyChart_source :
+@[simp] public theorem inftyChart_source :
     inftyChart.source = {x : OnePoint ℂ | x ≠ ((0 : ℂ) : OnePoint ℂ)} := rfl
 
-@[simp] theorem inftyChart_target : inftyChart.target = Set.univ := rfl
+@[simp] public theorem inftyChart_target : inftyChart.target = Set.univ := rfl
 
-theorem mem_inftyChart_source_iff (x : OnePoint ℂ) :
+public theorem mem_inftyChart_source_iff (x : OnePoint ℂ) :
     x ∈ inftyChart.source ↔ x ≠ ((0 : ℂ) : OnePoint ℂ) := by
   simp
 
 /-- The chosen chart at a point of `OnePoint ℂ`. -/
-def onePointChartAt (x : OnePoint ℂ) : OpenPartialHomeomorph (OnePoint ℂ) ℂ :=
+@[expose]
+public def onePointChartAt (x : OnePoint ℂ) : OpenPartialHomeomorph (OnePoint ℂ) ℂ :=
   OnePoint.elim x inftyChart (fun _ => finiteChart)
 
-instance instChartedSpaceOnePointComplex : ChartedSpace ℂ (OnePoint ℂ) where
+public instance instChartedSpaceOnePointComplex : ChartedSpace ℂ (OnePoint ℂ) where
   atlas := {finiteChart, inftyChart}
   chartAt := onePointChartAt
   mem_chart_source := by
@@ -240,20 +242,20 @@ instance instChartedSpaceOnePointComplex : ChartedSpace ℂ (OnePoint ℂ) where
     | infty => simp [onePointChartAt]
     | coe z => simp [onePointChartAt]
 
-@[simp] theorem chartAt_coe (z : ℂ) : chartAt ℂ (z : OnePoint ℂ) = finiteChart := by
+@[simp] public theorem chartAt_coe (z : ℂ) : chartAt ℂ (z : OnePoint ℂ) = finiteChart := by
   change onePointChartAt (z : OnePoint ℂ) = finiteChart
   simp [onePointChartAt]
 
-@[simp] theorem chartAt_infty :
+@[simp] public theorem chartAt_infty :
     chartAt ℂ (OnePoint.infty : OnePoint ℂ) = inftyChart := by
   change onePointChartAt (OnePoint.infty : OnePoint ℂ) = inftyChart
   simp [onePointChartAt]
 
-@[simp] theorem extChartAt_coe (z : ℂ) :
+@[simp] public theorem extChartAt_coe (z : ℂ) :
     extChartAt 𝓘(ℂ) (z : OnePoint ℂ) = finiteChart.extend 𝓘(ℂ) := by
   rw [extChartAt, chartAt_coe]
 
-@[simp] theorem extChartAt_infty :
+@[simp] public theorem extChartAt_infty :
     extChartAt 𝓘(ℂ) (OnePoint.infty : OnePoint ℂ) = inftyChart.extend 𝓘(ℂ) := by
   rw [extChartAt, chartAt_infty]
 
@@ -298,7 +300,7 @@ private theorem contDiffOn_I_comp {f : ℂ → ℂ} {s : Set ℂ}
   simpa only [modelWithCornersSelf_coe, modelWithCornersSelf_coe_symm, Function.comp_id,
     Function.id_comp, Set.preimage_id, Set.range_id, Set.inter_univ] using hf
 
-instance instIsManifoldOnePointComplex : IsManifold 𝓘(ℂ) ω (OnePoint ℂ) := by
+public instance instIsManifoldOnePointComplex : IsManifold 𝓘(ℂ) ω (OnePoint ℂ) := by
   refine isManifold_of_contDiffOn 𝓘(ℂ) ω (OnePoint ℂ) ?_
   intro e e' he he'
   change e ∈ ({finiteChart, inftyChart} : Set (OpenPartialHomeomorph (OnePoint ℂ) ℂ)) at he

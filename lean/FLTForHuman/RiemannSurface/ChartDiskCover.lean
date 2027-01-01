@@ -37,12 +37,11 @@ the extra room for later analytic extension/cutoff arguments.  The outer cover i
 module
 
 public import FLTForHuman.RiemannSurface.Sheaves
-public import Mathlib.Topology.Separation.Hausdorff
-public import Mathlib.Topology.MetricSpace.Thickening
-public import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+import Mathlib.Analysis.Normed.Module.Ball.Pointwise
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -62,40 +61,42 @@ variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X]
 /-- The coordinate disk of radius `r` about `x`, described in the canonical chart
 `extChartAt 𝓘(ℂ) x`: the chart source intersected with the preimage of the coordinate ball
 centred at the chart coordinate of `x`. -/
-noncomputable def chartDisk (x : X) (r : ℝ) : Set X :=
+@[expose]
+public noncomputable def chartDisk (x : X) (r : ℝ) : Set X :=
   (extChartAt 𝓘(ℂ) x).source ∩
     (extChartAt 𝓘(ℂ) x) ⁻¹' Metric.ball (extChartAt 𝓘(ℂ) x x) r
 
 /-- A coordinate disk is open: it is the intersection of the (open) chart source with the
 preimage of an open ball under the continuous-on-source chart. -/
-lemma isOpen_chartDisk (x : X) (r : ℝ) : IsOpen (chartDisk x r) := by
+public lemma isOpen_chartDisk (x : X) (r : ℝ) : IsOpen (chartDisk x r) := by
   unfold chartDisk
   exact (continuousOn_extChartAt x).isOpen_inter_preimage
     (isOpen_extChartAt_source x) Metric.isOpen_ball
 
 /-- A coordinate disk as an open set of `X`. -/
-noncomputable def chartDiskOpen (x : X) (r : ℝ) : Opens X :=
+@[expose]
+public noncomputable def chartDiskOpen (x : X) (r : ℝ) : Opens X :=
   ⟨chartDisk x r, isOpen_chartDisk x r⟩
 
-@[simp] lemma coe_chartDiskOpen (x : X) (r : ℝ) :
+@[simp] public lemma coe_chartDiskOpen (x : X) (r : ℝ) :
     ((chartDiskOpen x r : Opens X) : Set X) = chartDisk x r := rfl
 
-lemma mem_chartDisk_iff {x y : X} {r : ℝ} :
+public lemma mem_chartDisk_iff {x y : X} {r : ℝ} :
     y ∈ chartDisk x r ↔
       y ∈ (extChartAt 𝓘(ℂ) x).source ∧
         (extChartAt 𝓘(ℂ) x) y ∈ Metric.ball (extChartAt 𝓘(ℂ) x x) r :=
   Iff.rfl
 
-lemma center_mem_chartDisk {x : X} {r : ℝ} (hr : 0 < r) : x ∈ chartDisk x r :=
+public lemma center_mem_chartDisk {x : X} {r : ℝ} (hr : 0 < r) : x ∈ chartDisk x r :=
   ⟨mem_extChartAt_source x, by
     simp only [Set.mem_preimage]
     exact Metric.mem_ball_self hr⟩
 
-lemma chartDisk_subset_source (x : X) (r : ℝ) :
+public lemma chartDisk_subset_source (x : X) (r : ℝ) :
     chartDisk x r ⊆ (extChartAt 𝓘(ℂ) x).source :=
   Set.inter_subset_left
 
-lemma chartDisk_mono {x : X} {r R : ℝ} (hrR : r ≤ R) :
+public lemma chartDisk_mono {x : X} {r R : ℝ} (hrR : r ≤ R) :
     chartDisk x r ⊆ chartDisk x R := by
   rintro y ⟨hysrc, hyball⟩
   exact ⟨hysrc, Metric.ball_subset_ball hrR hyball⟩
@@ -116,7 +117,7 @@ open ball of radius `ρ` lies in `V`.
 This is the direct adaptation of Kirov's `exists_radius_disk_subset` to `𝓘(ℂ)`.  The proof
 uses continuity of the inverse chart at `c = e_x x` (which maps to `x ∈ V`) together with
 openness of the chart target. -/
-theorem exists_radius_disk_subset (x : X) (V : Set X) (hVopen : IsOpen V) (hxV : x ∈ V) :
+public theorem exists_radius_disk_subset (x : X) (V : Set X) (hVopen : IsOpen V) (hxV : x ∈ V) :
     ∃ ρ > 0,
       Metric.closedBall (extChartAt 𝓘(ℂ) x x) ρ ⊆ (extChartAt 𝓘(ℂ) x).target ∧
       chartDisk x ρ ⊆ V := by
@@ -143,7 +144,7 @@ theorem exists_radius_disk_subset (x : X) (V : Set X) (hVopen : IsOpen V) (hxV :
 target.  This is Kirov's `exists_bumpOuterRadius`: the closed ball of radius `r` is compact
 inside the open chart target, so an open `δ`-thickening of it (equivalently a slightly larger
 closed ball) still lies in the target. -/
-theorem exists_outerRadius_closedBall_subset_target (x : X) {r : ℝ}
+public theorem exists_outerRadius_closedBall_subset_target (x : X) {r : ℝ}
     (hr : 0 < r)
     (hclosed : Metric.closedBall (extChartAt 𝓘(ℂ) x x) r ⊆ (extChartAt 𝓘(ℂ) x).target) :
     ∃ R, r < R ∧
@@ -169,7 +170,7 @@ existing `FiniteCover`/`SixTerm` API applies through `toFiniteCover` and `U i`.
 
 The structure itself assumes no separation, compactness, or connectedness.  Existence theorems
 below require `[T2Space X] [CompactSpace X]` (and the charted/manifold structure). -/
-structure ChartDiskCover (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
+public structure ChartDiskCover (X : Type) [TopologicalSpace X] [ChartedSpace ℂ X]
     [IsManifold 𝓘(ℂ) ω X] where
   /-- The underlying outer finite cover. -/
   toFiniteCover : FiniteCover X
@@ -202,49 +203,50 @@ variable {X : Type} [TopologicalSpace X] [ChartedSpace ℂ X]
   [IsManifold 𝓘(ℂ) ω X]
 
 /-- The number of charts, an abbreviation for the underlying `FiniteCover` index size. -/
-abbrev n (𝒟 : ChartDiskCover X) : ℕ := 𝒟.toFiniteCover.n
+public abbrev n (𝒟 : ChartDiskCover X) : ℕ := 𝒟.toFiniteCover.n
 
 /-- The outer cover set, an abbreviation for `𝒟.toFiniteCover.U`. -/
-abbrev U (𝒟 : ChartDiskCover X) : Fin 𝒟.n → Opens X := 𝒟.toFiniteCover.U
+public abbrev U (𝒟 : ChartDiskCover X) : Fin 𝒟.n → Opens X := 𝒟.toFiniteCover.U
 
 /-- The outer cover sets cover `X`. -/
-theorem outer_covers (𝒟 : ChartDiskCover X) : (⨆ i, 𝒟.U i) = ⊤ :=
+public theorem outer_covers (𝒟 : ChartDiskCover X) : (⨆ i, 𝒟.U i) = ⊤ :=
   𝒟.toFiniteCover.covers
 
 /-- The **inner** disks packaged as a `FiniteCover`.  Per the design convention, this is
 the working finite cover for the analytic layers (`AnalyticOD`, `CechMontel`); the stored
 `toFiniteCover` of this first-pass structure is the outer cover, and `innerFiniteCover`
 exposes the shrunk cover `V_i` for those layers. -/
-def innerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X where
+@[expose]
+public def innerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X where
   n := 𝒟.n
   U := 𝒟.innerDisk
   covers := 𝒟.inner_covers
 
 /-- An explicit name for the outer cover stored in `toFiniteCover`. -/
-abbrev outerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X := 𝒟.toFiniteCover
+public abbrev outerFiniteCover (𝒟 : ChartDiskCover X) : FiniteCover X := 𝒟.toFiniteCover
 
-@[simp] lemma innerFiniteCover_n (𝒟 : ChartDiskCover X) :
+@[simp] public lemma innerFiniteCover_n (𝒟 : ChartDiskCover X) :
     𝒟.innerFiniteCover.n = 𝒟.n := rfl
 
-@[simp] lemma innerFiniteCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[simp] public lemma innerFiniteCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     𝒟.innerFiniteCover.U i = 𝒟.innerDisk i := rfl
 
-@[simp] lemma coe_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[simp] public lemma coe_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.U i : Opens X) : Set X) = chartDisk (𝒟.center i) (𝒟.outerRadius i) := by
   rw [show 𝒟.U i = 𝒟.toFiniteCover.U i from rfl, 𝒟.outerDisk_eq i]
   rfl
 
-@[simp] lemma coe_innerDisk (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[simp] public lemma coe_innerDisk (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.innerDisk i : Opens X) : Set X) =
       chartDisk (𝒟.center i) (𝒟.innerRadius i) := by
   rw [𝒟.innerDisk_eq i]
   rfl
 
-lemma outerRadius_pos (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : 0 < 𝒟.outerRadius i :=
+public lemma outerRadius_pos (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) : 0 < 𝒟.outerRadius i :=
   lt_trans (𝒟.innerRadius_pos i) (𝒟.innerRadius_lt_outerRadius i)
 
 /-- Membership in the outer disk, unfolded to the canonical chart description. -/
-lemma mem_U_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
+public lemma mem_U_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
     y ∈ (𝒟.U i : Set X) ↔
       y ∈ (extChartAt 𝓘(ℂ) (𝒟.center i)).source ∧
         (extChartAt 𝓘(ℂ) (𝒟.center i)) y ∈
@@ -253,7 +255,7 @@ lemma mem_U_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
   rfl
 
 /-- Membership in the inner disk, unfolded to the canonical chart description. -/
-lemma mem_innerDisk_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
+public lemma mem_innerDisk_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
     y ∈ (𝒟.innerDisk i : Set X) ↔
       y ∈ (extChartAt 𝓘(ℂ) (𝒟.center i)).source ∧
         (extChartAt 𝓘(ℂ) (𝒟.center i)) y ∈
@@ -261,35 +263,35 @@ lemma mem_innerDisk_iff {𝒟 : ChartDiskCover X} {i : Fin 𝒟.n} {y : X} :
   rw [coe_innerDisk]
   rfl
 
-lemma center_mem_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma center_mem_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     𝒟.center i ∈ (𝒟.U i : Set X) := by
   rw [coe_U]
   exact center_mem_chartDisk (𝒟.outerRadius_pos i)
 
-lemma center_mem_innerDisk (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma center_mem_innerDisk (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     𝒟.center i ∈ (𝒟.innerDisk i : Set X) := by
   rw [coe_innerDisk]
   exact center_mem_chartDisk (𝒟.innerRadius_pos i)
 
-lemma subset_chart_source (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma subset_chart_source (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.U i : Opens X) : Set X) ⊆ (extChartAt 𝓘(ℂ) (𝒟.center i)).source := by
   rw [coe_U]
   exact chartDisk_subset_source _ _
 
-lemma inner_subset_chart_source (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma inner_subset_chart_source (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.innerDisk i : Opens X) : Set X) ⊆ (extChartAt 𝓘(ℂ) (𝒟.center i)).source := by
   rw [coe_innerDisk]
   exact chartDisk_subset_source _ _
 
 /-- Inner disks are contained in the corresponding outer disks. -/
-lemma inner_subset_outer (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma inner_subset_outer (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     ((𝒟.innerDisk i : Opens X) : Set X) ⊆ ((𝒟.U i : Opens X) : Set X) := by
   rw [coe_innerDisk, coe_U]
   exact chartDisk_mono (le_of_lt (𝒟.innerRadius_lt_outerRadius i))
 
 /-- The closed inner ball also lies in the chart target (it is contained in the closed outer
 ball). -/
-lemma closedBall_inner_subset_target (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+public lemma closedBall_inner_subset_target (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     Metric.closedBall (extChartAt 𝓘(ℂ) (𝒟.center i) (𝒟.center i)) (𝒟.innerRadius i) ⊆
       (extChartAt 𝓘(ℂ) (𝒟.center i)).target := by
   refine (Metric.closedBall_subset_closedBall
@@ -297,7 +299,7 @@ lemma closedBall_inner_subset_target (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) 
     (𝒟.closedBall_outer_subset_target i)
 
 /-- A point of `X` lies in some inner disk. -/
-lemma exists_mem_innerDisk (𝒟 : ChartDiskCover X) (x : X) :
+public lemma exists_mem_innerDisk (𝒟 : ChartDiskCover X) (x : X) :
     ∃ i : Fin 𝒟.n, x ∈ (𝒟.innerDisk i : Set X) := by
   have hx : x ∈ ((⨆ i, (𝒟.innerDisk i : Opens X) : Opens X) : Set X) := by
     rw [𝒟.inner_covers]
@@ -307,7 +309,7 @@ lemma exists_mem_innerDisk (𝒟 : ChartDiskCover X) (x : X) :
   exact ⟨i, hi⟩
 
 /-- A point of `X` lies in some outer chart (the outer cover is a cover). -/
-lemma exists_mem_U (𝒟 : ChartDiskCover X) (x : X) :
+public lemma exists_mem_U (𝒟 : ChartDiskCover X) (x : X) :
     ∃ i : Fin 𝒟.n, x ∈ (𝒟.U i : Set X) := by
   have hx : x ∈ ((⨆ i, (𝒟.U i : Opens X) : Opens X) : Set X) := by
     rw [𝒟.outer_covers]
@@ -328,7 +330,7 @@ omit [T2Space X] [CompactSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- The per-point local data used in the compactness construction: for every `x` there is a
 positive inner radius whose closed coordinate ball lies in the chart target, and a strictly
 larger outer radius whose closed coordinate ball also lies in the chart target. -/
-theorem exists_local_radii (x : X) :
+public theorem exists_local_radii (x : X) :
     ∃ (ri ro : ℝ), 0 < ri ∧ ri < ro ∧
       Metric.closedBall (extChartAt 𝓘(ℂ) x x) ro ⊆ (extChartAt 𝓘(ℂ) x).target ∧
       chartDisk x ri ⊆ chartDisk x ro := by
@@ -344,7 +346,7 @@ point a small coordinate disk (inner radius) whose closed coordinate ball lies i
 target, enlarge slightly to an outer radius still with closed ball in the target, extract a
 finite subcover from the inner disks by compactness, and index it by `Fin n` through
 `Finset.equivFin`. -/
-theorem exists_chartDiskCover :
+public theorem exists_chartDiskCover :
     ∃ 𝒟 : ChartDiskCover X, (⨆ i, 𝒟.innerDisk i) = ⊤ := by
   -- Per-point radii (inner and outer).
   choose ri ro hripos hri_lt_ro hro_closed _
@@ -411,7 +413,7 @@ theorem exists_chartDiskCover :
 
 omit [T2Space X] in
 /-- Convenient nonempty-existence form. -/
-theorem nonempty_chartDiskCover : Nonempty (ChartDiskCover X) :=
+public theorem nonempty_chartDiskCover : Nonempty (ChartDiskCover X) :=
   let ⟨𝒟, _⟩ := exists_chartDiskCover (X := X)
   ⟨𝒟⟩
 
@@ -441,7 +443,7 @@ the finite subcover of the compact complement of the isolated inner disks.  For 
 isolated point, the shrinking lemma gives a radius `rS P` with the full disk in
 `allowed P`; we use `rS P` as the *outer* radius and `rS P / 2` as the *inner* radius.  For
 the complement points the same convention is used. -/
-theorem exists_isolating_of_allowed
+public theorem exists_isolating_of_allowed
     (S : Finset X) (allowed : X → Set X)
     (hallowed_open : ∀ x : X, IsOpen (allowed x))
     (hmem_allowed : ∀ x : X, x ∈ allowed x)
@@ -749,9 +751,9 @@ manifold, there is a chart-disk cover with an injection `idx : S → Fin 𝒟.n`
 
 The proof chooses pairwise disjoint open neighborhoods of the points of `S` using
 `Set.Finite.t2_separation`, puts the isolated chart disks inside them by the shrinking
-lemma, and covers the compact complement of the isolated inner disks by finitely many chart
+public lemma, and covers the compact complement of the isolated inner disks by finitely many chart
 disks avoiding `S`. -/
-theorem exists_isolating (S : Finset X) :
+public theorem exists_isolating (S : Finset X) :
     ∃ (𝒟 : ChartDiskCover X) (idx : S → Fin 𝒟.n),
       Function.Injective idx ∧
       (∀ P : S, 𝒟.center (idx P) = (P : X)) ∧
@@ -812,7 +814,7 @@ omit [T2Space X] [CompactSpace X] in
 for `P, Q : S`, membership `Q ∈ U (idx P)` is equivalent to `Q = P`.  This is the
 "at most one point of `S` per isolated chart" property used by the later principal-part
 sequence; the same holds for the inner disk by `inner_subset_outer`. -/
-theorem ChartDiskCover.isolated_outer_inter_S
+public theorem ChartDiskCover.isolated_outer_inter_S
     {𝒟 : ChartDiskCover X} {S : Finset X} {idx : S → Fin 𝒟.n}
     (hcenter : ∀ P : S, 𝒟.center (idx P) = (P : X))
     (hdisj : ∀ P Q : S, P ≠ Q →
@@ -843,7 +845,7 @@ Given a fixed finite cover `𝒰₀`, a finite set `S`, and prescribed open neig
 The construction intersects, for `P ∈ S`, the pairwise disjoint T2 neighborhoods with
 `W P` and with a member of `𝒰₀` containing `P`; for points outside `S`, it uses a member of
 `𝒰₀` containing the point intersected with the complement of `S`. -/
-theorem exists_isolatingWithin
+public theorem exists_isolatingWithin
     (𝒰₀ : FiniteCover X) (S : Finset X)
     (W : X → Set X)
     (hWopen : ∀ P : S, IsOpen (W (P : X)))
@@ -972,7 +974,7 @@ theorem exists_isolatingWithin
   exact ⟨𝒟, idx, ref, hidx, hcenter, href, hwithin, hUdisj, hVdisj, hnonimage, hinner⟩
 
 /-- The refinement variant for a fixed `ChartDiskCover`. -/
-theorem exists_isolatingWithin_chartDiskCover
+public theorem exists_isolatingWithin_chartDiskCover
     (𝒰₀ : ChartDiskCover X) (S : Finset X)
     (W : X → Set X)
     (hWopen : ∀ P : S, IsOpen (W (P : X)))

@@ -15,13 +15,40 @@ cell; no fundamental-domain or uniformization input is used.
 -/
 module
 
-public import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
-public import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
-public import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
-public import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
-public import Mathlib.MeasureTheory.Measure.OpenPos
+public import FLTForHuman.AlgebraicCurve.Defs.CellDissection
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.RegularDifferentials
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
+public import Mathlib.RingTheory.Algebraic.Defs
+public import Mathlib.RingTheory.Kaehler.Basic
+import FLTForHuman.AlgebraicCurve.AbelJacobi.ChartReading
+import FLTForHuman.AlgebraicCurve.AbelJacobi.CorrespondenceBall
+import FLTForHuman.AlgebraicCurve.AbelJacobi.PrimitiveAlong
+import FLTForHuman.AlgebraicCurve.AbelJacobi.Reciprocity
+import FLTForHuman.AlgebraicCurve.Canonical.DCoordGenerates
+import FLTForHuman.AlgebraicCurve.Canonical.HasCanonicalDivisor
+import FLTForHuman.AlgebraicCurve.CellDissection.LocalCalculus
+import FLTForHuman.AlgebraicCurve.CellDissection.PeriodsResidues
+import FLTForHuman.AlgebraicCurve.CellDissection.Prelude
+import FLTForHuman.AlgebraicCurve.Defs.CanonicalDivisor
+import FLTForHuman.AlgebraicCurve.Defs.ComplexLineIntegral
+import FLTForHuman.AlgebraicCurve.Defs.Divisor
+import FLTForHuman.AlgebraicCurve.Defs.PlaceCalculus
+import FLTForHuman.AlgebraicCurve.Defs.PushPull
+import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+import FLTForHuman.AlgebraicCurve.RegularProlongationResidueIntegralClosure
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.Valuation.ValuationSubring
+import Mathlib.Tactic.Basify
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -54,7 +81,7 @@ private lemma ordDifferential_nonneg_of_mem_regular
   rw [hcoeff]
   exact v.ord_nonneg_of_mem hf
 
-lemma coeffIn_add_of_mem
+public lemma coeffIn_add_of_mem
     (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     {θ₁ θ₂ : Ω[F⁄ℂ]}
     (hθ₁ : θ₁ ∈ regularDifferentials ℂ F)
@@ -86,7 +113,7 @@ lemma coeffIn_add_of_mem
   rw [Place.evalAt_add Q (Place.isRational_of_isCurveOver Q) hmem₁ hmem₂]
   ring
 
-lemma coeffIn_smul_of_mem
+public lemma coeffIn_smul_of_mem
     (ζ : OpenPartialHomeomorph (Place ℂ F) ℂ)
     (c : ℂ) {θ : Ω[F⁄ℂ]}
     (hθ : θ ∈ regularDifferentials ℂ F)
@@ -116,7 +143,7 @@ lemma coeffIn_smul_of_mem
   rw [hmul]
   ring
 
-lemma continuousOn_coeffIn_of_mem
+public lemma continuousOn_coeffIn_of_mem
     (hfg : ∃ x : F, Transcendental ℂ x ∧
       FiniteDimensional (IntermediateField.adjoin ℂ ({x} : Set F)) F)
     (hF : ∀ f : F, f ≠ 0 → ∀ v : Place ℂ F,
@@ -142,7 +169,8 @@ variable {F : Type*} [Field F] [Algebra ℂ F]
   [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
 
 /-- The cell-sum Hermitian pairing on regular differentials. -/
-noncomputable def cellPair (𝒟 : CellDissection F)
+@[expose]
+public noncomputable def cellPair (𝒟 : CellDissection F)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) : ℂ :=
   ∑ C : 𝒟.ιC, ∫ z in (𝒟.cell C).R.K,
     coeffIn (𝒟.cell C).ζ (θ₁ : Ω[F⁄ℂ]) z *
@@ -187,7 +215,7 @@ private lemma integrableOn_cell_mul_conj
     (CellPeriods.isCompact_K (𝒟.cell C).R)
 
 include hfg hF in
-theorem cellPair_add_left (𝒟 : CellDissection F)
+public theorem cellPair_add_left (𝒟 : CellDissection F)
     (θ₁ θ₁' θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 (θ₁ + θ₁') θ₂ = cellPair 𝒟 θ₁ θ₂ + cellPair 𝒟 θ₁' θ₂ := by
   simp only [cellPair]
@@ -218,7 +246,7 @@ theorem cellPair_add_left (𝒟 : CellDissection F)
   exact integral_add hi₁ hi₂
 
 omit [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem cellPair_smul_left (𝒟 : CellDissection F)
+public theorem cellPair_smul_left (𝒟 : CellDissection F)
     (c : ℂ) (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 (c • θ₁) θ₂ = c * cellPair 𝒟 θ₁ θ₂ := by
   simp only [cellPair]
@@ -242,7 +270,7 @@ theorem cellPair_smul_left (𝒟 : CellDissection F)
   exact integral_const_mul c _
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem cellPair_conj_symm (𝒟 : CellDissection F)
+public theorem cellPair_conj_symm (𝒟 : CellDissection F)
     (θ₁ θ₂ : ↥(regularDifferentials ℂ F)) :
     cellPair 𝒟 θ₂ θ₁ = conj (cellPair 𝒟 θ₁ θ₂) := by
   simp only [cellPair, map_sum]
@@ -292,7 +320,7 @@ private lemma cellPair_self_eq
   exact integral_ofReal
 
 omit [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F] [T2Space (Place ℂ F)] [IsManifold 𝓘(ℂ, ℂ) ω (Place ℂ F)] in
-theorem cellPair_self_nonneg
+public theorem cellPair_self_nonneg
     (𝒟 : CellDissection F) (θ : ↥(regularDifferentials ℂ F)) :
     0 ≤ (cellPair 𝒟 θ θ).re ∧ (cellPair 𝒟 θ θ).im = 0 := by
   rw [cellPair_self_eq 𝒟 θ]
@@ -433,7 +461,7 @@ private lemma eq_zero_of_readDifferential_center_zero
   exact (Set.finite_univ_iff.1 hfin).not_infinite hinf
 
 include hfg hF in
-theorem eq_zero_of_cellPair_self_eq_zero
+public theorem eq_zero_of_cellPair_self_eq_zero
     (𝒟 : CellDissection F) (θ : ↥(regularDifferentials ℂ F))
     (hzero : cellPair 𝒟 θ θ = 0) : θ = 0 := by
   classical

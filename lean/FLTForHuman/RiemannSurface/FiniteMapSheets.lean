@@ -15,16 +15,35 @@ finite branch-value sets, a disk in `ℂ` carries sheets for both curves, and
 module
 
 public import FLTForHuman.AlgebraicCurve.CellDissection.ScaleData
-public import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
-public import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
-public import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
-public import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
-public import FLTForHuman.Topology.Covering.Sheet
-public import Mathlib.Analysis.Normed.Module.Connected
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.MeasureTheory.Covering.Besicovitch
+public import FLTForHuman.AlgebraicCurve.Defs.Correspondence
+public import FLTForHuman.AlgebraicCurve.Defs.IsCurveOver
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Meromorphic.Order
+public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
+public import Mathlib.RingTheory.Valuation.ValuationSubring
+import FLTForHuman.AlgebraicCurve.Defs.Divisor
+import FLTForHuman.AlgebraicCurve.Defs.RestrictAlongAPI
+import FLTForHuman.AlgebraicCurve.IsCurveOver.BaseChangeCorrespondence
+import FLTForHuman.AlgebraicCurve.IsCurveOver.ConstantFieldDescent
+import FLTForHuman.AlgebraicCurve.Place.ChartAnalytic
+import FLTForHuman.AlgebraicCurve.Place.CoveringMap
+import FLTForHuman.AlgebraicCurve.Place.FiberDegree
+import FLTForHuman.AlgebraicCurve.Place.OrdCalculus
+import FLTForHuman.AlgebraicCurve.Place.RestrictAlongContinuity
+import FLTForHuman.AlgebraicCurve.ResidueTheorem.KFamily
+import FLTForHuman.Topology.Covering.Sheet
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Henselian
+import Mathlib.Tactic.Polynomial.Basic
+import Mathlib.Tactic.ReduceModChar
+import Mathlib.Topology.Covering.Basic
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -81,7 +100,7 @@ private lemma exists_sheetFam_on_ball
 
 /-! ## Unramified points over a covering value -/
 
-lemma ord_sub_eq_one_of_ncard
+public lemma ord_sub_eq_one_of_ncard
     {F : Type} [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
     [TopologicalSpace (Place ℂ F)] [ChartedSpace ℂ (Place ℂ F)]
     {x : F} (hx : Transcendental ℂ x)
@@ -173,7 +192,7 @@ lemma ord_sub_eq_one_of_ncard
 set, a ball in the coordinate plane carries `n` sheets for `x` on `F` and `m` sheets for
 `φ x` on `F'`, and `Place.restrictAlong φ` maps each `F'`-sheet biholomorphically onto
 an `F`-sheet, with `finrankAlong ℂ φ` sheets above every base sheet. -/
-theorem exists_local_sheet_trivialization
+public theorem exists_local_sheet_trivialization
     {F F' : Type}
     [Field F] [Algebra ℂ F] [IsCurveOver ℂ F] [Algebra.EssFiniteType ℂ F]
     [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F'] [Algebra.EssFiniteType ℂ F']
@@ -547,7 +566,7 @@ open scoped Classical in
 /-- **Fibre-sheet bijection for a matched sheet family.**  Over a base sheet `ζ i` and a
 point `z` in the common disk, the fibre of `Place.restrictAlong φ` over `(ζ i)⁻¹ z` is
 exactly the finite set of matched upper sheets `{j // rel j = i}` evaluated at `z`. -/
-theorem sheet_fiberAlong_eq_image
+public theorem sheet_fiberAlong_eq_image
     {F F' : Type}
     [Field F] [Algebra ℂ F] [IsCurveOver ℂ F]
     [Field F'] [Algebra ℂ F'] [IsCurveOver ℂ F']

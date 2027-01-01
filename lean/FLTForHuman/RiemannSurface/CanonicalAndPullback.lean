@@ -1,9 +1,19 @@
 module
 
-public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.ChartDiskCover
 public import FLTForHuman.RiemannSurface.HoloOneForm
+public import FLTForHuman.RiemannSurface.LineBundleGeometry
+public import FLTForHuman.RiemannSurface.LineBundles
+public import FLTForHuman.RiemannSurface.Sheaves
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Geometry.Manifold.MFDeriv.Basic
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+import Mathlib.Tactic.Basify
+import Mathlib.Tactic.ENatToNat
+import Mathlib.Tactic.ReduceModChar
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -23,7 +33,8 @@ variable {X Y : Type}
   [TopologicalSpace Y] [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ) ω Y]
 
 /-- Pullback of a finite open cover along a continuous map `φ : Y → X`. -/
-noncomputable def pullbackCover (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) :
+@[expose]
+public noncomputable def pullbackCover (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) :
     FiniteCover Y where
   n := 𝒰.n
   U i := ⟨φ ⁻¹' (𝒰.U i : Set X), hφ.isOpen_preimage _ (𝒰.U i).isOpen⟩
@@ -36,16 +47,17 @@ noncomputable def pullbackCover (φ : Y → X) (hφ : Continuous φ) (𝒰 : Fin
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ, ℂ) ω Y] in
 @[simp]
-lemma pullbackCover_n (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) :
+public lemma pullbackCover_n (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) :
     (pullbackCover φ hφ 𝒰).n = 𝒰.n := rfl
 
 omit [ChartedSpace ℂ X] [IsManifold 𝓘(ℂ, ℂ) ω X] [ChartedSpace ℂ Y] [IsManifold 𝓘(ℂ, ℂ) ω Y] in
 @[simp]
-lemma pullbackCover_U (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) (i : Fin 𝒰.n) :
+public lemma pullbackCover_U (φ : Y → X) (hφ : Continuous φ) (𝒰 : FiniteCover X) (i : Fin 𝒰.n) :
     ((pullbackCover φ hφ 𝒰).U i : Set Y) = φ ⁻¹' (𝒰.U i : Set X) := rfl
 
 /-- Pullback of a holomorphic function `f ∈ O_X(U)` along a holomorphic map `φ : Y → X`. -/
-noncomputable def holoPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+@[expose]
+public noncomputable def holoPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (f : Holo (X := X) U) :
     Holo (X := Y) ⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩ :=
   let U' : Opens Y := ⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩
@@ -67,13 +79,14 @@ noncomputable def holoPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) �
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω Y] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
-lemma holoPullback_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+public lemma holoPullback_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (f : Holo (X := X) U)
     (y : (⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩ : Opens Y)) :
     (holoPullback φ hφ U f).1 y = f.1 ⟨φ y.1, y.2⟩ := rfl
 
 /-- Pullback of a unit holomorphic function `g ∈ O_X^*(U)` along `φ : Y → X`. -/
-noncomputable def unitHoloPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+@[expose]
+public noncomputable def unitHoloPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (g : UnitHolo (X := X) U) :
     UnitHolo (X := Y) ⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩ :=
   let gHolo : Holo (X := X) U := ⟨fun x => (g.toMul.1 x : ℂ), g.toMul.2⟩
@@ -84,7 +97,7 @@ noncomputable def unitHoloPullback (φ : Y → X) (hφ : MDifferentiable 𝓘(�
 
 omit [IsManifold 𝓘(ℂ, ℂ) ω Y] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 @[simp]
-lemma unitHoloPullback_toMul_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+public lemma unitHoloPullback_toMul_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (U : Opens X) (g : UnitHolo (X := X) U)
     (y : (⟨φ ⁻¹' (U : Set X), hφ.continuous.isOpen_preimage _ U.isOpen⟩ : Opens Y)) :
     ((unitHoloPullback φ hφ U g).toMul.1 y : ℂ) = (g.toMul.1 ⟨φ y.1, y.2⟩ : ℂ) := rfl
@@ -98,7 +111,8 @@ private lemma unitHolo_extY {U : Opens Y} {g h : UnitHolo (X := Y) U}
   exact Units.ext (H y)
 
 /-- Pullback `φ^* L` of a bundled holomorphic line bundle along `φ : Y → X`. -/
-noncomputable def pullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+@[expose]
+public noncomputable def pullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (L : HoloLineBundle X) : HoloLineBundle Y :=
   let 𝒰' := pullbackCover φ hφ.continuous L.cover
   ⟨𝒰',
@@ -133,7 +147,8 @@ noncomputable def pullback (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(
         exact hcoc_eval }⟩
 
 /-- Pullback linear map on global sections `H⁰(X, L) →ₗ[ℂ] H⁰(Y, φ^* L)`. -/
-noncomputable def pullbackSection (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+@[expose]
+public noncomputable def pullbackSection (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (L : HoloLineBundle X) :
     H0 L →ₗ[ℂ] H0 (pullback φ hφ L) where
   toFun s :=
@@ -160,7 +175,7 @@ noncomputable def pullbackSection (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ
     apply Subtype.ext; funext i; ext y; rfl
 
 @[simp]
-lemma pullbackSection_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
+public lemma pullbackSection_apply (φ : Y → X) (hφ : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) φ)
     (L : HoloLineBundle X) (s : H0 L) (i : Fin L.cover.n)
     (y : (pullback φ hφ L).cover.U i) :
     ((pullbackSection φ hφ L s).1 i).1 y = (s.1 i).1 ⟨φ y.1, y.2⟩ := rfl
@@ -177,7 +192,8 @@ variable {X : Type} [TopologicalSpace X] [T2Space X] [CompactSpace X] [Connected
 attribute [local instance] Classical.propDecidable
 
 /-- Finite cover by inner disks of a `ChartDiskCover`, preserving `n` and `innerDisk` definitionally. -/
-noncomputable def innerCover (𝒟 : ChartDiskCover X) : FiniteCover X where
+@[expose]
+public noncomputable def innerCover (𝒟 : ChartDiskCover X) : FiniteCover X where
   n := 𝒟.n
   U := 𝒟.innerDisk
   covers := by
@@ -187,9 +203,9 @@ noncomputable def innerCover (𝒟 : ChartDiskCover X) : FiniteCover X where
     exact Opens.mem_iSup.mpr ⟨i, hi⟩
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-@[simp] lemma innerCover_n (𝒟 : ChartDiskCover X) : (innerCover 𝒟).n = 𝒟.n := rfl
+@[simp] public lemma innerCover_n (𝒟 : ChartDiskCover X) : (innerCover 𝒟).n = 𝒟.n := rfl
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-@[simp] lemma innerCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
+@[simp] public lemma innerCover_U (𝒟 : ChartDiskCover X) (i : Fin 𝒟.n) :
     (innerCover 𝒟).U i = 𝒟.innerDisk i := rfl
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
@@ -203,15 +219,16 @@ private lemma mem_chartOverlap_of_mem_inter {𝒟 : ChartDiskCover X} {i j : Fin
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
 /-- Local coordinate transition derivative `P ↦ deriv (chartTransition 𝒟 i j) (e_i P)` on
 `innerDisk i ⊓ innerDisk j`. -/
-lemma holoRes_eval {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U) (x : V) :
+public lemma holoRes_eval {U V : Opens X} (h : V ≤ U) (f : Holo (X := X) U) (x : V) :
     (holoRes (X := X) h f).1 x = f.1 ⟨x.1, h x.2⟩ := rfl
 
-noncomputable def canonicalTransFun (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+@[expose]
+public noncomputable def canonicalTransFun (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) : ℂ :=
   deriv (chartTransition 𝒟 i j) (extChartAt 𝓘(ℂ) (𝒟.center i) P.1)
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
+public lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (canonicalTransFun 𝒟 i j) := by
   intro P
   have hP_ov : extChartAt 𝓘(ℂ) (𝒟.center i) P.1 ∈ chartOverlap 𝒟 i j :=
@@ -241,14 +258,14 @@ lemma canonicalTransFun_mdiff (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n) :
     (g := deriv (chartTransition 𝒟 i j)) hDeriv_md hVal_md
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-lemma canonicalTransFun_ne_zero (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+public lemma canonicalTransFun_ne_zero (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     canonicalTransFun 𝒟 i j P ≠ 0 :=
   deriv_chartTransition_ne_zero i j (mem_chartOverlap_of_mem_inter P.2)
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
 /-- Chain-rule cocycle identity for `chartTransition` derivatives on triple overlaps. -/
-lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
+public lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
     {P : X} (hP : P ∈ ((𝒟.innerDisk i ⊓ 𝒟.innerDisk j) ⊓ 𝒟.innerDisk k : Opens X)) :
     deriv (chartTransition 𝒟 i k) (extChartAt 𝓘(ℂ) (𝒟.center i) P) =
       deriv (chartTransition 𝒟 j k) (extChartAt 𝓘(ℂ) (𝒟.center j) P) *
@@ -284,12 +301,13 @@ lemma canonicalTrans_cocycle (𝒟 : ChartDiskCover X) (i j k : Fin 𝒟.n)
   rw [← hcomp_ev.deriv_eq, hderiv]
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] [IsManifold 𝓘(ℂ, ℂ) ω X] in
-lemma unitHolo_extX {U : Opens X} {g h : UnitHolo (X := X) U}
+public lemma unitHolo_extX {U : Opens X} {g h : UnitHolo (X := X) U}
     (H : ∀ x : U, (g.toMul.1 x : ℂ) = (h.toMul.1 x : ℂ)) : g = h := by
   apply Additive.ext; apply Subtype.ext; funext x; exact Units.ext (H x)
 
 /-- The canonical holomorphic line bundle `K_X = Ω¹_X` on `innerCover 𝒟`. -/
-noncomputable def canonicalBundle (𝒟 : ChartDiskCover X) : HoloLineBundle X :=
+@[expose]
+public noncomputable def canonicalBundle (𝒟 : ChartDiskCover X) : HoloLineBundle X :=
   ⟨innerCover 𝒟,
     { g := fun i j =>
         Additive.ofMul ⟨fun P => Units.mk0 (canonicalTransFun 𝒟 i j P)
@@ -319,14 +337,15 @@ noncomputable def canonicalBundle (𝒟 : ChartDiskCover X) : HoloLineBundle X :
         exact mul_inv_cancel₀ hik_ne }⟩
 
 omit [T2Space X] [CompactSpace X] [ConnectedSpace X] in
-lemma canonicalBundle_transition_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
+public lemma canonicalBundle_transition_apply (𝒟 : ChartDiskCover X) (i j : Fin 𝒟.n)
     (P : (𝒟.innerDisk i ⊓ 𝒟.innerDisk j : Opens X)) :
     (((canonicalBundle 𝒟).bundle.transition i j).toMul.1 P : ℂ) =
       deriv (chartTransition 𝒟 i j) (extChartAt 𝓘(ℂ) (𝒟.center i) P.1) := rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- `H⁰(X, K_X) ≃ₗ[ℂ] HoloOneForm 𝒟`. -/
-noncomputable def canonicalH0Equiv (𝒟 : ChartDiskCover X) :
+@[expose]
+public noncomputable def canonicalH0Equiv (𝒟 : ChartDiskCover X) :
     H0 (canonicalBundle 𝒟) ≃ₗ[ℂ] HoloOneForm 𝒟 where
   toFun s :=
     ⟨fun i z =>

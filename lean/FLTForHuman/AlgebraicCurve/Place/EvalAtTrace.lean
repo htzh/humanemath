@@ -16,11 +16,21 @@ spec-pin: P2M/Sol/S_AlgebraicCurve_Place_evalAt_trace_eq_sum_fiber.lean   -- com
 -/
 module
 
-public import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
-public import FLTForHuman.AlgebraicCurve.Place.IntegralClosureAtFiber
-public import Mathlib.RingTheory.Trace.Quotient
+public import FLTForHuman.AlgebraicCurve.Defs.Divisor
+public import FLTForHuman.AlgebraicCurve.Defs.Place
+public import FLTForHuman.AlgebraicCurve.Defs.PlaceEvaluation
+public import FLTForHuman.AlgebraicCurve.Defs.PushPull
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.Trace.Defs
+import FLTForHuman.AlgebraicCurve.Defs.PlacesOverDVR
+import FLTForHuman.AlgebraicCurve.Place.EvalAtNorm
+import FLTForHuman.AlgebraicCurve.Place.IntegralClosureAtFiber
+import Mathlib.RingTheory.RamificationInertia.Ramification
+import Mathlib.RingTheory.Trace.Quotient
+import Mathlib.RingTheory.Valuation.LocalSubring
 
-@[expose] public section
+section
 
 set_option autoImplicit false
 
@@ -255,7 +265,7 @@ namespace Place
 Statement from `Theorems/Thm_AlgebraicCurve_Place_evalAt_trace_eq_sum_fiber.lean`; proof after the
 pin's `S_` file: write `f` as an element of the integral closure of the valuation ring of `v`,
 compare in the residue field of `v`, and evaluate the residue of the trace fibre by fibre. -/
-theorem evalAt_trace_eq_sum_fiber {K F F' : Type*} [Field K] [Field F]
+public theorem evalAt_trace_eq_sum_fiber {K F F' : Type*} [Field K] [Field F]
     [Field F'] [Algebra K F] [Algebra K F'] [Algebra F F'] [IsScalarTower K F F']
     [FiniteDimensional F F'] [Algebra.IsSeparable F F'] [HasPrincipalDivisors K F']
     (v : Place K F) (hv : v.IsRational) (hrat : ∀ w ∈ v.fiber F', Place.IsRational w)
